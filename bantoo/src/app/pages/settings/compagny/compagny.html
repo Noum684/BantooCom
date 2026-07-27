@@ -1,0 +1,87 @@
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div>
+            <h2>{{ 'page.settings.title' | translate }}</h2>
+            <p>{{ 'page.settings.subtitle' | translate }}</p>
+        </div>
+    </div>
+
+    <div class="settings-layout">
+        <nav class="settings-tabs">
+            <a routerLink="/settings/profile" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">person</span> {{ 'user.profile' | translate }}
+            </a>
+            <a routerLink="/settings/security" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">lock</span> {{ 'user.security' | translate }}
+            </a>
+            <a routerLink="/settings/preferences" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">tune</span> {{ 'user.preferences' | translate }}
+            </a>
+            <a routerLink="/settings/company" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">business</span> {{ 'settings.tab.company' | translate }}
+            </a>
+        </nav>
+
+        <div class="settings-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ 'company.info.title' | translate }}</h3>
+                    <p class="card-subtitle">{{ 'company.info.subtitle' | translate }}</p>
+                </div>
+
+                @if (loading()) {
+                <div class="u-skeleton" style="height: 44px; border-radius: 8px; margin-bottom: 14px;"></div>
+                <div class="u-skeleton" style="height: 44px; border-radius: 8px; margin-bottom: 14px;"></div>
+                <div class="u-skeleton" style="height: 44px; border-radius: 8px; margin-bottom: 14px;"></div>
+                <div class="u-skeleton" style="height: 44px; border-radius: 8px;"></div>
+                } @else {
+                <form [formGroup]="form" (ngSubmit)="save()" class="settings-form">
+                    <div class="form-group">
+                        <label>{{ 'company.name' | translate }}</label>
+                        <input type="text" formControlName="name"
+                            [placeholder]="'company.namePlaceholder' | translate" />
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>{{ 'company.sector' | translate }}</label>
+                            <input type="text" formControlName="sector"
+                                [placeholder]="'company.sectorPlaceholder' | translate" />
+                        </div>
+                        <div class="form-group">
+                            <label>{{ 'company.phone' | translate }}</label>
+                            <input type="text" formControlName="phone" placeholder="+223 XX XX XX XX" />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ 'company.address' | translate }}</label>
+                        <input type="text" formControlName="address"
+                            [placeholder]="'company.addressPlaceholder' | translate" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ 'company.country' | translate }}</label>
+                        <select formControlName="country">
+                            <option value="Mali">Mali</option>
+                            <option value="Sénégal">Sénégal</option>
+                            <option value="Guinée Conakry">Guinée Conakry</option>
+                            <option value="Cameroun">Cameroun</option>
+                            <option value="Côte d'Ivoire">Côte d'Ivoire</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary" [disabled]="saving()">
+                            @if (saving()) { <span class="material-icons spin">refresh</span> {{ 'page.settings.saving'
+                            | translate }} }
+                            @else { <span class="material-icons">check</span> {{ 'company.save' | translate }} }
+                        </button>
+                    </div>
+                </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

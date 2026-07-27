@@ -1,0 +1,123 @@
+@if(loading()){<div class="page">
+    <div class="u-skeleton" style="height: 88px; border-radius: 16px; margin-bottom: 16px;"></div>
+    <div class="u-skeleton" style="height: 320px; border-radius: 16px;"></div>
+</div>}
+@else if(campagn()){
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a routerLink="/campaigns" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <div style="display:flex;align-items:center;gap:10px">
+                    <h2>{{campagn()!.name}}</h2>
+                    <span class="badge"
+                        [class]="statusBadge(campagn()!.status)">{{statusLabel(campagn()!.status)}}</span>
+                </div>
+                <p>Créée le {{campagn()!.createdAt | date:'dd/MM/yyyy à HH:mm'}}</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            @if(campagn()!.status==='draft'){
+            <a [routerLink]="['/campaigns', campagn()!.id, 'scheduler']" class="btn-secondary">
+                <span class="material-icons">schedule</span> Programmer
+            </a>
+            <button class="btn-primary" (click)="send()" [disabled]="sending()">
+                <span class="material-icons">send</span> {{sending()?'Envoi…':'Envoyer'}}
+            </button>
+            }
+            <button class="btn-danger" (click)="delete()"><span class="material-icons">delete</span></button>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card" style="--c:#10b981">
+            <div class="stat-icon" style="background:#d1fae5"><span class="material-icons"
+                    style="color:#10b981">check_circle</span></div>
+            <div>
+                <div class="stat-value">{{sent}}</div>
+                <div class="stat-label">Envoyés</div>
+            </div>
+        </div>
+        <div class="stat-card" style="--c:#f59e0b">
+            <div class="stat-icon" style="background:#fef3c7"><span class="material-icons"
+                    style="color:#f59e0b">schedule</span></div>
+            <div>
+                <div class="stat-value">{{pending}}</div>
+                <div class="stat-label">En attente</div>
+            </div>
+        </div>
+        <div class="stat-card" style="--c:#ef4444">
+            <div class="stat-icon" style="background:#fee2e2"><span class="material-icons"
+                    style="color:#ef4444">error</span></div>
+            <div>
+                <div class="stat-value">{{failed}}</div>
+                <div class="stat-label">Échoués</div>
+            </div>
+        </div>
+        <div class="stat-card" style="--c:#3b82f6">
+            <div class="stat-icon" style="background:#dbeafe"><span class="material-icons"
+                    style="color:#3b82f6">message</span></div>
+            <div>
+                <div class="stat-value">{{total}}</div>
+                <div class="stat-label">Total</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="card">
+            <h3 class="card-title">Informations</h3>
+            <div class="info-row"><span>Canal</span><span class="badge"
+                    [class]="campagn()!.type==='sms'?'badge-blue':'badge-purple'">{{campagn()!.type.toUpperCase()}}</span>
+            </div>
+            <div class="info-row"><span>Template</span><strong>{{campagn()!.template?.name||'—'}}</strong></div>
+            @if(total>0){
+            <div style="margin-top:8px">
+                <div style="display:flex;justify-content:space-between;font-size:13px;color:#6b7280;margin-bottom:6px">
+                    <span>Taux de livraison</span><strong style="color:#111827">{{deliveryRate}}%</strong>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="deliveryRate"></div>
+                </div>
+            </div>
+            }
+        </div>
+        <div class="card">
+            <h3 class="card-title">Message</h3>
+            <div class="msg-bubble" [class.whatsapp]="campagn()!.type==='whatsapp'">
+                {{campagn()!.message || campagn()!.template?.content || '—'}}
+            </div>
+        </div>
+    </div>
+
+    @if(campagn()!.messages && campagn()!.messages!.length>0){
+    <div class="card">
+        <h3 class="card-title">Messages envoyés</h3>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Contact</th>
+                        <th>Téléphone</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for(m of campagn()!.messages!; track m.id){
+                    <tr>
+                        <td>{{m.contact?.name||'—'}}</td>
+                        <td>{{m.phone}}</td>
+                        <td><span class="badge"
+                                [class]="m.status==='sent'?'badge-success':m.status==='pending'?'badge-warning':'badge-danger'">
+                                {{m.status==='sent'?'Envoyé':m.status==='pending'?'En attente':'Échoué'}}
+                            </span></td>
+                        <td>{{m.createdAt|date:'dd/MM HH:mm'}}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    }
+</div>}

@@ -1,0 +1,152 @@
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a routerLink="/campaigns" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>Nouvelle campagne</h2>
+                <p>Étape {{ step() }} sur 3</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="stepper">
+        <div class="step" [class.active]="step() >= 1" [class.done]="step() > 1">
+            <div class="step-circle">@if(step()>1){<span class="material-icons">check</span>}@else{1}</div>
+            <span class="step-label">Informations</span>
+        </div>
+        <div class="step-line" [class.done]="step() > 1"></div>
+        <div class="step" [class.active]="step() >= 2" [class.done]="step() > 2">
+            <div class="step-circle">@if(step()>2){<span class="material-icons">check</span>}@else{2}</div>
+            <span class="step-label">Contenu</span>
+        </div>
+        <div class="step-line" [class.done]="step() > 2"></div>
+        <div class="step" [class.active]="step() >= 3">
+            <div class="step-circle">3</div>
+            <span class="step-label">Confirmation</span>
+        </div>
+    </div>
+
+    <div class="form-card">
+        @if(error()){<div class="alert-error">{{error()}}</div>}
+
+        @if(step()===1){
+        <div class="form-section">
+            <h3 class="section-title">Informations générales</h3>
+            <div class="form-group">
+                <label>Nom de la campagne *</label>
+                <input type="text" [(ngModel)]="form.name" placeholder="Ex: Promo Ramadan 2026" />
+            </div>
+            <div class="form-group">
+                <label>Type de canal *</label>
+                <div class="channel-cards">
+                    <label class="channel-card" [class.selected]="form.type==='sms'">
+                        <input type="radio" [(ngModel)]="form.type" value="sms" (change)="onTypeChange()" hidden />
+                        <span class="material-icons" style="color:#2563eb;font-size:28px">sms</span>
+                        <div><strong>SMS</strong><small>Max {{SMS_MAX}} caractères, texte seul</small></div>
+                        @if(isSms){<span class="material-icons check">check_circle</span>}
+                    </label>
+                    <label class="channel-card" [class.selected]="form.type==='whatsapp'">
+                        <input type="radio" [(ngModel)]="form.type" value="whatsapp" (change)="onTypeChange()" hidden />
+                        <span class="material-icons" style="color:#25d366;font-size:28px">chat</span>
+                        <div><strong>WhatsApp</strong><small>Texte long + image possible</small></div>
+                        @if(isWhatsapp){<span class="material-icons check">check_circle</span>}
+                    </label>
+                </div>
+            </div>
+        </div>
+        }
+
+        @if(step()===2){
+        <div class="form-section">
+            <h3 class="section-title">Contenu du message</h3>
+
+            <div class="form-group">
+                <label>
+                    Template *
+                    <span class="channel-note">Seuls les templates {{form.type.toUpperCase()}} sont proposés</span>
+                </label>
+                <select [(ngModel)]="form.templateId" (change)="onTemplateChange()">
+                    <option value="">-- Choisir un template --</option>
+                    @for(t of availableTemplates; track t.id){
+                    <option [value]="t.id">{{t.name}}</option>
+                    }
+                </select>
+                @if(availableTemplates.length === 0){
+                <small class="hint warn">Aucun template {{form.type.toUpperCase()}} disponible. Créez-en un
+                    d'abord.</small>
+                }
+            </div>
+
+            @if(selectedTemplate()){
+            <div class="template-preview">
+                <div class="preview-header"><span class="material-icons">visibility</span> Aperçu</div>
+                <div class="preview-bubble" [class.whatsapp]="isWhatsapp">
+                    @if(isWhatsapp && selectedTemplate()?.imageUrl){
+                    <img [src]="selectedTemplate()?.imageUrl" class="preview-img" />
+                    }
+                    <span>{{selectedTemplate()?.content}}</span>
+                </div>
+            </div>
+            }
+
+            <div class="form-group">
+                <label>
+                    Message personnalisé
+                    @if(isSms){<span class="limit-tag" [class.warn]="isNearLimit">{{charCount}}/{{SMS_MAX}}</span>}
+                </label>
+                <textarea [(ngModel)]="form.message" (input)="onMessageInput()" rows="5"
+                    placeholder="Personnalisez votre message..."></textarea>
+                @if(isSms){
+                <div class="sms-bar">
+                    <div class="sms-bar-fill" [style.width.%]="(charCount/SMS_MAX)*100" [class.warn]="isNearLimit">
+                    </div>
+                </div>
+                <small class="hint">Le message SMS est automatiquement limité à {{SMS_MAX}} caractères.</small>
+                } @else {
+                <small class="hint">{{charCount}} caractères — pas de limite stricte pour WhatsApp.</small>
+                }
+            </div>
+        </div>
+        }
+
+        @if(step()===3){
+        <div class="form-section">
+            <h3 class="section-title">Récapitulatif</h3>
+            <div class="summary-card">
+                <div class="summary-row"><span class="summary-label">Nom</span><strong>{{form.name}}</strong></div>
+                <div class="summary-row">
+                    <span class="summary-label">Canal</span>
+                    <span class="badge" [class]="isSms?'badge-blue':'badge-purple'">{{form.type.toUpperCase()}}</span>
+                </div>
+                <div class="summary-row"><span
+                        class="summary-label">Template</span><strong>{{selectedTemplate()?.name||'—'}}</strong></div>
+                <div class="summary-row"><span class="summary-label">Message</span><span
+                        class="summary-msg">{{form.message||selectedTemplate()?.content}}</span></div>
+                @if(isWhatsapp && selectedTemplate()?.imageUrl){
+                <div class="summary-row"><span class="summary-label">Image</span><img
+                        [src]="selectedTemplate()?.imageUrl" class="summary-thumb" /></div>
+                }
+            </div>
+            <div class="info-box">
+                <span class="material-icons">info</span>
+                <p>La campagne sera créée en statut <strong>Brouillon</strong>. Vous pourrez l'envoyer ou la programmer
+                    ensuite.</p>
+            </div>
+        </div>
+        }
+
+        <div class="form-actions">
+            @if(step()>1){<button class="btn-secondary" (click)="prevStep()"><span
+                    class="material-icons">arrow_back</span> Précédent</button>}
+            @else{<a routerLink="/campaigns" class="btn-secondary">Annuler</a>}
+            @if(step()<3){<button class="btn-primary" (click)="nextStep()">Suivant <span
+                    class="material-icons">arrow_forward</span></button>}
+                @else{
+                <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                    @if(saving()){<span>Création…</span>}@else{<span class="material-icons">add</span> Créer la
+                    campagne}
+                </button>
+                }
+        </div>
+    </div>
+</div>

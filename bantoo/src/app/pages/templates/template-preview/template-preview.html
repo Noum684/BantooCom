@@ -1,0 +1,48 @@
+@if(loading()){<div class="page">
+    <div class="u-skeleton" style="height: 88px; border-radius: 16px; margin-bottom: 16px;"></div>
+    <div class="u-skeleton" style="height: 320px; border-radius: 16px;"></div>
+</div>}
+@else if(template()){
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a routerLink="/templates" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>{{template()!.name}}</h2>
+                <p>Créé le {{template()!.createdAt | date:'dd/MM/yyyy'}}</p>
+            </div>
+        </div>
+        <button class="btn-danger" (click)="delete()"><span class="material-icons">delete</span> Supprimer</button>
+    </div>
+
+    <div class="preview-layout">
+        <div class="card">
+            <h3 class="card-title">Informations</h3>
+            <div class="info-row">
+                <span>Canal</span>
+                <span class="badge"
+                    [class]="isSms?'badge-blue':'badge-purple'">{{template()!.type.toUpperCase()}}</span>
+            </div>
+            <div class="info-row"><span>Longueur</span><strong>{{template()!.content.length}} caractères</strong></div>
+            @if(isSms){
+            <div class="info-row"><span>Limite SMS</span><strong>{{SMS_MAX}} caractères max</strong></div>
+            }
+            @if(template()!.imageUrl){
+            <div class="info-row"><span>Image</span><strong>Oui</strong></div>
+            }
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">Aperçu du message</h3>
+            <div class="phone-mockup" [class.whatsapp]="!isSms">
+                <div class="phone-bubble">
+                    @if(!isSms && template()!.imageUrl){
+                    <img [src]="template()!.imageUrl" class="bubble-img" />
+                    }
+                    <span>{{template()!.content}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+}

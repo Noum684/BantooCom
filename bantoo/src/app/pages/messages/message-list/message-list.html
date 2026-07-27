@@ -1,0 +1,67 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>{{ 'page.messages.title' | translate }}</h2>
+      <p>{{ messages().length }} message(s)</p>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filter-tabs">
+    @for (tab of [{key:'all',label:'Tous'},{key:'sent',label:'Envoyés'},{key:'pending',label:'En
+    attente'},{key:'failed',label:'Échoués'}]; track tab.key) {
+    <button class="filter-tab" [class.active]="filter() === tab.key" (click)="setFilter(tab.key)">
+      {{ tab.label }}
+      <span class="tab-count">{{ count(tab.key) }}</span>
+    </button>
+    }
+  </div>
+
+  @if (loading()) {
+  <div class="loading">
+    <span class="material-icons spin">refresh</span> Chargement...
+  </div>
+  } @else if (filtered.length === 0) {
+  <div class="empty-state">
+    <span class="material-icons">message</span>
+    <p>Aucun message dans cette catégorie</p>
+  </div>
+  } @else {
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Contact</th>
+          <th>Téléphone</th>
+          <th>Campagne</th>
+          <th>Contenu</th>
+          <th>Statut</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of filtered; track m.id) {
+        <tr>
+          <td>{{ m.contact?.name || '—' }}</td>
+          <td>{{ m.phone }}</td>
+          <td>{{ m.campagn?.name || '—' }}</td>
+          <td class="msg-cell">{{ m.content }}</td>
+          <td>
+            <span class="badge" [class]="statusBadge(m.status)">
+              {{ statusLabel(m.status) }}
+            </span>
+          </td>
+          <td>{{ m.createdAt | date:'dd/MM/yy HH:mm' }}</td>
+          <td>
+            <button class="btn-icon danger" (click)="delete(m)" title="Supprimer">
+              <span class="material-icons">delete</span>
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</div>

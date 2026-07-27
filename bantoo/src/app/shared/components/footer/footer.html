@@ -1,0 +1,11 @@
+<footer class="footer">
+  <p class="footer-copy">&copy; {{ year }} Bantoo. Tous droits réservés.</p>
+  <div class="footer-meta">
+    <span class="version">v{{ version }}</span>
+    <span class="dot">•</span>
+    <span class="status" [class.offline]="!online">
+      <span class="status-dot"></span>
+      {{ online ? 'Connecté' : 'Hors ligne' }}
+    </span>
+  </div>
+</footer>

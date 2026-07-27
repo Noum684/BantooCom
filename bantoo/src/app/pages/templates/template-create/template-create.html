@@ -1,0 +1,126 @@
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a routerLink="/templates" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>Nouveau template</h2>
+                <p>Créez un modèle de message réutilisable</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        @if(error()){<div class="alert-error">{{error()}}</div>}
+
+        <div class="form-group">
+            <label>Nom du template *</label>
+            <input type="text" [(ngModel)]="form.name" placeholder="Ex: Confirmation de commande" />
+        </div>
+
+        <div class="form-group">
+            <label>Type de canal *</label>
+            <div class="channel-cards">
+                <label class="channel-card" [class.selected]="form.type==='sms'">
+                    <input type="radio" [(ngModel)]="form.type" value="sms" (change)="onTypeChange()" hidden />
+                    <span class="material-icons" style="color:#2563eb;font-size:26px">sms</span>
+                    <div><strong>SMS</strong><small>Max {{SMS_MAX}} caractères</small></div>
+                    @if(isSms){<span class="material-icons check">check_circle</span>}
+                </label>
+                <label class="channel-card" [class.selected]="form.type==='whatsapp'">
+                    <input type="radio" [(ngModel)]="form.type" value="whatsapp" (change)="onTypeChange()" hidden />
+                    <span class="material-icons" style="color:#25d366;font-size:26px">chat</span>
+                    <div><strong>WhatsApp</strong><small>Texte + image</small></div>
+                    @if(isWhatsapp){<span class="material-icons check">check_circle</span>}
+                </label>
+            </div>
+        </div>
+
+        <!-- Contenu texte -->
+        <div class="form-group">
+            <label>
+                Contenu du message *
+                @if(isSms){<span class="limit-tag" [class.warn]="isSmsNearLimit">{{charCount}}/{{SMS_MAX}}</span>}
+                @else{<span class="limit-tag">{{charCount}} caractères</span>}
+            </label>
+            <textarea [(ngModel)]="form.content" (input)="onContentInput()" rows="5"
+                [placeholder]="isSms ? 'Message court, max '+SMS_MAX+' caractères...' : 'Votre message WhatsApp...'"></textarea>
+            @if(isSms){
+            <div class="sms-bar">
+                <div class="sms-bar-fill" [style.width.%]="(charCount/SMS_MAX)*100" [class.warn]="isSmsNearLimit"></div>
+            </div>
+            <small class="hint">Le SMS est automatiquement tronqué à {{SMS_MAX}} caractères, la limite d'un SMS
+                simple.</small>
+            }
+        </div>
+
+        <!-- Image : uniquement WhatsApp -->
+        @if(isWhatsapp){
+        <div class="form-group">
+            <label>Image jointe (optionnel)</label>
+
+            <div class="image-mode-tabs">
+                <button type="button" class="mode-tab" [class.active]="imageMode()==='upload'"
+                    (click)="setImageMode('upload')">
+                    <span class="material-icons">upload_file</span> Uploader
+                </button>
+                <button type="button" class="mode-tab" [class.active]="imageMode()==='url'"
+                    (click)="setImageMode('url')">
+                    <span class="material-icons">link</span> URL externe
+                </button>
+            </div>
+
+            @if(imageMode()==='upload'){
+            @if(!imagePreview()){
+            <label class="upload-zone">
+                <span class="material-icons">add_photo_alternate</span>
+                <strong>Choisir une image</strong>
+                <small>JPG, PNG, WEBP, GIF — Max 5 Mo</small>
+                <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+            </label>
+            }
+            } @else {
+            <div class="url-input-row">
+                <input type="url" [(ngModel)]="externalUrl" placeholder="https://exemple.com/image.jpg" />
+                <button type="button" class="btn-secondary" (click)="applyExternalUrl()">Appliquer</button>
+            </div>
+            }
+
+            @if(uploading()){
+            <div class="upload-progress">
+                <span class="material-icons spin">refresh</span> Upload en cours…
+            </div>
+            }
+
+            @if(imagePreview()){
+            <div class="image-preview-wrap">
+                <img [src]="imagePreview()" alt="Aperçu" class="image-preview" />
+                <button type="button" class="remove-img-btn" (click)="removeImage()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            }
+        </div>
+        }
+
+        <!-- Aperçu bulle de message -->
+        @if(form.content){
+        <div class="preview-section">
+            <p class="preview-label">Aperçu</p>
+            <div class="preview-bubble" [class.whatsapp]="isWhatsapp">
+                @if(isWhatsapp && imagePreview()){
+                <img [src]="imagePreview()" class="preview-img" />
+                }
+                <span>{{form.content}}</span>
+            </div>
+        </div>
+        }
+
+        <div class="form-actions">
+            <a routerLink="/templates" class="btn-secondary">Annuler</a>
+            <button class="btn-primary" (click)="save()" [disabled]="saving() || uploading()">
+                @if(saving()){<span>Création…</span>}
+                @else{<span class="material-icons">add</span> Créer le template}
+            </button>
+        </div>
+    </div>
+</div>

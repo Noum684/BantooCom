@@ -1,0 +1,218 @@
+export const fr: Record<string, string> = {
+  // Nav commune
+  'nav.platform': 'Plateforme',
+  'nav.solutions': 'Solutions',
+  'nav.pricing': 'Tarifs',
+  'nav.resources': 'Ressources',
+  'nav.login': 'Connexion',
+  'nav.cta': 'Commencer gratuitement',
+
+  // Sidebar
+  'sidebar.dashboard': 'Tableau de bord',
+  'sidebar.contacts': 'Contacts',
+  'sidebar.groups': 'Groupes',
+  'sidebar.campaigns': 'Campagnes',
+  'sidebar.templates': 'Modèles',
+  'sidebar.messages': 'Messages',
+  'sidebar.communication': 'Communication',
+  'sidebar.analytics': 'Analytics',
+  'sidebar.ticketing': 'Ticketing',
+  'sidebar.transactions': 'Transactions',
+  'sidebar.settings': 'Paramètres',
+
+  // Menu utilisateur (navbar)
+  'user.profile': 'Mon profil',
+  'user.security': 'Sécurité',
+  'user.preferences': 'Préférences',
+  'user.logout': 'Déconnexion',
+
+  // Plateforme (méga-menu)
+  'platform.features.title': 'Fonctionnalités',
+  'platform.channels.title': 'Canaux',
+  'platform.campaigns.title': 'Campagnes & automatisation',
+  'platform.campaigns.desc': 'Boostez vos conversions avec des envois programmés et automatisés.',
+  'platform.transactional.title': 'Messages transactionnels',
+  'platform.transactional.desc': "Envoyez des SMS et WhatsApp déclenchés en temps réel via l'API.",
+  'platform.contacts.title': 'Gestion des contacts',
+  'platform.contacts.desc': 'Centralisez, importez et segmentez toute votre audience.',
+  'platform.analytics.title': 'Analytics & rapports',
+  'platform.analytics.desc': 'Suivez la délivrabilité et la performance de chaque campagne.',
+  'platform.segmentation.title': 'Segmentation avancée',
+  'platform.segmentation.desc': 'Groupez vos contacts pour des envois ultra-ciblés.',
+  'platform.integrations.title': 'Intégrations',
+  'platform.integrations.desc': 'Connectez Bantoo à vos outils via API ou webhooks.',
+  'channel.sms': 'SMS',
+  'channel.whatsapp': 'WhatsApp',
+  'channel.email': 'Email (bientôt)',
+  'channel.push': 'Notifications push',
+
+  // Solutions (méga-menu)
+  'solutions.sme.title': 'Entrepreneurs & PME',
+  'solutions.sme.desc': 'Lancez vos campagnes et automatisez votre marketing simplement.',
+  'solutions.enterprise.title': 'ETI & grandes entreprises',
+  'solutions.enterprise.desc': 'Solutions et onboarding sur mesure, sécurité renforcée.',
+  'solutions.ecommerce.title': 'E-commerce & retail',
+  'solutions.ecommerce.desc': 'Relancez les paniers abandonnés et fidélisez vos clients.',
+  'solutions.dev.title': 'Développeurs',
+  'solutions.dev.desc': 'API ouverte, SDK et documentation complète.',
+
+  // Ressources (méga-menu)
+  'resources.hub.title': 'Centre de ressources',
+  'resources.blog': 'Blog',
+  'resources.guides': 'Guides',
+  'resources.testimonials': 'Témoignages clients',
+  'resources.templates': 'Templates de messages',
+  'resources.ecosystem.title': 'Écosystème',
+  'resources.integrations': 'Intégrations',
+  'resources.news': 'Nouveautés produit',
+  'resources.community': 'Communauté',
+  'resources.partners': 'Partenaires',
+  'resources.support.title': 'Support',
+  'resources.help': "Centre d'aide",
+  'resources.contact': 'Nous contacter',
+  'resources.api': 'Documentation API',
+  'resources.status': 'État du service',
+
+  // Hero
+  'hero.badge': 'Nouveau : automatisation WhatsApp',
+  'hero.title': 'Le marketing SMS & WhatsApp, simplifié',
+  'hero.subtitle': 'Créez, automatisez et suivez vos campagnes SMS et WhatsApp. La plateforme de messaging pensée pour l\u2019Afrique de l\u2019Ouest.',
+  'hero.cta.primary': 'Commencer gratuitement',
+  'hero.cta.secondary': 'Voir la démo',
+
+  // Features
+  'features.title': 'Tout ce qu\u2019il faut pour communiquer efficacement',
+  'feat.campaigns.title': 'Campagnes SMS & WhatsApp',
+  'feat.campaigns.desc': 'Créez et envoyez des campagnes ciblées en quelques clics.',
+  'feat.contacts.title': 'Gestion des contacts',
+  'feat.contacts.desc': 'Importez vos contacts depuis Excel, CSV ou TXT.',
+  'feat.analytics.title': 'Analytics en temps réel',
+  'feat.analytics.desc': 'Taux de livraison, statistiques et rapports détaillés.',
+  'feat.templates.title': 'Templates personnalisés',
+  'feat.templates.desc': 'Modèles réutilisables pour SMS et WhatsApp.',
+  'feat.segmentation.title': 'Segmentation avancée',
+  'feat.segmentation.desc': 'Groupez vos contacts pour des envois ultra-ciblés.',
+  'feat.security.title': 'Sécurisé & fiable',
+  'feat.security.desc': 'Authentification JWT et données chiffrées.',
+
+  // Pricing
+  'pricing.title': 'Des tarifs simples, sans surprise',
+  'pricing.subtitle': 'Choisissez la formule adaptée à la taille de votre entreprise',
+  'pricing.badge.popular': 'Le plus populaire',
+
+  // CTA final
+  'cta.title': 'Prêt à booster votre communication ?',
+  'cta.subtitle': 'Rejoignez des centaines d\u2019entreprises qui font confiance à Bantoo.',
+  'cta.button': 'Créer mon compte gratuit',
+
+  // Préférences (page)
+  'prefs.language.title': 'Langue',
+  'prefs.language.subtitle': "Langue utilisée dans l'interface",
+
+  // Pages — en-têtes
+  'dashboard.welcome': 'Bienvenue',
+  'page.contacts.title': 'Contacts',
+  'page.contacts.count': 'contact(s) enregistré(s)',
+  'page.contacts.import': 'Importer',
+  'page.contacts.add': 'Ajouter',
+  'page.contacts.empty': 'Aucun contact pour l\u2019instant',
+  'page.contacts.emptySearch': 'Aucun résultat pour',
+  'page.contacts.clearSearch': 'Effacer la recherche',
+  'page.contacts.createOne': 'Créer un contact',
+  'page.contacts.importFile': 'Importer un fichier',
+
+  'page.groups.title': 'Groupes',
+  'page.groups.empty': 'Aucun groupe créé',
+  'page.groups.create': 'Créer un groupe',
+
+  'page.campagns.title': 'Campagnes',
+  'page.campagns.empty': 'Aucune campagne pour l\u2019instant',
+  'page.campagns.new': 'Nouvelle campagne',
+
+  'page.templates.title': 'Templates',
+  'page.templates.empty': 'Aucun template',
+  'page.templates.new': 'Créer un template',
+
+  'page.messages.title': 'Messages',
+
+  'page.communication.title': 'Communication rapide',
+  'page.communication.subtitle': 'Envoyez un SMS ou un message WhatsApp ponctuel, sans passer par une campagne',
+
+  'page.analytics.title': 'Analytics',
+  'page.analytics.subtitle': 'Vue d\u2019ensemble de vos campagnes et messages',
+  'page.analytics.campagns': 'Campagnes',
+  'page.analytics.providers': 'Fournisseurs',
+  'page.analytics.reports': 'Rapports',
+
+  'settings.tab.company': 'Entreprise',
+  'page.settings.title': 'Paramètres',
+  'page.settings.subtitle': 'Gérez votre profil, votre sécurité et vos préférences',
+  'page.settings.save': 'Enregistrer les modifications',
+  'page.settings.saving': 'Enregistrement…',
+
+  // Profil
+  'profile.personalInfo': 'Informations personnelles',
+  'profile.fullName': 'Nom complet',
+  'profile.namePlaceholder': 'Votre nom',
+  'profile.nameError': 'Le nom doit contenir au moins 2 caractères',
+  'profile.email': 'Adresse email',
+  'profile.emailHint': "L'email ne peut pas être modifié pour l'instant",
+
+  // Sécurité
+  'security.password.title': 'Mot de passe',
+  'security.password.subtitle': 'Vous recevrez un lien par email pour définir un nouveau mot de passe',
+  'security.password.sent': 'Un email a été envoyé à',
+  'security.password.check': 'Vérifiez votre boîte de réception.',
+  'security.password.send': 'Envoyer un lien de réinitialisation',
+  'security.password.sending': 'Envoi…',
+  'security.sessions.title': 'Sessions actives',
+  'security.sessions.subtitle': 'Votre session actuelle',
+  'security.sessions.current': 'Cette session',
+  'security.sessions.now': 'Connecté maintenant',
+  'security.sessions.active': 'Actif',
+  'security.2fa.title': 'Authentification à deux facteurs',
+  'security.2fa.subtitle': 'Ajoutez une couche de sécurité supplémentaire à votre compte',
+  'security.2fa.sms': '2FA par SMS',
+  'security.2fa.soon': 'Bientôt disponible',
+
+  // Préférences
+  'prefs.notif.title': 'Notifications',
+  'prefs.notif.subtitle': 'Choisissez comment vous souhaitez être informé',
+  'prefs.notif.email': 'Notifications par email',
+  'prefs.notif.emailDesc': "Recevoir un résumé de l'activité par email",
+  'prefs.notif.sms': 'Alertes SMS critiques',
+  'prefs.notif.smsDesc': "Être alerté en cas d'échec massif de livraison",
+  'prefs.notif.weekly': 'Rapport hebdomadaire',
+  'prefs.notif.weeklyDesc': 'Un résumé de vos campagnes chaque lundi',
+
+  // Entreprise
+  'company.info.title': "Informations de l'entreprise",
+  'company.info.subtitle': 'Ces informations apparaissent sur vos factures et communications',
+  'company.name': "Nom de l'entreprise",
+  'company.namePlaceholder': 'Ex : E-Connect Society',
+  'company.sector': "Secteur d'activité",
+  'company.sectorPlaceholder': 'Ex : Marketing digital',
+  'company.phone': 'Téléphone',
+  'company.address': 'Adresse',
+  'company.addressPlaceholder': 'Adresse complète',
+  'company.country': 'Pays',
+  'company.save': 'Enregistrer',
+
+  // Communication
+  'comm.phone': 'Numéro de téléphone',
+  'comm.phoneError': 'Un numéro valide est requis',
+  'comm.message': 'Message',
+  'comm.messagePlaceholder': 'Votre message...',
+  'comm.messageError': 'Le message est requis (600 caractères max)',
+  'comm.chars': 'caractères',
+  'comm.segments': 'segment',
+  'comm.send': 'Envoyer',
+  'comm.sending': 'Envoi…',
+  'comm.smsLabel': 'le SMS',
+  'comm.msgLabel': 'le message',
+  'comm.history.title': 'Historique de cette session',
+  'comm.history.subtitle': 'Les envois effectués depuis cette page',
+  'comm.history.empty': "Aucun envoi pour l'instant",
+  'comm.history.sent': 'Envoyé',
+  'comm.history.failed': 'Échec',
+};

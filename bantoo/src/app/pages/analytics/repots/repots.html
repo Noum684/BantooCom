@@ -1,0 +1,30 @@
+<div class="page">
+    <div class="page-header u-animate-in">
+        <div>
+            <h2>Rapports</h2>
+            <p>Exportez vos données au format Excel</p>
+        </div>
+        <a routerLink="/analytics" class="btn-secondary">
+            <span class="material-icons">arrow_back</span> Retour à l'aperçu
+        </a>
+    </div>
+
+    <div class="reports-grid">
+        @for (r of reports; track r.type; let i = $index) {
+        <div class="card report-card u-animate-in" [style.--delay.ms]="i * 60">
+            <div class="report-icon">
+                <span class="material-icons">{{ r.icon }}</span>
+            </div>
+            <h3>{{ r.title }}</h3>
+            <p>{{ r.desc }}</p>
+            <button class="btn-primary" (click)="generate(r.type)" [disabled]="generating() === r.type">
+                @if (generating() === r.type) {
+                <span class="material-icons spin">refresh</span> Génération…
+                } @else {
+                <span class="material-icons">download</span> Télécharger (.xlsx)
+                }
+            </button>
+        </div>
+        }
+    </div>
+</div>

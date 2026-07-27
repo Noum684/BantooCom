@@ -1,0 +1,218 @@
+export const en: Record<string, string> = {
+  // Nav commune
+  'nav.platform': 'Platform',
+  'nav.solutions': 'Solutions',
+  'nav.pricing': 'Pricing',
+  'nav.resources': 'Resources',
+  'nav.login': 'Log in',
+  'nav.cta': 'Start for free',
+
+  // Sidebar
+  'sidebar.dashboard': 'Dashboard',
+  'sidebar.contacts': 'Contacts',
+  'sidebar.groups': 'Groups',
+  'sidebar.campaigns': 'Campaigns',
+  'sidebar.templates': 'Templates',
+  'sidebar.messages': 'Messages',
+  'sidebar.communication': 'Communication',
+  'sidebar.analytics': 'Analytics',
+  'sidebar.ticketing': 'Ticketing',
+  'sidebar.transactions': 'Transactions',
+  'sidebar.settings': 'Settings',
+
+  // Menu utilisateur (navbar)
+  'user.profile': 'My profile',
+  'user.security': 'Security',
+  'user.preferences': 'Preferences',
+  'user.logout': 'Log out',
+
+  // Plateforme (méga-menu)
+  'platform.features.title': 'Features',
+  'platform.channels.title': 'Channels',
+  'platform.campaigns.title': 'Campaigns & automation',
+  'platform.campaigns.desc': 'Boost your conversions with scheduled and automated sends.',
+  'platform.transactional.title': 'Transactional messages',
+  'platform.transactional.desc': 'Send real-time SMS and WhatsApp messages triggered via the API.',
+  'platform.contacts.title': 'Contact management',
+  'platform.contacts.desc': 'Centralize, import and segment your entire audience.',
+  'platform.analytics.title': 'Analytics & reports',
+  'platform.analytics.desc': 'Track deliverability and performance for every campaign.',
+  'platform.segmentation.title': 'Advanced segmentation',
+  'platform.segmentation.desc': 'Group your contacts for ultra-targeted sends.',
+  'platform.integrations.title': 'Integrations',
+  'platform.integrations.desc': 'Connect Bantoo to your tools via API or webhooks.',
+  'channel.sms': 'SMS',
+  'channel.whatsapp': 'WhatsApp',
+  'channel.email': 'Email (coming soon)',
+  'channel.push': 'Push notifications',
+
+  // Solutions (méga-menu)
+  'solutions.sme.title': 'Entrepreneurs & SMBs',
+  'solutions.sme.desc': 'Launch campaigns and automate your marketing with ease.',
+  'solutions.enterprise.title': 'Mid-market & enterprise',
+  'solutions.enterprise.desc': 'Tailored solutions and onboarding, enhanced security.',
+  'solutions.ecommerce.title': 'E-commerce & retail',
+  'solutions.ecommerce.desc': 'Recover abandoned carts and build customer loyalty.',
+  'solutions.dev.title': 'Developers',
+  'solutions.dev.desc': 'Open API, SDKs and complete documentation.',
+
+  // Ressources (méga-menu)
+  'resources.hub.title': 'Resource hub',
+  'resources.blog': 'Blog',
+  'resources.guides': 'Guides',
+  'resources.testimonials': 'Customer stories',
+  'resources.templates': 'Message templates',
+  'resources.ecosystem.title': 'Ecosystem',
+  'resources.integrations': 'Integrations',
+  'resources.news': 'Product news',
+  'resources.community': 'Community',
+  'resources.partners': 'Partners',
+  'resources.support.title': 'Support',
+  'resources.help': 'Help center',
+  'resources.contact': 'Contact us',
+  'resources.api': 'API documentation',
+  'resources.status': 'Service status',
+
+  // Hero
+  'hero.badge': 'New: WhatsApp automation',
+  'hero.title': 'SMS & WhatsApp marketing, simplified',
+  'hero.subtitle': 'Create, automate and track your SMS and WhatsApp campaigns. The messaging platform built for West Africa.',
+  'hero.cta.primary': 'Start for free',
+  'hero.cta.secondary': 'Watch the demo',
+
+  // Features
+  'features.title': 'Everything you need to communicate effectively',
+  'feat.campaigns.title': 'SMS & WhatsApp campaigns',
+  'feat.campaigns.desc': 'Create and send targeted campaigns in just a few clicks.',
+  'feat.contacts.title': 'Contact management',
+  'feat.contacts.desc': 'Import your contacts from Excel, CSV or TXT.',
+  'feat.analytics.title': 'Real-time analytics',
+  'feat.analytics.desc': 'Delivery rates, statistics and detailed reports.',
+  'feat.templates.title': 'Custom templates',
+  'feat.templates.desc': 'Reusable templates for SMS and WhatsApp.',
+  'feat.segmentation.title': 'Advanced segmentation',
+  'feat.segmentation.desc': 'Group your contacts for ultra-targeted sends.',
+  'feat.security.title': 'Secure & reliable',
+  'feat.security.desc': 'JWT authentication and encrypted data.',
+
+  // Pricing
+  'pricing.title': 'Simple pricing, no surprises',
+  'pricing.subtitle': 'Choose the plan that fits the size of your business',
+  'pricing.badge.popular': 'Most popular',
+
+  // CTA final
+  'cta.title': 'Ready to boost your communication?',
+  'cta.subtitle': 'Join hundreds of businesses that trust Bantoo.',
+  'cta.button': 'Create my free account',
+
+  // Préférences (page)
+  'prefs.language.title': 'Language',
+  'prefs.language.subtitle': 'Language used across the interface',
+
+  // Pages — headers
+  'dashboard.welcome': 'Welcome',
+  'page.contacts.title': 'Contacts',
+  'page.contacts.count': 'contact(s) saved',
+  'page.contacts.import': 'Import',
+  'page.contacts.add': 'Add',
+  'page.contacts.empty': 'No contacts yet',
+  'page.contacts.emptySearch': 'No results for',
+  'page.contacts.clearSearch': 'Clear search',
+  'page.contacts.createOne': 'Create a contact',
+  'page.contacts.importFile': 'Import a file',
+
+  'page.groups.title': 'Groups',
+  'page.groups.empty': 'No group created yet',
+  'page.groups.create': 'Create a group',
+
+  'page.campagns.title': 'Campaigns',
+  'page.campagns.empty': 'No campaigns yet',
+  'page.campagns.new': 'New campaign',
+
+  'page.templates.title': 'Templates',
+  'page.templates.empty': 'No templates',
+  'page.templates.new': 'Create a template',
+
+  'page.messages.title': 'Messages',
+
+  'page.communication.title': 'Quick communication',
+  'page.communication.subtitle': 'Send a one-off SMS or WhatsApp message, without creating a full campaign',
+
+  'page.analytics.title': 'Analytics',
+  'page.analytics.subtitle': 'Overview of your campaigns and messages',
+  'page.analytics.campagns': 'Campaigns',
+  'page.analytics.providers': 'Providers',
+  'page.analytics.reports': 'Reports',
+
+  'settings.tab.company': 'Company',
+  'page.settings.title': 'Settings',
+  'page.settings.subtitle': 'Manage your profile, security and preferences',
+  'page.settings.save': 'Save changes',
+  'page.settings.saving': 'Saving…',
+
+  // Profile
+  'profile.personalInfo': 'Personal information',
+  'profile.fullName': 'Full name',
+  'profile.namePlaceholder': 'Your name',
+  'profile.nameError': 'Name must be at least 2 characters long',
+  'profile.email': 'Email address',
+  'profile.emailHint': 'Your email can\u2019t be changed yet',
+
+  // Security
+  'security.password.title': 'Password',
+  'security.password.subtitle': 'You\u2019ll receive an email link to set a new password',
+  'security.password.sent': 'An email was sent to',
+  'security.password.check': 'Check your inbox.',
+  'security.password.send': 'Send reset link',
+  'security.password.sending': 'Sending…',
+  'security.sessions.title': 'Active sessions',
+  'security.sessions.subtitle': 'Your current session',
+  'security.sessions.current': 'This session',
+  'security.sessions.now': 'Signed in now',
+  'security.sessions.active': 'Active',
+  'security.2fa.title': 'Two-factor authentication',
+  'security.2fa.subtitle': 'Add an extra layer of security to your account',
+  'security.2fa.sms': 'SMS 2FA',
+  'security.2fa.soon': 'Coming soon',
+
+  // Preferences
+  'prefs.notif.title': 'Notifications',
+  'prefs.notif.subtitle': 'Choose how you want to be notified',
+  'prefs.notif.email': 'Email notifications',
+  'prefs.notif.emailDesc': 'Receive an activity summary by email',
+  'prefs.notif.sms': 'Critical SMS alerts',
+  'prefs.notif.smsDesc': 'Get alerted on major delivery failures',
+  'prefs.notif.weekly': 'Weekly report',
+  'prefs.notif.weeklyDesc': 'A summary of your campaigns every Monday',
+
+  // Company
+  'company.info.title': 'Company information',
+  'company.info.subtitle': 'This information appears on your invoices and communications',
+  'company.name': 'Company name',
+  'company.namePlaceholder': 'E.g. E-Connect Society',
+  'company.sector': 'Industry',
+  'company.sectorPlaceholder': 'E.g. Digital marketing',
+  'company.phone': 'Phone',
+  'company.address': 'Address',
+  'company.addressPlaceholder': 'Full address',
+  'company.country': 'Country',
+  'company.save': 'Save',
+
+  // Communication
+  'comm.phone': 'Phone number',
+  'comm.phoneError': 'A valid phone number is required',
+  'comm.message': 'Message',
+  'comm.messagePlaceholder': 'Your message...',
+  'comm.messageError': 'Message is required (max 600 characters)',
+  'comm.chars': 'characters',
+  'comm.segments': 'segment',
+  'comm.send': 'Send',
+  'comm.sending': 'Sending…',
+  'comm.smsLabel': 'SMS',
+  'comm.msgLabel': 'message',
+  'comm.history.title': 'This session\u2019s history',
+  'comm.history.subtitle': 'Sends made from this page',
+  'comm.history.empty': 'No messages sent yet',
+  'comm.history.sent': 'Sent',
+  'comm.history.failed': 'Failed',
+};

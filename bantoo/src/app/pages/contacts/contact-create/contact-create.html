@@ -1,0 +1,47 @@
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a routerLink="/contacts" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>Nouveau contact</h2>
+                <p>Ajoutez un contact à votre liste</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        @if(error()){<div class="alert-error">{{error()}}</div>}
+
+        <div class="avatar-preview">
+            <div class="avatar-circle">{{form.name.charAt(0).toUpperCase()||'?'}}</div>
+            <div><strong>{{form.name||'Nouveau contact'}}</strong><small>{{form.phone||'Téléphone'}}</small></div>
+        </div>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label>Nom complet *</label>
+                <input type="text" [(ngModel)]="form.name" placeholder="Ex: Amadou Diallo" />
+            </div>
+            <div class="form-group">
+                <label>Téléphone *</label>
+                <div class="phone-wrapper">
+                    <span class="phone-flag">🇲🇱</span>
+                    <input type="tel" [(ngModel)]="form.phone" placeholder="+223 xx xx xx xx"
+                        style="padding-left:44px" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" [(ngModel)]="form.email" placeholder="email@exemple.com" />
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a routerLink="/contacts" class="btn-secondary">Annuler</a>
+            <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                @if(saving()){<span>Enregistrement…</span>}
+                @else{<span class="material-icons">person_add</span> Créer le contact}
+            </button>
+        </div>
+    </div>
+</div>

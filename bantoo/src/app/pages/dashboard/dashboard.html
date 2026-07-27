@@ -1,0 +1,199 @@
+@if (loading()) {
+<div class="dashboard">
+    <div class="u-skeleton skel-header"></div>
+    <div class="stat-grid">
+        @for (i of [1,2,3,4]; track i) {
+        <div class="u-skeleton skel-stat"></div>
+        }
+    </div>
+    <div class="section-grid">
+        <div class="u-skeleton skel-card"></div>
+        <div class="u-skeleton skel-card"></div>
+    </div>
+    <div class="u-skeleton skel-card-lg"></div>
+</div>
+} @else {
+<div class="dashboard">
+
+    <!-- En-tête -->
+    <div class="dashboard-header u-animate-in">
+        <div>
+            <h1>{{ 'sidebar.dashboard' | translate }}</h1>
+            <p>{{ 'dashboard.welcome' | translate }}, {{ userName }} <i class="material-icons">face</i></p>
+        </div>
+        <a routerLink="/campaigns" class="btn-new-campagn">
+            <span class="material-icons">add</span>
+            {{ 'page.campagns.new' | translate }}
+        </a>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stat-grid">
+        @for (card of statCards; track card.key; let i = $index) {
+        <a [routerLink]="card.route" class="stat-card u-animate-in" [style.--accent]="card.color"
+            [style.--delay.ms]="i * 60">
+            <div class="stat-icon">
+                <span class="material-icons">{{ card.icon }}</span>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">{{ getValue(card.key) }}</span>
+                <span class="stat-label">{{ card.label }}</span>
+            </div>
+            <span class="material-icons stat-arrow">arrow_forward_ios</span>
+        </a>
+        }
+    </div>
+
+    <!-- Section grille -->
+    <div class="section-grid">
+
+        <!-- Messages -->
+        <div class="card u-animate-in" style="--delay: .12s">
+            <div class="card-header">
+                <h2 class="card-title">Messages</h2>
+                <a routerLink="/messages" class="card-link">Voir tout</a>
+            </div>
+
+            <div class="msg-breakdown">
+                <div class="msg-item sent">
+                    <div class="msg-icon-wrap">
+                        <span class="material-icons">check_circle</span>
+                    </div>
+                    <div class="msg-info">
+                        <strong>{{ stats()?.messagesSent ?? 0 }}</strong>
+                        <span>Envoyés</span>
+                    </div>
+                    <div class="msg-bar-mini">
+                        <div class="msg-bar-fill sent" [style.width.%]="pct('messagesSent')"></div>
+                    </div>
+                </div>
+
+                <div class="msg-item pending">
+                    <div class="msg-icon-wrap">
+                        <span class="material-icons">schedule</span>
+                    </div>
+                    <div class="msg-info">
+                        <strong>{{ stats()?.messagesPending ?? 0 }}</strong>
+                        <span>En attente</span>
+                    </div>
+                    <div class="msg-bar-mini">
+                        <div class="msg-bar-fill pending" [style.width.%]="pct('messagesPending')"></div>
+                    </div>
+                </div>
+
+                <div class="msg-item failed">
+                    <div class="msg-icon-wrap">
+                        <span class="material-icons">error</span>
+                    </div>
+                    <div class="msg-info">
+                        <strong>{{ stats()?.messagesFailed ?? 0 }}</strong>
+                        <span>Échoués</span>
+                    </div>
+                    <div class="msg-bar-mini">
+                        <div class="msg-bar-fill failed" [style.width.%]="pct('messagesFailed')"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="delivery-rate">
+                <div class="delivery-label">
+                    <span>Taux de livraison</span>
+                    <strong [class.good]="deliveryRate >= 80" [class.bad]="deliveryRate < 50">
+                        {{ deliveryRate }}%
+                    </strong>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="deliveryRate"
+                        [style.background]="deliveryRate >= 80 ? '#10b981' : deliveryRate >= 50 ? '#f59e0b' : '#ef4444'">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Campagnes -->
+        <div class="card u-animate-in" style="--delay: .18s">
+            <div class="card-header">
+                <h2 class="card-title">Campagnes</h2>
+                <a routerLink="/campaigns" class="card-link">Voir tout</a>
+            </div>
+
+            <div class="campagn-breakdown">
+                <div class="campagn-item">
+                    <div class="campagn-item-left">
+                        <div class="campagn-dot sent"></div>
+                        <span>Envoyées</span>
+                    </div>
+                    <strong>{{ stats()?.campagnsSent ?? 0 }}</strong>
+                </div>
+                <div class="campagn-item">
+                    <div class="campagn-item-left">
+                        <div class="campagn-dot draft"></div>
+                        <span>Brouillons</span>
+                    </div>
+                    <strong>{{ stats()?.campagnsDraft ?? 0 }}</strong>
+                </div>
+                <div class="campagn-item">
+                    <div class="campagn-item-left">
+                        <div class="campagn-dot scheduled"></div>
+                        <span>Programmées</span>
+                    </div>
+                    <strong>{{ stats()?.campagnsScheduled ?? 0 }}</strong>
+                </div>
+                <div class="campagn-item total">
+                    <div class="campagn-item-left">
+                        <div class="campagn-dot total"></div>
+                        <span>Total</span>
+                    </div>
+                    <strong>{{ stats()?.campagns ?? 0 }}</strong>
+                </div>
+            </div>
+
+            <!-- <a routerLink="/campaigns" class="btn-outline">
+                <span class="material-icons">add</span>
+                Nouvelle campagne
+            </a> -->
+        </div>
+
+    </div>
+
+    <!-- Activité récente -->
+    <div class="card activity-card u-animate-in" style="--delay: .24s">
+        <div class="card-header">
+            <h2 class="card-title">Activité récente</h2>
+        </div>
+        <div class="activity-list">
+            <div class="activity-item">
+                <div class="activity-icon contacts">
+                    <span class="material-icons">contacts</span>
+                </div>
+                <div class="activity-info">
+                    <span>{{ stats()?.contacts ?? 0 }} contacts enregistrés</span>
+                    <small>dans votre base</small>
+                </div>
+                <a routerLink="/contacts" class="activity-link">Gérer</a>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon templates">
+                    <span class="material-icons">description</span>
+                </div>
+                <div class="activity-info">
+                    <span>{{ stats()?.templates ?? 0 }} templates disponibles</span>
+                    <small>SMS & WhatsApp</small>
+                </div>
+                <a routerLink="/templates" class="activity-link">Gérer</a>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon messages">
+                    <span class="material-icons">message</span>
+                </div>
+                <div class="activity-info">
+                    <span>{{ stats()?.messages ?? 0 }} messages au total</span>
+                    <small>{{ stats()?.messagesSent ?? 0 }} envoyés avec succès</small>
+                </div>
+                <a routerLink="/messages" class="activity-link">Voir</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+}

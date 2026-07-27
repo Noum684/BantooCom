@@ -1,0 +1,70 @@
+@if(loading()){<div class="page">
+    <div class="u-skeleton" style="height: 88px; border-radius: 16px; margin-bottom: 16px;"></div>
+    <div class="u-skeleton" style="height: 320px; border-radius: 16px;"></div>
+</div>}
+@else if(campagn()){
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a [routerLink]="['/campaigns', campagn()!.id]" class="back-btn"><span
+                    class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>Programmer la campagne</h2>
+                <p>{{campagn()!.name}}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="scheduler-layout">
+        <div class="card">
+            @if(error()){<div class="alert-error">{{error()}}</div>}
+            @if(success()){<div class="alert-success"><span class="material-icons">check_circle</span> {{success()}}
+            </div>}
+            <h3 class="card-title">Choisir la date d'envoi</h3>
+
+            <div>
+                <p class="section-label">Raccourcis rapides</p>
+                <div class="quick-grid">
+                    @for(opt of quickOptions; track opt.label){
+                    <button class="quick-btn" (click)="setQuick(opt.hours)">
+                        <span class="material-icons">bolt</span> {{opt.label}}
+                    </button>
+                    }
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Date et heure *</label>
+                <input type="datetime-local" [(ngModel)]="scheduledAt" [min]="minDateTime" />
+                @if(formattedDate){<small class="date-preview">📅 {{formattedDate}}</small>}
+            </div>
+
+            <button class="btn-primary" (click)="schedule()" [disabled]="saving()||!scheduledAt">
+                @if(saving()){<span class="material-icons spin">refresh</span> Programmation…}
+                @else{<span class="material-icons">schedule</span> Programmer l'envoi}
+            </button>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">Résumé</h3>
+            <div class="summary-item">
+                <div class="s-icon blue"><span class="material-icons">campaign</span></div>
+                <div><strong>{{campagn()!.name}}</strong><small>Nom de la campagne</small></div>
+            </div>
+            <div class="summary-item">
+                <div class="s-icon purple"><span class="material-icons">{{campagn()!.type==='sms'?'sms':'chat'}}</span>
+                </div>
+                <div><strong>{{campagn()!.type.toUpperCase()}}</strong><small>Canal d'envoi</small></div>
+            </div>
+            <div class="summary-item">
+                <div class="s-icon green"><span class="material-icons">description</span></div>
+                <div><strong>{{campagn()!.template?.name||'—'}}</strong><small>Template</small></div>
+            </div>
+            <div class="info-box">
+                <span class="material-icons">info</span>
+                <p>L'envoi sera déclenché automatiquement à la date choisie. Vous pouvez l'annuler avant l'heure prévue.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>}

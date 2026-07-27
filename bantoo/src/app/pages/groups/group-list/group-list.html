@@ -1,0 +1,79 @@
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div>
+            <h2>{{ 'page.groups.title' | translate }}</h2>
+            <p>{{ groups().length }} groupe(s)</p>
+        </div>
+        <button class="btn-primary" (click)="openCreate()">
+            <span class="material-icons">add</span> {{ 'page.groups.create' | translate }}
+        </button>
+    </div>
+
+    @if (loading()) {
+    <div class="groups-grid">
+        @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="u-skeleton" style="height: 108px; border-radius: 16px;"></div>
+        }
+    </div>
+    } @else if (groups().length === 0) {
+    <div class="empty-state">
+        <span class="material-icons">group</span>
+        <p>{{ 'page.groups.empty' | translate }}</p>
+        <button class="btn-primary" (click)="openCreate()">{{ 'page.groups.create' | translate }}</button>
+    </div>
+    } @else {
+    <div class="groups-grid">
+        @for (g of groups(); track g.id; let i = $index) {
+        <div class="group-card u-animate-in" [style.--delay.ms]="i * 40">
+            <div class="group-card-header">
+                <div class="group-avatar">{{ g.name.charAt(0).toUpperCase() }}</div>
+                <div class="group-info">
+                    <h4>{{ g.name }}</h4>
+                    @if (g.description) { <p>{{ g.description }}</p> }
+                </div>
+                <div class="actions">
+                    <button class="btn-icon" (click)="openEdit(g)" title="Modifier">
+                        <span class="material-icons">edit</span>
+                    </button>
+                    <button class="btn-icon danger" (click)="delete(g)" title="Supprimer">
+                        <span class="material-icons">delete</span>
+                    </button>
+                </div>
+            </div>
+            <div class="group-footer">
+                <span class="material-icons">people</span>
+                {{ contactCount(g) }} contact(s)
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>
+
+@if (showModal()) {
+<div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3>{{ editingGroup() ? 'Modifier le groupe' : 'Nouveau groupe' }}</h3>
+            <button (click)="closeModal()"><span class="material-icons">close</span></button>
+        </div>
+        <div class="modal-body">
+            @if (error()) { <div class="alert-error">{{ error() }}</div> }
+            <div class="form-group">
+                <label>Nom *</label>
+                <input type="text" [(ngModel)]="form.name" placeholder="Ex: Clients VIP" />
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <input type="text" [(ngModel)]="form.description" placeholder="Description optionnelle" />
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+            <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+            </button>
+        </div>
+    </div>
+</div>
+}

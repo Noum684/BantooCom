@@ -1,0 +1,68 @@
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div>
+            <h2>{{ 'page.settings.title' | translate }}</h2>
+            <p>{{ 'page.settings.subtitle' | translate }}</p>
+        </div>
+    </div>
+
+    <div class="settings-layout">
+        <!-- Sous-navigation -->
+        <nav class="settings-tabs">
+            <a routerLink="/settings/profile" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">person</span> {{ 'user.profile' | translate }}
+            </a>
+            <a routerLink="/settings/security" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">lock</span> {{ 'user.security' | translate }}
+            </a>
+            <a routerLink="/settings/preferences" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">tune</span> {{ 'user.preferences' | translate }}
+            </a>
+            <a routerLink="/settings/company" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">business</span> {{ 'settings.tab.company' | translate }}
+            </a>
+        </nav>
+
+        <!-- Contenu -->
+        <div class="settings-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ 'profile.personalInfo' | translate }}</h3>
+                </div>
+
+                <div class="profile-avatar-row">
+                    <div class="profile-avatar">{{ user?.name?.charAt(0)?.toUpperCase() || 'U' }}</div>
+                    <div>
+                        <strong>{{ user?.name }}</strong>
+                        <span class="muted">{{ user?.email }}</span>
+                    </div>
+                </div>
+
+                <form [formGroup]="form" (ngSubmit)="save()" class="settings-form">
+                    <div class="form-group">
+                        <label>{{ 'profile.fullName' | translate }} *</label>
+                        <input type="text" formControlName="name"
+                            [placeholder]="'profile.namePlaceholder' | translate" />
+                        @if (f['name'].touched && f['name'].invalid) {
+                        <span class="error-msg">{{ 'profile.nameError' | translate }}</span>
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ 'profile.email' | translate }}</label>
+                        <input type="email" [value]="user?.email" disabled />
+                        <span class="field-hint">{{ 'profile.emailHint' | translate }}</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
+                            @if (saving()) { <span class="material-icons spin">refresh</span> {{ 'page.settings.saving'
+                            | translate }} }
+                            @else { <span class="material-icons">check</span> {{ 'page.settings.save' | translate }} }
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

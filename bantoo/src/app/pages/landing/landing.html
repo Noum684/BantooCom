@@ -1,0 +1,214 @@
+<div class="landing" (click)="closeMenus()">
+
+    <!-- Nav -->
+    <nav class="nav" (click)="$event.stopPropagation()">
+        <div class="nav-brand">
+            <div class="brand-logo">B</div>
+            <span class="brand-name">Bantoo</span>
+        </div>
+
+        <div class="nav-links">
+            <!-- Plateforme -->
+            <div class="nav-item-dropdown" [class.open]="openMenu === 'platform'">
+                <button class="nav-link nav-link-btn" (click)="toggleMenu('platform')">
+                    {{ 'nav.platform' | translate }}
+                    <span class="material-icons chevron">expand_more</span>
+                </button>
+                @if (openMenu === 'platform') {
+                <div class="mega-menu mega-menu-split u-animate-fade" (click)="$event.stopPropagation()">
+                    <div class="mega-col">
+                        <span class="mega-col-title">{{ 'platform.features.title' | translate }}</span>
+                        @for (f of platformFeatures; track f.titleKey) {
+                        <a class="mega-item" href="javascript:void(0)">
+                            <span class="mega-item-icon"><span class="material-icons">{{ f.icon }}</span></span>
+                            <span class="mega-item-text">
+                                <strong>{{ f.titleKey | translate }}</strong>
+                                <small>{{ f.descKey | translate }}</small>
+                            </span>
+                        </a>
+                        }
+                    </div>
+                    <div class="mega-col mega-col-narrow">
+                        <span class="mega-col-title">{{ 'platform.channels.title' | translate }}</span>
+                        @for (c of platformChannels; track c.labelKey) {
+                        <a class="mega-item mega-item-compact" href="javascript:void(0)">
+                            <span class="mega-item-icon"><span class="material-icons">{{ c.icon }}</span></span>
+                            <span class="mega-item-text"><strong>{{ c.labelKey | translate }}</strong></span>
+                        </a>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+
+            <!-- Solutions -->
+            <div class="nav-item-dropdown" [class.open]="openMenu === 'solutions'">
+                <button class="nav-link nav-link-btn" (click)="toggleMenu('solutions')">
+                    {{ 'nav.solutions' | translate }}
+                    <span class="material-icons chevron">expand_more</span>
+                </button>
+                @if (openMenu === 'solutions') {
+                <div class="mega-menu mega-menu-single u-animate-fade" (click)="$event.stopPropagation()">
+                    @for (s of solutions; track s.titleKey) {
+                    <a class="mega-item" href="javascript:void(0)">
+                        <span class="mega-item-icon"><span class="material-icons">{{ s.icon }}</span></span>
+                        <span class="mega-item-text">
+                            <strong>{{ s.titleKey | translate }}</strong>
+                            <small>{{ s.descKey | translate }}</small>
+                        </span>
+                    </a>
+                    }
+                </div>
+                }
+            </div>
+
+            <a class="nav-link" href="javascript:void(0)" (click)="closeMenus()"
+                onclick="document.getElementById('tarifs')?.scrollIntoView({behavior:'smooth'})">{{ 'nav.pricing' | translate }}</a>
+
+            <!-- Ressources -->
+            <div class="nav-item-dropdown" [class.open]="openMenu === 'resources'">
+                <button class="nav-link nav-link-btn" (click)="toggleMenu('resources')">
+                    {{ 'nav.resources' | translate }}
+                    <span class="material-icons chevron">expand_more</span>
+                </button>
+                @if (openMenu === 'resources') {
+                <div class="mega-menu mega-menu-triple u-animate-fade" (click)="$event.stopPropagation()">
+                    @for (col of resourceColumns; track col.titleKey) {
+                    <div class="mega-col">
+                        <span class="mega-col-title">{{ col.titleKey | translate }}</span>
+                        @for (item of col.items; track item.labelKey) {
+                        <a class="mega-item mega-item-compact" href="javascript:void(0)">
+                            <span class="mega-item-icon"><span class="material-icons">{{ item.icon }}</span></span>
+                            <span class="mega-item-text"><strong>{{ item.labelKey | translate }}</strong></span>
+                        </a>
+                        }
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <!-- Sélecteur de langue -->
+            <div class="lang-switch" (click)="$event.stopPropagation()">
+                <button class="lang-switch-btn" [class.active]="translate.lang() === 'fr'" (click)="setLang('fr')">FR</button>
+                <span class="lang-switch-sep">/</span>
+                <button class="lang-switch-btn" [class.active]="translate.lang() === 'en'" (click)="setLang('en')">EN</button>
+            </div>
+
+            <a routerLink="/login" class="nav-link">{{ 'nav.login' | translate }}</a>
+            <a routerLink="/register" class="btn-cta-small">{{ 'nav.cta' | translate }}</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-badge">
+            <span class="material-icons">bolt</span>
+            {{ 'hero.badge' | translate }}
+        </div>
+        <h1>
+            {{ 'hero.title' | translate }}
+        </h1>
+        <p class="hero-sub">
+            {{ 'hero.subtitle' | translate }}
+        </p>
+        <div class="hero-actions">
+            <a routerLink="/register" class="btn-hero-primary">
+                <span class="material-icons">rocket_launch</span>
+                {{ 'hero.cta.primary' | translate }}
+            </a>
+            <a routerLink="/login" class="btn-hero-secondary">
+                <span class="material-icons">login</span>
+                {{ 'nav.login' | translate }}
+            </a>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            @for (s of stats; track s.label; let i = $index) {
+            <div class="stat-item u-animate-in" [style.--delay.ms]="i * 80">
+                <span class="stat-value">{{ s.value }}</span>
+                <span class="stat-label">{{ s.label }}</span>
+            </div>
+            }
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="section-header">
+            <h2>{{ 'features.title' | translate }}</h2>
+        </div>
+        <div class="features-grid">
+            @for (f of features; track f.titleKey; let i = $index) {
+            <div class="feature-card u-animate-in" [style.--delay.ms]="i * 60">
+                <div class="feature-icon">
+                    <span class="material-icons">{{ f.icon }}</span>
+                </div>
+                <h3>{{ f.titleKey | translate }}</h3>
+                <p>{{ f.descKey | translate }}</p>
+            </div>
+            }
+        </div>
+    </section>
+
+    <!-- Tarifs -->
+    <section class="pricing-section" id="tarifs">
+        <div class="section-header">
+            <h2>{{ 'pricing.title' | translate }}</h2>
+            <p>{{ 'pricing.subtitle' | translate }}</p>
+        </div>
+        <div class="pricing-grid">
+            @for (plan of pricingPlans; track plan.name; let i = $index) {
+            <div class="pricing-card u-animate-in" [class.highlighted]="plan.highlighted" [style.--delay.ms]="i * 80">
+                @if (plan.highlighted) {
+                <span class="pricing-badge">{{ 'pricing.badge.popular' | translate }}</span>
+                }
+                <h3>{{ plan.name }}</h3>
+                <p class="pricing-desc">{{ plan.desc }}</p>
+                <div class="pricing-amount">
+                    <span class="pricing-value">{{ plan.price }}</span>
+                    @if (plan.period) {
+                    <span class="pricing-period">{{ plan.period }}</span>
+                    }
+                </div>
+                <ul class="pricing-features">
+                    @for (f of plan.features; track f) {
+                    <li><span class="material-icons">check_circle</span>{{ f }}</li>
+                    }
+                </ul>
+                <a routerLink="/register" class="pricing-cta" [class.pricing-cta-primary]="plan.highlighted">
+                    {{ plan.cta }}
+                </a>
+            </div>
+            }
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="cta-card">
+            <h2>{{ 'cta.title' | translate }}</h2>
+            <p>{{ 'cta.subtitle' | translate }}</p>
+            <a routerLink="/register" class="btn-hero-primary">
+                <span class="material-icons">arrow_forward</span>
+                {{ 'cta.button' | translate }}
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-brand">
+            <div class="brand-logo small">B</div>
+            <span>Bantoo © 2026</span>
+        </div>
+        <div class="footer-links">
+            <a routerLink="/login">{{ 'nav.login' | translate }}</a>
+            <a routerLink="/register">{{ 'nav.cta' | translate }}</a>
+        </div>
+    </footer>
+
+</div> 

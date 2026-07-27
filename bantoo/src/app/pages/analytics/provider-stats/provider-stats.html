@@ -1,0 +1,65 @@
+<div class="page">
+    <div class="page-header u-animate-in">
+        <div>
+            <h2>Performance par fournisseur</h2>
+            <p>Comparez la fiabilité de vos fournisseurs SMS et WhatsApp</p>
+        </div>
+        <a routerLink="/analytics" class="btn-secondary">
+            <span class="material-icons">arrow_back</span> Retour à l'aperçu
+        </a>
+    </div>
+
+    @if (loading()) {
+    <div class="u-skeleton" style="height: 300px; border-radius: 16px;"></div>
+    } @else if (rows().length === 0) {
+    <div class="empty-state">
+        <span class="material-icons">hub</span>
+        <p>Aucun fournisseur configuré</p>
+    </div>
+    } @else {
+    <div class="provider-grid">
+        @for (r of rows(); track r.id; let i = $index) {
+        <div class="card provider-card u-animate-in" [style.--delay.ms]="i * 60">
+            <div class="provider-card-header">
+                <div>
+                    <strong>{{ r.name }}</strong>
+                    <span class="provider-type">{{ r.type }}</span>
+                </div>
+                <span class="status-dot" [class.inactive]="!r.isActive"></span>
+            </div>
+
+            <div class="success-ring-wrap">
+                <svg viewBox="0 0 100 100" class="success-ring">
+                    <circle cx="50" cy="50" r="42" class="ring-bg" />
+                    <circle cx="50" cy="50" r="42" class="ring-fg" [style.stroke-dasharray]="264"
+                        [style.stroke-dashoffset]="264 - (264 * r.successRate / 100)" />
+                </svg>
+                <div class="ring-label">
+                    <strong>{{ r.successRate }}%</strong>
+                    <span>succès</span>
+                </div>
+            </div>
+
+            <div class="provider-metrics">
+                <div class="metric">
+                    <span class="metric-value">{{ r.total }}</span>
+                    <span class="metric-label">Total</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value success">{{ r.sent }}</span>
+                    <span class="metric-label">Envoyés</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value warn">{{ r.pending }}</span>
+                    <span class="metric-label">En attente</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value error">{{ r.failed }}</span>
+                    <span class="metric-label">Échoués</span>
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>

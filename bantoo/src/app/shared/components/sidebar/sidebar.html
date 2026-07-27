@@ -1,0 +1,60 @@
+<aside class="sidebar" [class.collapsed]="layout.collapsed()">
+  <button class="collapse-btn" (click)="toggle()">
+    <span class="material-icons">{{ layout.collapsed() ? 'menu_open' : 'menu' }}</span>
+  </button>
+  <!-- Brand -->
+  <div class="sidebar-header">
+    <div class="brand">
+      <div class="brand-logo">Bantoo</div>
+      @if (!layout.collapsed()) {
+      <div class="brand-content">
+        <!-- <span class="brand-name">Bantoo</span> -->
+        <span class="brand-subtitle">Connect. Transact. Engage.</span>
+      </div>
+      }
+    </div>
+
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    @if (!layout.collapsed()) {
+    <span class="nav-section">MENU PRINCIPAL</span>
+    }
+
+    @for (item of navItems; track item.route) {
+    <a [routerLink]="item.route" routerLinkActive="active" class="nav-item"
+      [title]="layout.collapsed() ? (item.labelKey | translate) : ''">
+      <span class="material-icons nav-icon">{{ item.icon }}</span>
+      @if (!layout.collapsed()) {
+      <span class="nav-label">{{ item.labelKey | translate }}</span>
+      }
+      @if (!layout.collapsed() && item.badge) {
+      <span class="badge">{{ item.badge }}</span>
+      }
+    </a>
+    }
+  </nav>
+
+  <!-- Footer -->
+  <div class="sidebar-footer">
+    @if (!layout.collapsed()) {
+    <div class="user-card">
+      <div class="user-avatar">
+        {{ user?.name?.charAt(0)?.toUpperCase() || 'U' }}
+      </div>
+      <div class="user-details">
+        <div class="user-name">{{ user?.name }}</div>
+        <div class="user-role">Administrateur</div>
+      </div>
+      <span class="status-dot"></span>
+    </div>
+    }
+    <button class="logout-btn" (click)="logout()" [title]="'user.logout' | translate">
+      <span class="material-icons"><i class="material-icons">logout</i></span>
+    </button>
+  </div>
+
+</aside>

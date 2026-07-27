@@ -1,0 +1,90 @@
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div>
+            <h2>{{ 'page.communication.title' | translate }}</h2>
+            <p>{{ 'page.communication.subtitle' | translate }}</p>
+        </div>
+    </div>
+
+    <div class="comm-layout">
+        <!-- Composer -->
+        <div class="card composer-card">
+            <div class="channel-switch">
+                <button class="channel-btn" [class.active]="channel() === 'sms'" (click)="setChannel('sms')">
+                    <span class="material-icons">sms</span> SMS
+                </button>
+                <button class="channel-btn" [class.active]="channel() === 'whatsapp'" (click)="setChannel('whatsapp')">
+                    <span class="material-icons">chat</span> WhatsApp
+                </button>
+            </div>
+
+            <form [formGroup]="form" (ngSubmit)="send()" class="settings-form">
+                <div class="form-group">
+                    <label>{{ 'comm.phone' | translate }} *</label>
+                    <input type="text" formControlName="phone" placeholder="+223 XX XX XX XX" />
+                    @if (f['phone'].touched && f['phone'].invalid) {
+                    <span class="error-msg">{{ 'comm.phoneError' | translate }}</span>
+                    }
+                </div>
+
+                <div class="form-group">
+                    <label>{{ 'comm.message' | translate }} *</label>
+                    <textarea formControlName="message" rows="5"
+                        [placeholder]="'comm.messagePlaceholder' | translate"></textarea>
+                    <div class="char-counter">
+                        <span>{{ charCount }} {{ 'comm.chars' | translate }}</span>
+                        @if (channel() === 'sms') {
+                        <span>{{ smsSegments }} {{ 'comm.segments' | translate }}{{ smsSegments > 1 ? 's' : '' }}
+                            SMS</span>
+                        }
+                    </div>
+                    @if (f['message'].touched && f['message'].invalid) {
+                    <span class="error-msg">{{ 'comm.messageError' | translate }}</span>
+                    }
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary" [disabled]="form.invalid || sending()">
+                        @if (sending()) { <span class="material-icons spin">refresh</span> {{ 'comm.sending' | translate
+                        }} }
+                        @else { <span class="material-icons">send</span> {{ 'comm.send' | translate }} {{ channel() ===
+                        'sms' ? ('comm.smsLabel' | translate) : ('comm.msgLabel' | translate) }} }
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Historique de session -->
+        <div class="card history-card">
+            <div class="card-header">
+                <h3 class="card-title">{{ 'comm.history.title' | translate }}</h3>
+                <p class="card-subtitle">{{ 'comm.history.subtitle' | translate }}</p>
+            </div>
+
+            @if (history().length === 0) {
+            <div class="empty-history">
+                <span class="material-icons">forum</span>
+                <p>{{ 'comm.history.empty' | translate }}</p>
+            </div>
+            } @else {
+            <div class="history-list">
+                @for (item of history(); track item.time) {
+                <div class="history-item">
+                    <span class="material-icons history-icon" [class.error]="item.status === 'error'">
+                        {{ item.channel === 'sms' ? 'sms' : 'chat' }}
+                    </span>
+                    <div class="history-body">
+                        <strong>{{ item.phone }}</strong>
+                        <span class="history-msg">{{ item.message }}</span>
+                    </div>
+                    <span class="history-status" [class.error]="item.status === 'error'">
+                        {{ item.status === 'success' ? ('comm.history.sent' | translate) : ('comm.history.failed' |
+                        translate) }}
+                    </span>
+                </div>
+                }
+            </div>
+            }
+        </div>
+    </div>
+</div>

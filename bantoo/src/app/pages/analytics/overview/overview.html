@@ -1,0 +1,124 @@
+<div class="page">
+
+  @if (loading()) {
+  <div class="skel-grid">
+    <div class="u-skeleton" style="height: 88px; border-radius: 16px;"></div>
+    <div class="u-skeleton" style="height: 88px; border-radius: 16px;"></div>
+    <div class="u-skeleton" style="height: 88px; border-radius: 16px;"></div>
+    <div class="u-skeleton" style="height: 88px; border-radius: 16px;"></div>
+  </div>
+  <div class="u-skeleton" style="height: 320px; border-radius: 16px; margin-top: 16px;"></div>
+  } @else {
+
+  <div class="page-header u-animate-in">
+    <div>
+      <h2>{{ 'page.analytics.title' | translate }}</h2>
+      <p>{{ 'page.analytics.subtitle' | translate }}</p>
+    </div>
+    <div class="header-links">
+      <a routerLink="/analytics/campagns" class="btn-secondary">
+        <span class="material-icons">campaign</span> {{ 'page.analytics.campagns' | translate }}
+      </a>
+      <a routerLink="/analytics/providers" class="btn-secondary">
+        <span class="material-icons">hub</span> {{ 'page.analytics.providers' | translate }}
+      </a>
+      <a routerLink="/analytics/reports" class="btn-secondary">
+        <span class="material-icons">download</span> {{ 'page.analytics.reports' | translate }}
+      </a>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card u-animate-in" style="--delay: 0ms">
+      <span class="material-icons kpi-icon" style="background:#eff6ff; color:#2563eb;">campaign</span>
+      <div>
+        <span class="kpi-value">{{ stats()?.campagns || 0 }}</span>
+        <span class="kpi-label">Campagnes</span>
+      </div>
+    </div>
+    <div class="kpi-card u-animate-in" style="--delay: 60ms">
+      <span class="material-icons kpi-icon" style="background:#ecfdf5; color:#10b981;">mark_email_read</span>
+      <div>
+        <span class="kpi-value">{{ stats()?.messagesSent || 0 }}</span>
+        <span class="kpi-label">Messages envoyés</span>
+      </div>
+    </div>
+    <div class="kpi-card u-animate-in" style="--delay: 120ms">
+      <span class="material-icons kpi-icon" style="background:#fffbeb; color:#f59e0b;">schedule_send</span>
+      <div>
+        <span class="kpi-value">{{ stats()?.messagesPending || 0 }}</span>
+        <span class="kpi-label">En attente</span>
+      </div>
+    </div>
+    <div class="kpi-card u-animate-in" style="--delay: 180ms">
+      <span class="material-icons kpi-icon" style="background:#fef2f2; color:#ef4444;">error_outline</span>
+      <div>
+        <span class="kpi-value">{{ stats()?.messagesFailed || 0 }}</span>
+        <span class="kpi-label">Échoués</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphiques -->
+  <div class="charts-grid">
+    <div class="card chart-card wide u-animate-in" style="--delay: .1s">
+      <div class="card-header">
+        <h3 class="card-title">Messages envoyés (14 derniers jours)</h3>
+      </div>
+      <apx-chart [series]="messagesTrendSeries" [chart]="messagesTrendChart" [xaxis]="messagesTrendXAxis"
+        [stroke]="messagesTrendStroke" [fill]="messagesTrendFill" [dataLabels]="messagesTrendDataLabels"
+        [grid]="messagesTrendGrid" [tooltip]="messagesTrendTooltip" [colors]="chartColors"></apx-chart>
+    </div>
+
+    <div class="card chart-card u-animate-in" style="--delay: .16s">
+      <div class="card-header">
+        <h3 class="card-title">Statut des messages</h3>
+      </div>
+      @if (hasStatusData) {
+      <apx-chart [series]="statusSeries" [chart]="statusChart" [labels]="statusLabels" [colors]="statusColors"
+        [legend]="statusLegend"></apx-chart>
+      } @else {
+      <div class="chart-empty">
+        <span class="material-icons">pie_chart</span>
+        <p>Pas encore de message envoyé</p>
+      </div>
+      }
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card chart-card u-animate-in" style="--delay: .22s">
+      <div class="card-header">
+        <h3 class="card-title">Campagnes par canal</h3>
+      </div>
+      <apx-chart [series]="channelSeries" [chart]="channelChart" [xaxis]="channelXAxis"
+        [plotOptions]="channelPlotOptions" [colors]="channelColors" [dataLabels]="channelDataLabels"></apx-chart>
+    </div>
+
+    <div class="card chart-card wide u-animate-in" style="--delay: .28s">
+      <div class="card-header">
+        <h3 class="card-title">Répartition par fournisseur</h3>
+      </div>
+      @if (providerBreakdown.length === 0) {
+      <div class="chart-empty">
+        <span class="material-icons">hub</span>
+        <p>Aucune donnée fournisseur pour l'instant</p>
+      </div>
+      } @else {
+      <div class="provider-list">
+        @for (p of providerBreakdown; track p.name) {
+        <div class="provider-row">
+          <span class="provider-name">{{ p.name }}</span>
+          <div class="provider-bar-wrap">
+            <div class="provider-bar" [style.width.%]="p.pct"></div>
+          </div>
+          <span class="provider-pct">{{ p.pct }}%</span>
+        </div>
+        }
+      </div>
+      }
+    </div>
+  </div>
+  }
+</div>

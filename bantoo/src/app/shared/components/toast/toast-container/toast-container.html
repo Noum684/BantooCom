@@ -1,0 +1,12 @@
+<div class="toast-container">
+    @for (t of toast.toasts(); track t.id) {
+    <div class="toast toast-{{ t.type }}" (click)="toast.remove(t.id)">
+        <span class="material-icons toast-icon">{{ iconFor(t.type) }}</span>
+        <span class="toast-msg">{{ t.message }}</span>
+        <button class="toast-close">
+            <span class="material-icons">close</span>
+        </button>
+    </div>
+    }
+    
+</div>

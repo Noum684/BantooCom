@@ -1,0 +1,96 @@
+<div class="auth-container">
+
+  <!-- Formulaire (gauche) -->
+  <div class="auth-sidebar-form">
+    <div class="auth-card">
+
+      <div class="auth-header">
+        <div class="brand-logo">
+          <span class="logo-text">Bantoo</span>
+        </div>
+        <h2>S'IDENTIFIER</h2>
+        <p>Bienvenue ! Connectez-vous à votre espace.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+        @if (error()) {
+        <div class="alert-error">{{ error() }}</div>
+        }
+
+        <div class="form-group">
+          <input type="email" formControlName="email" placeholder="Adresse e-mail"
+            [class.invalid]="f['email'].invalid && f['email'].touched" />
+          @if (f['email'].invalid && f['email'].touched) {
+          <span class="error-msg">Adresse email invalide</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <input type="password" formControlName="password" placeholder="Mot de passe"
+            [class.invalid]="f['password'].invalid && f['password'].touched" />
+          @if (f['password'].invalid && f['password'].touched) {
+          <span class="error-msg">Minimum 6 caractères</span>
+          }
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-container">
+            <input type="checkbox">
+            <span class="checkmark"></span>
+            Se souvenir de moi
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading()">
+          @if (loading()) { <span>Connexion en cours…</span> }
+          @else { <span>CONNEXION</span> }
+        </button>
+
+        <a routerLink="/forgot-password" class="forgot-link">
+          Mot de passe oublié ?
+        </a>
+      </form>
+
+      <p class="auth-link">
+        Pas encore de compte ? <a routerLink="/register">Inscrivez-vous</a>
+      </p>
+
+      <div class="auth-footer-utils">
+        <div class="lang-selector">🇫🇷 Français</div>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Visuel (droite) -->
+  <div class="auth-visual login-bg">
+    <div class="geo-lines"></div>
+    <div class="visual-content">
+      <h2>Communiquez mieux,<br><span>partout en Afrique</span></h2>
+      <p>
+        Bantoo vous offre une plateforme complète pour gérer
+        vos campagnes SMS et WhatsApp avec simplicité et efficacité.
+      </p>
+      <div class="visual-features">
+        <div class="visual-feature">
+          <span class="material-icons">campaign</span>
+          <span>Campagnes SMS & WhatsApp en quelques clics</span>
+        </div>
+        <div class="visual-feature">
+          <span class="material-icons">contacts</span>
+          <span>Gestion avancée de vos contacts</span>
+        </div>
+        <div class="visual-feature">
+          <span class="material-icons">bar_chart</span>
+          <span>Analytics et rapports en temps réel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

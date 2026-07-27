@@ -1,0 +1,83 @@
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div>
+            <h2>{{ 'page.settings.title' | translate }}</h2>
+            <p>{{ 'page.settings.subtitle' | translate }}</p>
+        </div>
+    </div>
+
+    <div class="settings-layout">
+        <nav class="settings-tabs">
+            <a routerLink="/settings/profile" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">person</span> {{ 'user.profile' | translate }}
+            </a>
+            <a routerLink="/settings/security" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">lock</span> {{ 'user.security' | translate }}
+            </a>
+            <a routerLink="/settings/preferences" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">tune</span> {{ 'user.preferences' | translate }}
+            </a>
+            <a routerLink="/settings/company" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">business</span> {{ 'settings.tab.company' | translate }}
+            </a>
+        </nav>
+
+        <div class="settings-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ 'prefs.language.title' | translate }}</h3>
+                    <p class="card-subtitle">{{ 'prefs.language.subtitle' | translate }}</p>
+                </div>
+                <div class="lang-options">
+                    <button class="lang-option" [class.active]="translate.lang() === 'fr'" (click)="setLanguage('fr')">
+                        🇫🇷 Français
+                    </button>
+                    <button class="lang-option" [class.active]="translate.lang() === 'en'" (click)="setLanguage('en')">
+                        🇬🇧 English
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ 'prefs.notif.title' | translate }}</h3>
+                    <p class="card-subtitle">{{ 'prefs.notif.subtitle' | translate }}</p>
+                </div>
+
+                <div class="toggle-row">
+                    <div>
+                        <strong>{{ 'prefs.notif.email' | translate }}</strong>
+                        <span class="muted">{{ 'prefs.notif.emailDesc' | translate }}</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" [checked]="prefs().emailNotifications"
+                            (change)="toggle('emailNotifications')" />
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <div>
+                        <strong>{{ 'prefs.notif.sms' | translate }}</strong>
+                        <span class="muted">{{ 'prefs.notif.smsDesc' | translate }}</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" [checked]="prefs().smsAlerts" (change)="toggle('smsAlerts')" />
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <div>
+                        <strong>{{ 'prefs.notif.weekly' | translate }}</strong>
+                        <span class="muted">{{ 'prefs.notif.weeklyDesc' | translate }}</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" [checked]="prefs().weeklyReport" (change)="toggle('weeklyReport')" />
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

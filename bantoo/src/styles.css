@@ -1,0 +1,106 @@
+@import './fonts.css';
+@import './design-tokens.css';
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', 'Roboto', 'Helvetica Neue', sans-serif;
+    background: #f9fafb;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+}
+
+a,
+button {
+    transition: background var(--dur-base, .25s) var(--ease-in-out, ease),
+        color var(--dur-base, .25s) var(--ease-in-out, ease),
+        box-shadow var(--dur-base, .25s) var(--ease-in-out, ease),
+        transform var(--dur-fast, .15s) var(--ease-out, ease);
+}
+
+::selection {
+    background: #bfdbfe;
+    color: #0f172a;
+}
+
+/* Filter tabs (messages) */
+.filter-tabs {
+    display: flex;
+    gap: 4px;
+    background: #f3f4f6;
+    border-radius: 10px;
+    padding: 4px;
+    width: fit-content;
+}
+
+.filter-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    border: none;
+    background: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.filter-tab:hover {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.filter-tab.active {
+    background: #fff;
+    color: #111827;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.tab-count {
+    background: #e5e7eb;
+    color: #6b7280;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.filter-tab.active .tab-count {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+/* Table msg cell */
+.msg-cell {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+}

@@ -1,0 +1,82 @@
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div>
+            <h2>{{ 'page.settings.title' | translate }}</h2>
+            <p>{{ 'page.settings.subtitle' | translate }}</p>
+        </div>
+    </div>
+
+    <div class="settings-layout">
+        <nav class="settings-tabs">
+            <a routerLink="/settings/profile" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">person</span> {{ 'user.profile' | translate }}
+            </a>
+            <a routerLink="/settings/security" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">lock</span> {{ 'user.security' | translate }}
+            </a>
+            <a routerLink="/settings/preferences" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">tune</span> {{ 'user.preferences' | translate }}
+            </a>
+            <a routerLink="/settings/company" routerLinkActive="active" class="settings-tab">
+                <span class="material-icons">business</span> {{ 'settings.tab.company' | translate }}
+            </a>
+        </nav>
+
+        <div class="settings-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ 'security.password.title' | translate }}</h3>
+                    <p class="card-subtitle">{{ 'security.password.subtitle' | translate }}</p>
+                </div>
+
+                @if (sent()) {
+                <p class="success-msg">
+                    <span class="material-icons" style="font-size:16px; vertical-align:middle;">check_circle</span>
+                    {{ 'security.password.sent' | translate }} {{ user?.email }}. {{ 'security.password.check' |
+                    translate }}
+                </p>
+                } @else {
+                <div class="form-actions" style="justify-content: flex-start;">
+                    <button class="btn-primary" (click)="sendResetLink()" [disabled]="sending()">
+                        @if (sending()) { <span class="material-icons spin">refresh</span> {{
+                        'security.password.sending' | translate }} }
+                        @else { <span class="material-icons">mail</span> {{ 'security.password.send' | translate }} }
+                    </button>
+                </div>
+                }
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ 'security.sessions.title' | translate }}</h3>
+                    <p class="card-subtitle">{{ 'security.sessions.subtitle' | translate }}</p>
+                </div>
+                <div class="session-row">
+                    <span class="material-icons">devices</span>
+                    <div>
+                        <strong>{{ 'security.sessions.current' | translate }}</strong>
+                        <span class="muted">{{ 'security.sessions.now' | translate }} · {{ user?.email }}</span>
+                    </div>
+                    <span class="badge-active">{{ 'security.sessions.active' | translate }}</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ 'security.2fa.title' | translate }}</h3>
+                    <p class="card-subtitle">{{ 'security.2fa.subtitle' | translate }}</p>
+                </div>
+                <div class="toggle-row">
+                    <div>
+                        <strong>{{ 'security.2fa.sms' | translate }}</strong>
+                        <span class="muted">{{ 'security.2fa.soon' | translate }}</span>
+                    </div>
+                    <label class="switch disabled">
+                        <input type="checkbox" disabled />
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

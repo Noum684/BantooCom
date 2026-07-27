@@ -1,0 +1,60 @@
+<div class="page">
+    <div class="page-header u-animate-in">
+        <div>
+            <h2>Performance des campagnes</h2>
+            <p>Taux de délivrabilité détaillé pour chaque campagne</p>
+        </div>
+        <a routerLink="/analytics" class="btn-secondary">
+            <span class="material-icons">arrow_back</span> Retour à l'aperçu
+        </a>
+    </div>
+
+    @if (loading()) {
+    <div class="u-skeleton" style="height: 400px; border-radius: 16px;"></div>
+    } @else if (rows().length === 0) {
+    <div class="empty-state">
+        <span class="material-icons">campaign</span>
+        <p>Aucune campagne pour l'instant</p>
+    </div>
+    } @else {
+    <div class="card">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Campagne</th>
+                        <th>Canal</th>
+                        <th>Statut</th>
+                        <th class="sortable" (click)="sortBy('total')">Messages</th>
+                        <th>Envoyés</th>
+                        <th>En attente</th>
+                        <th>Échoués</th>
+                        <th class="sortable" (click)="sortBy('successRate')">Taux de succès</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (r of rows(); track r.id) {
+                    <tr>
+                        <td><strong>{{ r.name }}</strong></td>
+                        <td><span class="chip">{{ r.type }}</span></td>
+                        <td><span class="status-badge" [attr.data-status]="r.status">{{ r.status }}</span></td>
+                        <td>{{ r.total }}</td>
+                        <td class="success">{{ r.sent }}</td>
+                        <td class="warn">{{ r.pending }}</td>
+                        <td class="error">{{ r.failed }}</td>
+                        <td>
+                            <div class="rate-cell">
+                                <div class="rate-bar-wrap">
+                                    <div class="rate-bar" [style.width.%]="r.successRate"></div>
+                                </div>
+                                <span>{{ r.successRate }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    }
+</div>

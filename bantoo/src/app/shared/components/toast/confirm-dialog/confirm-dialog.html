@@ -1,0 +1,21 @@
+@if (confirm.visible()) {
+<div class="overlay" (click)="confirm.cancel()">
+    <div class="dialog" (click)="$event.stopPropagation()">
+        <div class="dialog-icon" [class.danger]="confirm.options().danger">
+            <span class="material-icons">
+                {{ confirm.options().danger ? 'delete_forever' : 'help_outline' }}
+            </span>
+        </div>
+        <h3>{{ confirm.options().title }}</h3>
+        <p>{{ confirm.options().message }}</p>
+        <div class="dialog-actions">
+            <button class="btn-cancel" (click)="confirm.cancel()">
+                {{ confirm.options().cancelText || 'Annuler' }}
+            </button>
+            <button class="btn-confirm" [class.danger]="confirm.options().danger" (click)="confirm.accept()">
+                {{ confirm.options().confirmText || 'Confirmer' }}
+            </button>
+        </div>
+    </div>
+</div>
+}

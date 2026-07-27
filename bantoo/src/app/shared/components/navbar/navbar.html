@@ -1,0 +1,44 @@
+<header class="navbar">
+  <div class="navbar-left">
+    <!-- <button class="menu-btn"  (click)="layout.toggleSidebar()" title="Menu">
+      <span class="material-icons">
+        {{ layout.collapsed() ? 'menu_open' : 'menu' }}
+      </span>
+    </button> -->
+    <h1 class="page-title">{{ pageTitle() }}</h1>
+  </div>
+  <div class="navbar-right">
+    <div class="user-menu-wrap">
+      <button class="user-chip" (click)="toggleMenu()">
+        <div class="user-avatar">{{ user?.name?.charAt(0)?.toUpperCase() || 'U' }}</div>
+        <span class="user-name">{{ user?.name }}</span>
+        <span class="material-icons chevron" [class.open]="menuOpen">expand_more</span>
+      </button>
+      @if (menuOpen) {
+      <div class="user-dropdown">
+        <div class="user-dropdown-header">
+          <div class="user-avatar">{{ user?.name?.charAt(0)?.toUpperCase() || 'U' }}</div>
+          <div>
+            <strong>{{ user?.name }}</strong>
+            <small>{{ user?.email }}</small>
+          </div>
+        </div>
+        <div class="user-dropdown-divider"></div>
+        <a routerLink="/settings/profile" class="user-dropdown-item" (click)="closeMenu()">
+          <span class="material-icons">person</span> {{ 'user.profile' | translate }}
+        </a>
+        <a routerLink="/settings/security" class="user-dropdown-item" (click)="closeMenu()">
+          <span class="material-icons">lock</span> {{ 'user.security' | translate }}
+        </a>
+        <a routerLink="/settings/preferences" class="user-dropdown-item" (click)="closeMenu()">
+          <span class="material-icons">tune</span> {{ 'user.preferences' | translate }}
+        </a>
+        <div class="user-dropdown-divider"></div>
+        <button class="user-dropdown-item danger" (click)="logout()">
+          <span class="material-icons">logout</span> {{ 'user.logout' | translate }}
+        </button>
+      </div>
+      }
+    </div>
+  </div>
+</header>

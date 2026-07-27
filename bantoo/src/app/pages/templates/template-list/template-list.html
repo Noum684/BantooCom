@@ -1,0 +1,72 @@
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h2>{{ 'page.templates.title' | translate }}</h2>
+            <p>{{templates().length}} template(s)</p>
+        </div>
+        <button class="btn-primary" (click)="goToCreate()">
+            <span class="material-icons">add</span> {{ 'page.templates.new' | translate }}
+        </button>
+    </div>
+
+    <div class="filter-tabs">
+        <button class="filter-tab" [class.active]="filter()==='all'" (click)="filter.set('all')">
+            Tous <span class="tab-count">{{count('all')}}</span>
+        </button>
+        <button class="filter-tab" [class.active]="filter()==='sms'" (click)="filter.set('sms')">
+            <span class="material-icons" style="font-size:14px">sms</span> SMS <span
+                class="tab-count">{{count('sms')}}</span>
+        </button>
+        <button class="filter-tab" [class.active]="filter()==='whatsapp'" (click)="filter.set('whatsapp')">
+            <span class="material-icons" style="font-size:14px">chat</span> WhatsApp <span
+                class="tab-count">{{count('whatsapp')}}</span>
+        </button>
+    </div>
+
+    @if(loading()){
+    <div class="templates-grid">
+        @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="u-skeleton" style="height: 172px; border-radius: 16px;"></div>
+        }
+    </div>
+    } @else if(filtered.length === 0){
+    <div class="empty-state">
+        <span class="material-icons">description</span>
+        <p>{{ 'page.templates.empty' | translate }} {{filter()!=='all' ? filter() : ''}}</p>
+        <button class="btn-primary" (click)="goToCreate()">{{ 'page.templates.new' | translate }}</button>
+    </div>
+    } @else {
+    <div class="templates-grid">
+        @for(t of filtered; track t.id; let i = $index){
+        <div class="template-card u-animate-in" [style.--delay.ms]="i * 40" (click)="goToPreview(t)">
+            <div class="template-header">
+                <span class="badge" [class]="t.type==='sms'?'badge-blue':'badge-purple'">
+                    <span class="material-icons" style="font-size:12px">{{t.type==='sms'?'sms':'chat'}}</span>
+                    {{t.type.toUpperCase()}}
+                </span>
+                <button class="btn-icon danger" (click)="delete(t,$event)" title="Supprimer">
+                    <span class="material-icons">delete</span>
+                </button>
+            </div>
+
+            @if(t.type==='whatsapp' && t.imageUrl){
+            <div class="template-image-badge">
+                <span class="material-icons">image</span> Avec image
+            </div>
+            }
+
+            <h4>{{t.name}}</h4>
+            <p class="template-content">{{t.content}}</p>
+
+            <div class="template-footer">
+                <span>{{t.content.length}} car.</span>
+                @if(t.type==='sms' && t.content.length>=160){
+                <span class="warn-tag">Max atteint</span>
+                }
+                <span>{{t.createdAt | date:'dd/MM/yy'}}</span>
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>
