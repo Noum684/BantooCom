@@ -16,6 +16,8 @@ const user_entity_1 = require("./user/entities/user.entity");
 const jwt_strategy_1 = require("./strategies/jwt.strategy");
 const config_module_1 = require("@nestjs/config/dist/config.module");
 const config_service_1 = require("@nestjs/config/dist/config.service");
+const mail_module_1 = require("../mail/mail.module");
+const company_module_1 = require("../company/company.module");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
@@ -31,6 +33,8 @@ exports.AuthModule = AuthModule = __decorate([
                     signOptions: { expiresIn: '7d' },
                 }),
             }),
+            mail_module_1.MailModule,
+            company_module_1.CompanyModule
         ],
         controllers: [auth_controller_1.AuthController],
         providers: [auth_service_1.AuthService, jwt_strategy_1.JwtStrategy],

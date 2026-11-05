@@ -1,92 +1,110 @@
 @if(loading()){
-<div class="page">
-    <div class="u-skeleton" style="height: 64px; border-radius: 16px; margin-bottom: 16px;"></div>
-    <div class="split-layout">
-        <div class="u-skeleton" style="height: 340px; border-radius: 16px;"></div>
-        <div class="u-skeleton" style="height: 340px; border-radius: 16px;"></div>
-    </div>
-</div>
-}
-@else if(group()){
+<div class="loading"><span class="material-icons spin">refresh</span> Chargement...</div>
+} @else if(group()){
 <div class="page u-animate-in">
     <div class="page-header">
         <div class="header-left">
-            <a routerLink="/groups" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <a [routerLink]="['/groups', group()!.id]" class="back-btn"><span
+                    class="material-icons">arrow_back</span></a>
             <div>
-                <h2>{{group()!.name}}</h2>
-                <p>{{memberContacts.length}} membre(s) dans ce groupe</p>
+                <h2>{{ group()!.name }}</h2>
+                <p>{{ groupContacts.length }} contact(s)</p>
             </div>
         </div>
+        <button class="btn-primary" (click)="openAddModal()">
+            <span class="material-icons">person_add</span> Ajouter des contacts
+        </button>
     </div>
 
-    @if(error()){<div class="alert-error">{{error()}}</div>}
+    @if(groupContacts.length > 0){
+    <div class="search-bar">
+        <span class="material-icons">search</span>
+        <input type="text" placeholder="Rechercher dans le groupe…" [value]="search()"
+            (input)="search.set($any($event.target).value)" />
+    </div>
+    }
 
-    <div class="split-layout">
-
-        <!-- Membres actuels -->
-        <div class="card">
-            <h3 class="card-title">Membres du groupe</h3>
-
-            @if(memberContacts.length === 0){
-            <div class="empty-inline">
-                <span class="material-icons">group_off</span>
-                <p>Aucun contact dans ce groupe pour l'instant</p>
-            </div>
-            } @else {
-            <div class="contact-list">
-                @for(c of memberContacts; track c.id){
-                <div class="contact-row">
-                    <div class="contact-info">
-                        <div class="avatar">{{c.name.charAt(0).toUpperCase()}}</div>
-                        <div>
-                            <strong>{{c.name}}</strong>
-                            <small>{{c.phone}}</small>
-                        </div>
-                    </div>
-                    <button class="btn-icon danger" (click)="removeContact(c)" title="Retirer du groupe">
-                        <span class="material-icons">person_remove</span>
-                    </button>
-                </div>
-                }
-            </div>
-            }
+    @if(groupContacts.length === 0){
+    <div class="empty-state">
+        <span class="material-icons">people_outline</span>
+        <p>Aucun contact dans ce groupe</p>
+        <button class="btn-primary" (click)="openAddModal()">
+            <span class="material-icons">person_add</span> Ajouter des contacts
+        </button>
+    </div>
+    } @else {
+    <div class="contacts-table">
+        <div class="table-head">
+            <span>Contact</span><span>Téléphone</span><span class="hide-sm">Email</span><span>Action</span>
         </div>
-
-        <!-- Ajouter des contacts -->
-        <div class="card">
-            <h3 class="card-title">Ajouter des contacts</h3>
-
-            <div class="search-bar">
-                <span class="material-icons">search</span>
-                <input type="text" placeholder="Rechercher un contact..." [value]="search()"
-                    (input)="search.set($any($event.target).value)" />
+        @for(c of filteredGroupContacts(); track c.id; let i = $index){
+        <div class="table-row u-animate-in" [style.--delay.ms]="i * 30">
+            <div class="contact-cell">
+                <div class="avatar">{{ initials(c.name) }}</div>
+                <strong>{{ c.name }}</strong>
             </div>
+            <span class="phone">{{ c.phone }}</span>
+            <span class="hide-sm email">{{ c.email || '—' }}</span>
+            <button class="btn-remove" (click)="removeContact(c)" title="Retirer">
+                <span class="material-icons">person_remove</span>
+            </button>
+        </div>
+        }
+    </div>
+    @if(filteredGroupContacts().length === 0 && search()){
+    <div class="no-results"><span class="material-icons">search_off</span>
+        <p>Aucun résultat pour "{{ search() }}"</p>
+    </div>
+    }
+    }
+</div>
 
-            @if(availableContacts.length === 0){
-            <div class="empty-inline">
+@if(showAddModal()){
+<div class="modal-overlay" (click)="showAddModal.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3>Ajouter des contacts</h3>
+            <button class="close-btn" (click)="showAddModal.set(false)"><span
+                    class="material-icons">close</span></button>
+        </div>
+        <div class="modal-search">
+            <span class="material-icons">search</span>
+            <input type="text" placeholder="Rechercher…" [value]="searchAdd()"
+                (input)="searchAdd.set($any($event.target).value)" autofocus />
+        </div>
+        @if(selectedIds().size > 0){<div class="selection-bar">{{ selectedIds().size }} sélectionné(s)</div>}
+        <div class="modal-body">
+            @if(contactsToAdd().length === 0){
+            <div class="modal-empty">
                 <span class="material-icons">check_circle</span>
-                <p>{{search() ? 'Aucun résultat' : 'Tous vos contacts sont déjà dans ce groupe'}}</p>
+                <p>{{ allContacts().length === groupContacts.length ? 'Tous vos contacts sont déjà dans ce groupe' :
+                    'Aucun résultat' }}</p>
             </div>
             } @else {
-            <div class="contact-list scrollable">
-                @for(c of availableContacts; track c.id){
-                <div class="contact-row">
-                    <div class="contact-info">
-                        <div class="avatar">{{c.name.charAt(0).toUpperCase()}}</div>
-                        <div>
-                            <strong>{{c.name}}</strong>
-                            <small>{{c.phone}}</small>
-                        </div>
-                    </div>
-                    <button class="btn-add" (click)="addContact(c)" [disabled]="adding()">
-                        <span class="material-icons">person_add</span>
-                    </button>
-                </div>
-                }
+            <div class="select-all-row" (click)="toggleAll()">
+                <div class="cb" [class.checked]="allSelected">@if(allSelected){<span
+                        class="material-icons">check</span>}</div>
+                <span>{{ allSelected ? 'Tout désélectionner' : 'Tout sélectionner' }}</span>
+                <span class="total">{{ contactsToAdd().length }}</span>
+            </div>
+            @for(c of contactsToAdd(); track c.id){
+            <div class="modal-contact-row" [class.selected]="isSelected(c.id)" (click)="toggleSelect(c.id)">
+                <div class="cb" [class.checked]="isSelected(c.id)">@if(isSelected(c.id)){<span
+                        class="material-icons">check</span>}</div>
+                <div class="avatar sm">{{ initials(c.name) }}</div>
+                <div class="c-info"><strong>{{ c.name }}</strong><small>{{ c.phone }}</small></div>
             </div>
             }
+            }
         </div>
-
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="showAddModal.set(false)">Annuler</button>
+            <button class="btn-primary" (click)="addSelected()" [disabled]="adding() || selectedIds().size === 0">
+                @if(adding()){<span class="spinner white"></span> Ajout…}
+                @else{<span class="material-icons">person_add</span> Ajouter ({{ selectedIds().size }})}
+            </button>
+        </div>
     </div>
 </div>
+}
 }

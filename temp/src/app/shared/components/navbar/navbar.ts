@@ -1,42 +1,70 @@
-import { Component, EventEmitter, Output, HostListener, ElementRef } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, NavigationEnd, RouterLink } from '@angular/router';
-import { inject } from '@angular/core';
-import { filter } from 'rxjs/operators';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 import { Auth } from '../../../core/services/auth';
+import { LayoutService } from '../../../core/services/layout';
+import { TranslateService } from '../../../core/i18n/translate';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
-// import { LayoutService } from '../../../core/services/layout';
+import { CreditsWidget } from '../credits-widget/credits-widget';
+
+/** Les valeurs sont des clés i18n ou, à défaut, du texte affiché tel quel. L'ordre compte : le plus précis d'abord. */
+const TITLES: [string, string][] = [
+  ['/dashboard', 'sidebar.dashboard'],
+  ['/contacts', 'sidebar.contacts'],
+  ['/groups', 'sidebar.groups'],
+  ['/campagns', 'sidebar.campaigns'],
+  ['/campaigns', 'sidebar.campaigns'],
+  ['/templates', 'sidebar.templates'],
+  ['/messages', 'sidebar.messages'],
+  ['/communication', 'sidebar.communication'],
+  ['/analytics', 'sidebar.analytics'],
+  ['/ticketing', 'sidebar.ticketing'],
+  ['/transactions', 'sidebar.transactions'],
+  ['/billing', 'sidebar.billing'],
+  ['/users', 'Équipe'],
+  ['/roles', 'Rôles & permissions'],
+  ['/settings/profile', 'user.profile'],
+  ['/settings/security', 'user.security'],
+  ['/settings/preferences', 'user.preferences'],
+  ['/settings/company', 'Entreprise'],
+  ['/settings', 'sidebar.settings'],
+];
 
 @Component({
   selector: 'app-navbar',
-  imports: [CommonModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, RouterLink, TranslatePipe, CreditsWidget],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
 export class Navbar {
-  // @Output() menuClick = new EventEmitter<void>();
   private router = inject(Router);
   private auth = inject(Auth);
-  private elRef = inject(ElementRef);
-  // layout         = inject(LayoutService);
+  private host = inject(ElementRef<HTMLElement>);
+  layout = inject(LayoutService);
+  translate = inject(TranslateService);
 
-  menuOpen = false;
+  user = this.auth.currentUser;
+  menuOpen = signal(false);
 
-  toggleMenu() {
-    this.menuOpen = !this.menuOpen;
-  }
+  private url = toSignal(
+    this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), map((e) => e.urlAfterRedirects)),
+    { initialValue: this.router.url },
+  );
 
-  closeMenu() {
-    this.menuOpen = false;
-  }
+  title = computed(() => {
+    const u = this.url().split('?')[0];
+    return TITLES.find(([prefix]) => u === prefix || u.startsWith(prefix + '/'))?.[1] ?? 'Bantoo';
+  });
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent) {
-    if (this.menuOpen && !this.elRef.nativeElement.contains(event.target)) {
-      this.menuOpen = false;
-    }
+  initial = computed(() => (this.user()?.name?.trim()[0] ?? '?').toUpperCase());
+
+  toggleMenu() { this.menuOpen.update((v) => !v); }
+  closeMenu() { this.menuOpen.set(false); }
+
+  toggleLang() {
+    this.translate.setLang(this.translate.lang() === 'fr' ? 'en' : 'fr');
   }
 
   logout() {
@@ -44,35 +72,12 @@ export class Navbar {
     this.auth.logout();
   }
 
-  private titles: Record<string, string> = {
-    '/dashboard':    'Dashboard',
-    '/contacts':     'Contacts',
-    '/groups':       'Groupes',
-    '/campaigns':    'Campagnes',
-    '/templates':    'Templates',
-    '/messages':     'Messages',
-    '/communication':'Communication',
-    '/analytics':    'Analytics',
-    '/ticketing':    'Ticketing',
-    '/transactions': 'Transactions',
-    '/settings':     'Paramètres',
-  };
-
-  pageTitle = toSignal(
-    this.router.events.pipe(
-      filter(e => e instanceof NavigationEnd),
-      map(() => this.computeTitle()),
-    ),
-    { initialValue: this.computeTitle() }
-  );
-
-  private computeTitle(): string {
-    const path = '/' + this.router.url.split('/')[1];
-    return this.titles[path] || 'Bantoo';
+  /** Clic en dehors du menu utilisateur : on le ferme. */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(e: MouseEvent) {
+    if (this.menuOpen() && !this.host.nativeElement.querySelector('.user-menu')?.contains(e.target as Node)) this.closeMenu();
   }
 
-  
-  get user() {
-    return this.auth.currentUser();
-  }
+  @HostListener('document:keydown.escape')
+  onEscape() { this.closeMenu(); }
 }

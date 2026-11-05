@@ -1,5 +1,93 @@
-<div style="padding: 24px; text-align: center; color: #9ca3af; margin-top: 60px;">
-      <span class="material-icons" style="font-size: 64px; display: block; margin-bottom: 16px;">payment</span>
-      <h2 style="margin: 0 0 8px; color: #374151;">Transactions</h2>
-      <p style="margin: 0;">Historique des paiements — bientôt disponible</p>
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h2>Transactions</h2>
+            <p>Paiements, marchands et commissions</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn-secondary" (click)="exportCsv()" [disabled]="exporting()"><span class="material-icons">download</span> Exporter CSV</button>
+            <a class="btn-primary" routerLink="/ticketing/tickets"><span class="material-icons">sell</span> Vendre des tickets</a>
+        </div>
     </div>
+
+    <app-section-tabs [tabs]="tabs" />
+
+    @if (error()) {
+    <div class="alert-error">
+        {{ error() }}
+        @if (noCompany()) { <a class="link" routerLink="/settings/company/create">Renseigner mon entreprise</a> }
+    </div>
+    }
+
+    <div class="kpis">
+        <app-stats-card label="Encaissements" icon="payments" color="green" [value]="stats() ? money(stats()!.revenue) : null" [hint]="(stats()?.payments ?? 0) + ' paiement(s)'" />
+        <app-stats-card label="Remboursés" icon="undo" color="amber" [value]="stats() ? money(stats()!.refunded) : null" />
+        <app-stats-card label="Commissions à payer" icon="percent" color="red" [value]="stats() ? money(stats()!.commissionDue) : null" />
+        <app-stats-card label="Commissions payées" icon="verified" color="blue" [value]="stats() ? money(stats()!.commissionPaid) : null" />
+    </div>
+
+    <div class="grid-2">
+        <app-charts-card title="Encaissements" subtitle="14 derniers jours" type="area" [series]="revenueSeries()" [categories]="categories()" [height]="230" />
+        <app-charts-card title="Par mode de paiement" type="donut" [series]="methodSeries()" [labels]="methodLabels()" [height]="230" />
+    </div>
+
+    <div class="toolbar">
+        <div class="search">
+            <span class="material-icons">search</span>
+            <input type="text" placeholder="Référence, nom, téléphone" [(ngModel)]="q" (input)="onSearch()" />
+        </div>
+        <select [(ngModel)]="status" (ngModelChange)="onFilter()">
+            <option value="">Tous les statuts</option>
+            <option value="pending">En attente</option>
+            <option value="succeeded">Payés</option>
+            <option value="failed">Échoués</option>
+            <option value="refunded">Remboursés</option>
+        </select>
+        <select [(ngModel)]="method" (ngModelChange)="onFilter()">
+            <option value="">Tous les modes</option>
+            @for (m of METHODS; track m.value) { <option [value]="m.value">{{ m.label }}</option> }
+        </select>
+        <select [(ngModel)]="merchantId" (ngModelChange)="onFilter()">
+            <option value="">Tous les marchands</option>
+            @for (m of merchantOptions(); track m.id) { <option [value]="m.id">{{ m.name }}</option> }
+        </select>
+    </div>
+
+    @if (loading()) {
+    <div class="skeleton" style="height: 240px"></div>
+    } @else if (items().length === 0 && !error()) {
+    <div class="table-card empty-state"><span class="material-icons">receipt_long</span><p>Aucun paiement</p></div>
+    } @else if (items().length) {
+    <div class="table-card">
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead><tr><th>Référence</th><th>Client</th><th>Évènement</th><th>Mode</th><th class="num">Montant</th><th>Statut</th><th>Date</th><th></th></tr></thead>
+                <tbody>
+                    @for (p of items(); track p.id) {
+                    <tr>
+                        <td><a class="cell-main mono" [routerLink]="['/transactions/payments', p.id]">{{ p.reference }}</a></td>
+                        <td>
+                            <div class="cell-main">{{ p.payerName || '—' }}</div>
+                            @if (p.merchantName) { <div class="cell-sub">via {{ p.merchantName }}</div> }
+                        </td>
+                        <td>{{ p.eventTitle || '—' }} <span class="cell-sub">× {{ p.quantity }}</span></td>
+                        <td>{{ METHOD[p.method] || p.method }}</td>
+                        <td class="num">{{ money(p.amount) }}</td>
+                        <td><span class="badge" [ngClass]="STATUS[p.status].color">{{ STATUS[p.status].label }}</span></td>
+                        <td>{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                        <td><div class="actions"><a class="btn-icon" [routerLink]="['/transactions/payments', p.id]" title="Détails"><span class="material-icons">visibility</span></a></div></td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="pager">
+            <span>{{ total() }} paiement(s) · page {{ page }} / {{ pages }}</span>
+            <div>
+                <button class="btn-secondary btn-sm" (click)="go(page - 1)" [disabled]="page <= 1">Précédent</button>
+                <button class="btn-secondary btn-sm" (click)="go(page + 1)" [disabled]="page >= pages">Suivant</button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

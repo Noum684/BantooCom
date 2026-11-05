@@ -1,0 +1,77 @@
+/** Utilitaires d'affichage partagés par les pages ticketing et transactions. */
+
+export const money = (n: number | null | undefined, cur = 'FCFA') =>
+  `${(n ?? 0).toLocaleString('fr-FR')} ${cur}`;
+
+export type Tone = 'green' | 'amber' | 'red' | 'blue' | 'gray' | 'purple';
+export interface Meta { label: string; color: Tone; icon?: string }
+
+export const EVENT_STATUS: Record<string, Meta> = {
+  draft: { label: 'Brouillon', color: 'gray' },
+  published: { label: 'En vente', color: 'green' },
+  closed: { label: 'Clôturé', color: 'amber' },
+  cancelled: { label: 'Annulé', color: 'red' },
+};
+
+export const TICKET_STATUS: Record<string, Meta> = {
+  reserved: { label: 'Réservé (non payé)', color: 'purple' },
+  valid: { label: 'Valide', color: 'green' },
+  used: { label: 'Utilisé', color: 'blue' },
+  cancelled: { label: 'Annulé', color: 'red' },
+  refunded: { label: 'Remboursé', color: 'amber' },
+};
+
+export const SCAN_RESULT: Record<string, Meta> = {
+  valid: { label: 'Entrée validée', color: 'green', icon: 'check_circle' },
+  already_used: { label: 'Déjà utilisé', color: 'amber', icon: 'warning' },
+  invalid: { label: 'Code inconnu', color: 'red', icon: 'cancel' },
+  cancelled: { label: 'Ticket annulé', color: 'red', icon: 'block' },
+  wrong_event: { label: 'Autre évènement', color: 'amber', icon: 'event_busy' },
+};
+
+export const PAYMENT_STATUS: Record<string, Meta> = {
+  pending: { label: 'En attente', color: 'purple' },
+  succeeded: { label: 'Payé', color: 'green' },
+  failed: { label: 'Échoué', color: 'red' },
+  refunded: { label: 'Remboursé', color: 'amber' },
+};
+
+export const COMMISSION_STATUS: Record<string, Meta> = {
+  due: { label: 'À payer', color: 'amber' },
+  paid: { label: 'Payée', color: 'green' },
+  cancelled: { label: 'Annulée', color: 'gray' },
+};
+
+export const METHOD_LABELS: Record<string, string> = {
+  cash: 'Espèces',
+  orange_money: 'Orange Money',
+  wave: 'Wave',
+  moov_money: 'Moov Money',
+  card: 'Carte bancaire',
+  cinetpay: 'Paiement en ligne',
+  other: 'Autre',
+};
+export const PAYMENT_METHODS = Object.entries(METHOD_LABELS).map(([value, label]) => ({ value, label }));
+
+/** Message d'erreur lisible depuis une réponse HTTP (gère les tableaux de validation). */
+export function apiError(err: any, fallback = 'Une erreur est survenue'): string {
+  const m = err?.error?.message;
+  return (Array.isArray(m) ? m.join(' · ') : m) || fallback;
+}
+
+/** Vrai si l'API refuse parce que l'utilisateur n'a pas encore d'entreprise. */
+export const isNoCompany = (err: any) => err?.error?.code === 'NO_COMPANY';
+
+/** ISO → valeur d'un <input type="datetime-local"> (heure locale). */
+export function toLocalInput(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** Valeur d'un <input type="datetime-local"> → ISO UTC. */
+export const fromLocalInput = (v: string): string => new Date(v).toISOString();
+
+/** « 2026-10-29 » → « 29/10 » */
+export const shortDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;

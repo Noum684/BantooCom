@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 
 export interface Message {
@@ -16,8 +17,10 @@ export interface Message {
 
 @Injectable({ providedIn: 'root' })
 export class MessageService {
-  private api = 'http://localhost:3000/messages';
+
   constructor(private http: HttpClient) { }
+
+  private api = `${environment.apiUrl}/messages`;
 
   getAll(): Observable<Message[]> {
     return this.http.get<Message[]>(this.api);

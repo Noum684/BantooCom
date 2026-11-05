@@ -1,12 +1,14 @@
 import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { User } from './user/entities/user.entity';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { JwtService } from '@nestjs/jwt';
+import { MailService } from '../mail/mail.service';
+import { CompanyService } from '../company/company.service';
 
 @Injectable()
 export class AuthService {
@@ -14,15 +16,36 @@ export class AuthService {
     @InjectRepository(User)
     private userRepo: Repository<User>,
     private jwtService: JwtService,
-  ) {}
+    private mailService: MailService,
+    private companyService: CompanyService,
+    private dataSource: DataSource,
+  ) { }
 
   async register(dto: RegisterDto) {
     const existing = await this.userRepo.findOne({ where: { email: dto.email } });
     if (existing) throw new UnauthorizedException('Email déjà utilisé');
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
-    const user = this.userRepo.create({ name: dto.name, email: dto.email, password: hashedPassword });
-    const saved = await this.userRepo.save(user);
+    const companyName = dto.companyName?.trim();
+    // const user = this.userRepo.create({ name: dto.name, email: dto.email, password: hashedPassword });
+    const saved = await this.dataSource.transaction(async(manager) =>{
+      const users = manager.getRepository(User);
+      const user = await users.save(
+        users.create({name: dto.name, email: dto.email, password: hashedPassword}),
+      );
+      if(companyName){
+        await this.companyService.createCompany(user.id,{
+          name: companyName,
+          phone: dto.companyPhone,
+          email: dto.companyEmail,
+          address: dto.companyAddress,
+          website: dto.companyWebsite
+        },
+      manager,
+    );
+      }
+      return user;
+    });
     const { password, ...result } = saved;
     return result;
   }
@@ -33,6 +56,7 @@ export class AuthService {
 
     const isMatch = await bcrypt.compare(dto.password, user.password);
     if (!isMatch) throw new UnauthorizedException('Email ou mot de passe incorrect');
+    if (user.status === 'inactive') throw new UnauthorizedException('Compte désactivé. Contactez votre administrateur.');
 
     const payload = { sub: user.id, email: user.email, name: user.name, role: user.roles };
     const { password, ...userWithoutPassword } = user;
@@ -47,23 +71,54 @@ export class AuthService {
   }
 
   async forgotPassword(email: string) {
-    const user = await this.userRepo.findOne({ where: { email } });
-    if (!user) return { message: 'Si cet email existe, un lien a été envoyé.' };
+    const user = await this.userRepo.findOne({
+      where: { email },
+    });
+
+    // Même réponse, que l'adresse existe ou non.
+    if (!user) {
+      return {
+        message: 'Si cet email existe, un lien a été envoyé.',
+      };
+    }
 
     const token = crypto.randomBytes(32).toString('hex');
-    const expiry = new Date(Date.now() + 1000 * 60 * 60); // 1h
 
-    await this.userRepo.update(user.id, { resetToken: token, resetTokenExpiry: expiry } as any);
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(token)
+      .digest('hex');
 
-    //  afficher le token dans les logs backend
-    console.log(`\n Reset token pour ${email}:`);
-    console.log(`http://localhost:4200/reset-password?token=${token}\n`);
+    const expiry = new Date(Date.now() + 15 * 60 * 1000);
 
-    return { message: 'Si cet email existe, un lien a été envoyé.' };
+    await this.userRepo.update(user.id, {
+      resetToken: tokenHash,
+      resetTokenExpiry: expiry,
+    } as any);
+
+    const resetUrl =
+      `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
+
+    await this.mailService.sendPasswordResetEmail(
+      user.email,
+      resetUrl,
+    );
+
+    return {
+      message: 'Si cet email existe, un lien a été envoyé.',
+    };
   }
 
   async resetPassword(token: string, newPassword: string) {
-    const user = await this.userRepo.findOne({ where: { resetToken: token } as any });
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(token)
+      .digest('hex');
+
+    const user = await this.userRepo.findOne({
+      where: { resetToken: tokenHash } as any,
+    });
+    // const user = await this.userRepo.findOne({ where: { resetToken: token } as any }); 
     if (!user) throw new BadRequestException('Token invalide ou expiré');
 
     const expiry = (user as any).resetTokenExpiry;

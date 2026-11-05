@@ -1,55 +1,169 @@
-@if(loading()){<div class="page">
-    <div class="u-skeleton" style="height: 88px; border-radius: 16px; margin-bottom: 16px;"></div>
-    <div class="u-skeleton" style="height: 320px; border-radius: 16px;"></div>
-</div>}
+@if(loading()){<div class="loading"><span class="material-icons spin">refresh</span> Chargement...</div>}
 @else if(contact()){
 <div class="page u-animate-in">
+
     <div class="page-header">
         <div class="header-left">
             <a routerLink="/contacts" class="back-btn"><span class="material-icons">arrow_back</span></a>
             <div>
-                <h2>Fiche contact</h2>
-                <p>Détails et historique</p>
+                <h2>{{ contact()!.name }}</h2>
+                <p>{{ contact()!.phone }}</p>
             </div>
         </div>
         <div class="header-actions">
             @if(!editing()){
-            <button class="btn-secondary" (click)="editing.set(true)"><span class="material-icons">edit</span>
-                Modifier</button>
-            <button class="btn-danger" (click)="delete()"><span class="material-icons">delete</span></button>
+            <button class="btn-secondary" (click)="editing.set(true)">
+                <span class="material-icons">edit</span> Modifier
+            </button>
+            @if(!contact()!.optedOut){
+            <button class="btn-warn" (click)="showOptOutModal.set(true)">
+                <span class="material-icons">do_not_disturb</span> Désabonner
+            </button>
+            }
+            <button class="btn-danger-sm" (click)="deleteContact()">
+                <span class="material-icons">delete</span>
+            </button>
             }
         </div>
     </div>
 
-    <div class="detail-layout">
-        <div class="card contact-card">
-            <div class="contact-avatar">{{contact()!.name.charAt(0).toUpperCase()}}</div>
-            <h3>{{contact()!.name}}</h3>
-            <span class="badge badge-success">{{contact()!.status||'actif'}}</span>
-            <div class="contact-info">
-                <div class="info-item"><span class="material-icons">phone</span><span>{{contact()!.phone}}</span></div>
-                @if(contact()!.email){<div class="info-item"><span
-                        class="material-icons">email</span><span>{{contact()!.email}}</span></div>}
-                <div class="info-item"><span
-                        class="material-icons">calendar_today</span><span>{{contact()!.createdAt|date:'dd/MM/yyyy'}}</span>
+    <div class="detail-grid">
+
+        <!-- Infos principales -->
+        <div class="card">
+            <div class="contact-hero">
+                <div class="hero-avatar">{{ contact()!.name.charAt(0).toUpperCase() }}</div>
+                <div>
+                    <h3>{{ contact()!.name }}</h3>
+                    <p>{{ contact()!.phone }}</p>
+                    @if(contact()!.email){ <p>{{ contact()!.email }}</p> }
                 </div>
+            </div>
+
+            <div class="consent-banner" [class]="consentBadge.css + '-banner'">
+                <span class="material-icons">{{ consentBadge.icon }}</span>
+                <div>
+                    <strong>{{ consentBadge.label }}</strong>
+                    @if(contact()!.consentDate){
+                    <small>Depuis le {{ contact()!.consentDate | date:'dd/MM/yyyy' }}</small>
+                    }
+                    @if(contact()!.optedOutAt){
+                    <small>Désabonné le {{ contact()!.optedOutAt | date:'dd/MM/yyyy' }}</small>
+                    }
+                </div>
+            </div>
+
+            @if(contact()!.tags && contact()!.tags!.length > 0){
+            <div class="tags">
+                @for(tag of contact()!.tags!; track tag){
+                <span class="tag">{{ tag }}</span>
+                }
+            </div>
+            }
+
+            <div class="info-rows">
+                <div class="info-row"><span>Téléphone</span><strong>{{ contact()!.phone }}</strong></div>
+                @if(contact()!.email){ <div class="info-row"><span>Email</span><strong>{{ contact()!.email }}</strong>
+                </div> }
+                <div class="info-row"><span>Créé le</span><strong>{{ contact()!.createdAt | date:'dd/MM/yyyy'
+                        }}</strong></div>
+                @if(contact()!.consentOrigin){
+                <div class="info-row"><span>Origine consentement</span><strong>{{ originLabel(contact()!.consentOrigin!)
+                        }}</strong></div>
+                }
+                @if(contact()!.consentNote){
+                <div class="info-row"><span>Note</span><strong>{{ contact()!.consentNote }}</strong></div>
+                }
+                @if(contact()!.optedOutReason){
+                <div class="info-row"><span>Raison désabonnement</span><strong>{{ contact()!.optedOutReason }}</strong>
+                </div>
+                }
             </div>
         </div>
 
+        <!-- Consentement card -->
+        @if(!contact()!.hasConsent && !contact()!.optedOut){
+        <div class="card consent-card">
+            <h3 class="card-title">
+                <span class="material-icons">verified_user</span> Enregistrer le consentement
+            </h3>
+            <p class="consent-help">
+                Avant d'envoyer des campagnes à ce contact, vous devez enregistrer son consentement explicite.
+            </p>
+            <div class="form-group">
+                <label>Origine du consentement</label>
+                <select [ngModel]="selectedOrigin()" (ngModelChange)="selectedOrigin.set($event)">
+                    @for(o of consentOrigins; track o.value){
+                    <option [value]="o.value">{{ o.label }}</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Note (optionnelle)</label>
+                <input type="text" [(ngModel)]="form.consentNote"
+                    placeholder="Ex: Client inscrit via formulaire site le 01/10/2026" />
+            </div>
+            <button class="btn-consent" (click)="grantConsent()">
+                <span class="material-icons">verified</span> Enregistrer le consentement
+            </button>
+        </div>
+        }
+
+        <!-- Édition -->
         @if(editing()){
         <div class="card">
             <h3 class="card-title">Modifier le contact</h3>
-            @if(error()){<div class="alert-error">{{error()}}</div>}
-            <div class="form-group"><label>Nom *</label><input [(ngModel)]="form.name" /></div>
-            <div class="form-group"><label>Téléphone *</label><input [(ngModel)]="form.phone" /></div>
+            @if(error()){ <div class="alert-error">{{ error() }}</div> }
+            <div class="form-group"><label>Nom *</label><input type="text" [(ngModel)]="form.name" /></div>
+            <div class="form-group"><label>Téléphone *</label><input type="tel" [(ngModel)]="form.phone" /></div>
             <div class="form-group"><label>Email</label><input type="email" [(ngModel)]="form.email" /></div>
-            <div style="display:flex;gap:10px;justify-content:flex-end">
-                <button class="btn-secondary" (click)="editing.set(false);error.set('')">Annuler</button>
+            <div class="form-group">
+                <label>Tags (séparés par des virgules)</label>
+                <input type="text" [(ngModel)]="form.tags" placeholder="client, vip" />
+            </div>
+            <div class="edit-actions">
+                <button class="btn-secondary" (click)="cancelEdit()">Annuler</button>
                 <button class="btn-primary" (click)="save()" [disabled]="saving()">
-                    {{saving()?'Enregistrement…':'Enregistrer'}}
+                    @if(saving()){ <span class="spinner white"></span> Enregistrement… }
+                    @else { <span class="material-icons">save</span> Enregistrer }
                 </button>
             </div>
         </div>
         }
+
     </div>
-</div>}
+</div>
+
+<!-- Modal opt-out -->
+@if(showOptOutModal()){
+<div class="modal-overlay" (click)="showOptOutModal.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3>Désabonner ce contact</h3>
+            <button (click)="showOptOutModal.set(false)"><span class="material-icons">close</span></button>
+        </div>
+        <div class="modal-body">
+            <div class="opt-out-warning">
+                <span class="material-icons">warning</span>
+                <div>
+                    <strong>{{ contact()!.name }} ne recevra plus aucune communication.</strong>
+                    <p>Cette action est conforme au RGPD et ne peut être annulée que si le contact re-consent
+                        explicitement.</p>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Raison du désabonnement (optionnelle)</label>
+                <input type="text" [ngModel]="optOutReason()" (ngModelChange)="optOutReason.set($event)"
+                    placeholder="Ex: Demande du client, STOP reçu" />
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="showOptOutModal.set(false)">Annuler</button>
+            <button class="btn-danger-full" (click)="confirmOptOut()">
+                <span class="material-icons">do_not_disturb</span> Confirmer le désabonnement
+            </button>
+        </div>
+    </div>
+</div>
+}
+}

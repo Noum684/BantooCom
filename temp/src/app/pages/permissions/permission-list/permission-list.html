@@ -1,1 +1,57 @@
-<p>permission-list works!</p>
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div>
+            <h2>Permissions</h2>
+            <p>{{ permissions().length }} permission(s) définie(s)</p>
+        </div>
+        <a routerLink="/permissions/create" class="btn-primary">
+            <span class="material-icons">add</span> Nouvelle permission
+        </a>
+    </div>
+
+    @if(loading()){
+    <div class="loading"><span class="material-icons spin">refresh</span> Chargement...</div>
+    } @else if(permissions().length === 0){
+    <div class="empty-state">
+        <span class="material-icons">security</span>
+        <p>Aucune permission définie</p>
+        <a routerLink="/permissions/create" class="btn-primary">Créer une permission</a>
+    </div>
+    } @else {
+    <div class="perm-groups">
+        @for(module of objectKeys(groups()); track module){
+        <div class="module-section">
+            <div class="module-header">
+                <span class="material-icons">folder</span>
+                <h3>{{ module }}</h3>
+                <span class="count-badge">{{ groups()[module].length }}</span>
+            </div>
+            <div class="perm-grid">
+                @for(p of groups()[module]; track p.id){
+                <div class="perm-card">
+                    <div class="perm-info">
+                        <div class="perm-icon">
+                            <span class="material-icons">
+                                {{ p.action === 'read' ? 'visibility' : p.action === 'write' ? 'edit' : p.action ===
+                                'delete' ? 'delete' : 'bolt' }}
+                            </span>
+                        </div>
+                        <div>
+                            <strong>{{ p.name }}</strong>
+                            @if(p.description){ <small>{{ p.description }}</small> }
+                            <div class="perm-meta">
+                                <span class="action-badge action-{{ p.action }}">{{ p.action }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-icon danger" (click)="delete(p)">
+                        <span class="material-icons">delete</span>
+                    </button>
+                </div>
+                }
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>

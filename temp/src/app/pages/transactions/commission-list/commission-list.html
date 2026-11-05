@@ -1,1 +1,65 @@
-<p>commission-list works!</p>
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h2>Commissions</h2>
+            <p>Calculées automatiquement à chaque vente par un marchand</p>
+        </div>
+    </div>
+
+    <app-section-tabs [tabs]="tabs" />
+
+    @if (error()) {
+    <div class="alert-error">
+        {{ error() }}
+        @if (noCompany()) { <a class="link" routerLink="/settings/company/create">Renseigner mon entreprise</a> }
+    </div>
+    }
+
+    <div class="kpis">
+        <app-stats-card label="À payer (liste)" icon="hourglass_top" color="amber" [value]="money(totalDue())" />
+        <app-stats-card label="Payées (liste)" icon="verified" color="green" [value]="money(totalPaid())" />
+    </div>
+
+    <div class="toolbar">
+        <select [(ngModel)]="status" (ngModelChange)="load()">
+            <option value="due">À payer</option>
+            <option value="paid">Payées</option>
+            <option value="cancelled">Annulées</option>
+            <option value="">Toutes</option>
+        </select>
+        <select [(ngModel)]="merchantId" (ngModelChange)="load()">
+            <option value="">Tous les marchands</option>
+            @for (m of merchantOptions(); track m.id) { <option [value]="m.id">{{ m.name }}</option> }
+        </select>
+    </div>
+
+    @if (loading()) {
+    <div class="skeleton" style="height: 220px"></div>
+    } @else if (items().length === 0 && !error()) {
+    <div class="table-card empty-state"><span class="material-icons">percent</span><p>Aucune commission</p></div>
+    } @else if (items().length) {
+    <div class="table-card table-scroll">
+        <table class="data-table">
+            <thead><tr><th>Marchand</th><th>Vente</th><th class="num">Montant vente</th><th class="num">Taux</th><th class="num">Commission</th><th>Statut</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+                @for (c of items(); track c.id) {
+                <tr>
+                    <td><a class="cell-main" [routerLink]="['/transactions/merchants', c.merchantId]">{{ c.merchantName }}</a></td>
+                    <td><a class="link mono" [routerLink]="['/transactions/payments', c.paymentId]">{{ c.paymentReference }}</a></td>
+                    <td class="num">{{ money(c.saleAmount) }}</td>
+                    <td class="num">{{ c.rate }} %</td>
+                    <td class="num cell-main">{{ money(c.amount) }}</td>
+                    <td><span class="badge" [ngClass]="STATUS[c.status].color">{{ STATUS[c.status].label }}</span></td>
+                    <td>{{ (c.paidAt || c.createdAt) | date:'dd/MM/yyyy' }}</td>
+                    <td>
+                        @if (c.status === 'due') {
+                        <div class="actions"><button class="btn-secondary btn-sm" (click)="pay(c)">Payer</button></div>
+                        }
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</div>

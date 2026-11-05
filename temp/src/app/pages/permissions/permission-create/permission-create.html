@@ -1,1 +1,62 @@
-<p>permission-create works!</p>
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a routerLink="/permissions" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>Nouvelle permission</h2>
+                <p>Définissez une permission d'accès</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        @if(error()){ <div class="alert-error">{{ error() }}</div> }
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Module *</label>
+                <select [(ngModel)]="form.module" (change)="onModuleOrActionChange()">
+                    <option value="">-- Choisir un module --</option>
+                    @for(m of modules; track m){ <option [value]="m">{{ m }}</option> }
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Action *</label>
+                <select [(ngModel)]="form.action" (change)="onModuleOrActionChange()">
+                    <option value="">-- Choisir une action --</option>
+                    @for(a of actions; track a){ <option [value]="a">{{ a }}</option> }
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Nom de la permission *</label>
+            <input type="text" [(ngModel)]="form.name" placeholder="Ex: contacts:read" />
+            <small>Généré automatiquement à partir du module et de l'action</small>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <input type="text" [(ngModel)]="form.description" placeholder="Ex: Permet de lire les contacts" />
+        </div>
+
+        @if(form.module && form.action){
+        <div class="preview-box">
+            <span class="material-icons">preview</span>
+            <div>
+                <strong>Aperçu</strong>
+                <p>Permission <code>{{ form.module }}:{{ form.action }}</code> — accorde l'action <em>{{ form.action
+                        }}</em> sur le module <em>{{ form.module }}</em></p>
+            </div>
+        </div>
+        }
+
+        <div class="form-actions">
+            <a routerLink="/permissions" class="btn-secondary">Annuler</a>
+            <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                @if(saving()){ <span class="spinner white"></span> Création… }
+                @else { <span class="material-icons">add</span> Créer la permission }
+            </button>
+        </div>
+    </div>
+</div>

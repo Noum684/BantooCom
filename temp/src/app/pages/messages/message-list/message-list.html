@@ -1,59 +1,83 @@
-<div class="page">
+<div class="page u-animate-in">
+
+  <!-- Header -->
   <div class="page-header">
     <div>
-      <h2>{{ 'page.messages.title' | translate }}</h2>
-      <p>{{ messages().length }} message(s)</p>
+      <h2>Messages</h2>
+      <p>{{ filtered().length }} message(s)</p>
     </div>
   </div>
 
   <!-- Filtres -->
-  <div class="filter-tabs">
-    @for (tab of [{key:'all',label:'Tous'},{key:'sent',label:'Envoyés'},{key:'pending',label:'En
-    attente'},{key:'failed',label:'Échoués'}]; track tab.key) {
-    <button class="filter-tab" [class.active]="filter() === tab.key" (click)="setFilter(tab.key)">
-      {{ tab.label }}
-      <span class="tab-count">{{ count(tab.key) }}</span>
-    </button>
+  <div class="filters-bar">
+    <div class="search-box">
+      <span class="material-icons">search</span>
+      <input type="text" [ngModel]="search()" (ngModelChange)="search.set($event)"
+        placeholder="Rechercher par téléphone, contact, contenu…" />
+    </div>
+    <div class="status-tabs">
+      @for (s of statuses; track s) {
+      <button class="tab-btn" [class.active]="statusFilter() === s" (click)="statusFilter.set(s)">
+        {{ statusLabel(s) }}
+      </button>
+      }
+    </div>
+  </div>
+
+  <!-- Skeleton -->
+  @if (loading()) {
+  <div class="msg-table-wrap">
+    @for (i of [1,2,3,4,5,6,7]; track i) {
+    <div class="u-skeleton" style="height: 58px; border-radius: 10px; margin-bottom: 4px;"></div>
     }
   </div>
 
-  @if (loading()) {
-  <div class="loading">
-    <span class="material-icons spin">refresh</span> Chargement...
-  </div>
-  } @else if (filtered.length === 0) {
+  <!-- Empty -->
+  } @else if (filtered().length === 0) {
   <div class="empty-state">
-    <span class="material-icons">message</span>
-    <p>Aucun message dans cette catégorie</p>
+    <span class="material-icons">mark_chat_unread</span>
+    <p>{{ search() || statusFilter() !== 'all' ? 'Aucun résultat pour ce filtre' : 'Aucun message envoyé' }}</p>
   </div>
+
+  <!-- Table -->
   } @else {
-  <div class="table-wrapper">
-    <table>
+  <div class="msg-table-wrap">
+    <table class="msg-table">
       <thead>
         <tr>
-          <th>Contact</th>
-          <th>Téléphone</th>
-          <th>Campagne</th>
+          <th>Contact / Téléphone</th>
           <th>Contenu</th>
+          <th>Campagne</th>
           <th>Statut</th>
           <th>Date</th>
-          <th>Action</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
-        @for (m of filtered; track m.id) {
-        <tr>
-          <td>{{ m.contact?.name || '—' }}</td>
-          <td>{{ m.phone }}</td>
-          <td>{{ m.campagn?.name || '—' }}</td>
-          <td class="msg-cell">{{ m.content }}</td>
+        @for (m of filtered(); track m.id; let i = $index) {
+        <tr class="u-animate-in" [style.--delay.ms]="i * 25">
           <td>
-            <span class="badge" [class]="statusBadge(m.status)">
+            <div class="cell-contact">
+              <div class="contact-dot">{{ contactName(m).charAt(0).toUpperCase() }}</div>
+              <div>
+                <span class="contact-name">{{ contactName(m) }}</span>
+                @if (m.contact) { <span class="contact-phone">{{ m.phone }}</span> }
+              </div>
+            </div>
+          </td>
+          <td class="cell-content">{{ preview(m.content) }}</td>
+          <td class="cell-meta">{{ m.campagn?.name ?? '—' }}</td>
+          <td>
+            <span class="status-badge {{ statusClass(m.status) }}">
+              <span class="material-icons">{{ statusIcon(m.status) }}</span>
               {{ statusLabel(m.status) }}
             </span>
           </td>
-          <td>{{ m.createdAt | date:'dd/MM/yy HH:mm' }}</td>
-          <td>
+          <td class="cell-meta">{{ m.createdAt | date:'dd/MM/yy HH:mm' }}</td>
+          <td class="cell-actions">
+            <a [routerLink]="['/messages', m.id]" class="btn-icon" title="Voir">
+              <span class="material-icons">visibility</span>
+            </a>
             <button class="btn-icon danger" (click)="delete(m)" title="Supprimer">
               <span class="material-icons">delete</span>
             </button>
@@ -64,4 +88,5 @@
     </table>
   </div>
   }
+
 </div>

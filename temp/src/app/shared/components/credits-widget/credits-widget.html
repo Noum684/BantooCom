@@ -1,0 +1,41 @@
+@if(!loading()){
+  <div class="credits-widget">
+    <button class="widget-btn" (click)=toggleOpen() [class.alert]="hasAlert">
+      <span class="material-icons">toll</span>
+      <div class="credits-mini">
+        <span [class.low]="smsLow">{{ format(smsCredits()) }} SMS</span>
+        <span class="sep">·</span>
+        <span [class.low]="waLow">{{ format(waCredits()) }} WA</span>
+      </div>
+      @if(hasAlert){ <span class="alert-dot"></span> }
+    </button>
+
+    @if(open()){
+      <div class="widget-dropdown" (click)="$event.stopPropagation()">
+        <div class="dropdown-header">
+          <h4>Vos crédits</h4>
+          <span class="plan-chip">{{ plan() }}</span>
+        </div>
+        <div class="credit-row">
+          <span class="material-icons">sms</span>
+          <div>
+            <span>SMS</span>
+            <strong [class.low]="smsLow">{{ smsCredits().toLocaleString('fr-FR') }}</strong>
+          </div>
+          @if(smsLow){ <span class="low-badge">Faible</span> }
+        </div>
+        <div class="credit-row">
+          <span class="material-icons">chat</span>
+          <div>
+            <span>WhatsApp</span>
+            <strong [class.low]="waLow">{{ waCredits().toLocaleString('fr-FR') }}</strong>
+          </div>
+          @if(waLow){ <span class="low-badge">Faible</span> }
+        </div>
+        <a routerLink="/billing" class="btn-recharge" (click)="open.set(false)">
+          <span class="material-icons">add_circle</span> Recharger
+        </a>
+      </div>
+    }
+  </div>
+}

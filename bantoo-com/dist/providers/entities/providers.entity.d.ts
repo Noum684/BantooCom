@@ -4,7 +4,10 @@ export declare class Provider {
     name: string;
     type: string;
     apiKey: string;
+    apiSecret: string;
+    messages: Message;
+    config: string;
     isActive: boolean;
-    messages: Message[];
+    isDefault: boolean;
     createdAt: Date;
 }

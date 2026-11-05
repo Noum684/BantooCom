@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface DashboardStats {
   campagns: number;
@@ -14,17 +15,16 @@ export interface DashboardStats {
   contacts: number;
   templates: number;
 }
- 
+
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
-  constructor(private http: HttpClient) {}
- 
+  constructor(private http: HttpClient) { }
+
   getMyStats(): Observable<DashboardStats> {
-    return this.http.get<DashboardStats>('http://localhost:3000/admin/my-stats');
+    return this.http.get<DashboardStats>(`${environment.apiUrl}/admin/my-stats`);
   }
- 
+
   getAdminStats(): Observable<DashboardStats & { users: number }> {
-    return this.http.get<any>('http://localhost:3000/admin/dashboard');
+    return this.http.get<any>(`${environment.apiUrl}/admin/dashboard`);
   }
 }
- 

@@ -19,7 +19,7 @@
             </div>
 
             <form [formGroup]="form" (ngSubmit)="send()" class="settings-form">
-                <div class="form-group">
+                <div class="form-group"> 
                     <label>{{ 'comm.phone' | translate }} *</label>
                     <input type="text" formControlName="phone" placeholder="+223 XX XX XX XX" />
                     @if (f['phone'].touched && f['phone'].invalid) {

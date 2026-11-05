@@ -1,1 +1,21 @@
-<p>stats-card works!</p>
+<div class="stats-card" [attr.data-color]="color()">
+    <div class="stats-icon"><span class="material-icons">{{ icon() }}</span></div>
+    <div class="stats-body">
+        <span class="stats-label">{{ label() }}</span>
+        @if (loading()) {
+        <span class="stats-skeleton"></span>
+        } @else {
+        <strong class="stats-value">{{ display() }}</strong>
+        @if (hint() || trend() !== null) {
+        <span class="stats-foot">
+            @if (trend() !== null) {
+            <span class="stats-trend" [class.up]="trendUp()" [class.down]="!trendUp()">
+                <span class="material-icons">{{ trendUp() ? 'trending_up' : 'trending_down' }}</span>{{ trendLabel() }}
+            </span>
+            }
+            @if (hint()) { <span class="stats-hint">{{ hint() }}</span> }
+        </span>
+        }
+        }
+    </div>
+</div>

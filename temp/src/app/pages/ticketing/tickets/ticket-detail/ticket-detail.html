@@ -1,1 +1,66 @@
-<p>ticket-detail works!</p>
+@if (loading()) {
+<div class="page"><div class="skeleton" style="height: 260px"></div></div>
+} @else if (ticket(); as t) {
+<div class="page">
+    <div class="page-header">
+        <div class="header-left">
+            <a class="btn-icon" routerLink="/ticketing/tickets" title="Retour"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>Ticket {{ t.code }}</h2>
+                <p>{{ t.event?.title }}</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            @if (t.status === 'valid' && t.holderPhone) {
+            <button class="btn-secondary" (click)="send('sms')" [disabled]="busy()"><span class="material-icons">sms</span> Envoyer par SMS</button>
+            <button class="btn-secondary" (click)="send('whatsapp')" [disabled]="busy()"><span class="material-icons">chat</span> WhatsApp</button>
+            }
+            @if (t.status === 'valid' && !t.paymentId) {
+            <button class="btn-danger" (click)="cancel()"><span class="material-icons">block</span> Annuler</button>
+            }
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="card">
+            @if (qr()) {
+            <div class="qr"><img [src]="qr()" alt="QR code du ticket" width="180" height="180" /></div>
+            }
+            <div class="code-box" [attr.data-status]="t.status">
+                <span class="mono code">{{ t.code }}</span>
+                <span class="badge" [ngClass]="STATUS[t.status].color">{{ STATUS[t.status].label }}</span>
+                <button class="btn-secondary btn-sm" (click)="copy(t.code)"><span class="material-icons">content_copy</span> Copier</button>
+            </div>
+            <div class="info-list">
+                <div><span class="k">Porteur</span><b>{{ t.holderName }}</b></div>
+                <div><span class="k">Téléphone</span><b>{{ t.holderPhone || '—' }}</b></div>
+                <div><span class="k">E-mail</span><b>{{ t.holderEmail || '—' }}</b></div>
+                <div><span class="k">Prix</span><b>{{ t.price ? money(t.price) : 'Gratuit' }}</b></div>
+                <div><span class="k">Émis le</span><b>{{ t.createdAt | date:'dd/MM/yyyy HH:mm' }}</b></div>
+                @if (t.usedAt) { <div><span class="k">Utilisé le</span><b>{{ t.usedAt | date:'dd/MM/yyyy HH:mm' }}</b></div> }
+                @if (t.paymentId) {
+                <div><span class="k">Paiement</span><a class="link" [routerLink]="['/transactions/payments', t.paymentId]">Voir le paiement</a></div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">Historique des scans</h3>
+            @if (t.scans?.length) {
+            <div class="info-list">
+                @for (s of t.scans; track s.id) {
+                <div>
+                    <span class="badge" [ngClass]="SCAN[s.result].color">{{ SCAN[s.result].label }}</span>
+                    <b>{{ s.scannedAt | date:'dd/MM HH:mm' }}</b>
+                </div>
+                }
+            </div>
+            } @else {
+            <div class="empty-state" style="padding: 20px"><p>Aucun scan</p></div>
+            }
+        </div>
+    </div>
+</div>
+} @else {
+<div class="page"><div class="alert-error">{{ error() }} <a class="link" routerLink="/ticketing/tickets">Retour aux tickets</a></div></div>
+}

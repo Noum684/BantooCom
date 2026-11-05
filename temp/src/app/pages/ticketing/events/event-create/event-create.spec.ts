@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { EventCreate } from './event-create';
 
 describe('EventCreate', () => {
@@ -8,9 +10,9 @@ describe('EventCreate', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EventCreate]
-    })
-    .compileComponents();
+      imports: [EventCreate],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(EventCreate);
     component = fixture.componentInstance;

@@ -1,20 +1,42 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { MessageService, Message } from '../../../core/services/message';
-import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { ConfirmService } from '../../../core/services/confirm';
+import { ToastService } from '../../../core/services/toast';
+
 @Component({
   selector: 'app-message-list',
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './message-list.html',
   styleUrl: './message-list.css',
 })
 export class MessageList implements OnInit {
   messages = signal<Message[]>([]);
   loading = signal(true);
-  filter = signal<string>('all');
+  search = signal('');
+  statusFilter = signal('all');
+
+  filtered = computed(() => {
+    const q = this.search().toLowerCase();
+    const s = this.statusFilter();
+    return this.messages().filter(m => {
+      const matchSearch =
+        m.phone.toLowerCase().includes(q) ||
+        m.content.toLowerCase().includes(q) ||
+        (m.contact?.firstName + ' ' + m.contact?.lastName).toLowerCase().includes(q);
+      const matchStatus = s === 'all' || m.status === s;
+      return matchSearch && matchStatus;
+    });
+  });
+
+  statuses = ['all', 'sent', 'delivered', 'failed', 'pending'];
 
   constructor(
     private messageService: MessageService,
+    private confirm: ConfirmService,
+    private toast: ToastService,
   ) { }
 
   ngOnInit() { this.load(); }
@@ -27,33 +49,58 @@ export class MessageList implements OnInit {
     });
   }
 
-  get filtered(): Message[] {
-    const f = this.filter();
-    if (f === 'all') return this.messages();
-    return this.messages().filter(m => m.status === f);
+  async delete(m: Message) {
+    const ok = await this.confirm.confirm({
+      title: 'Supprimer le message',
+      message: `Supprimer ce message envoyé à ${m.phone} ?`,
+      confirmText: 'Supprimer',
+      danger: true,
+    });
+    if (!ok) return;
+    this.messageService.delete(m.id).subscribe({
+      next: () => { this.toast.success('Message supprimé'); this.load(); },
+      error: () => this.toast.error('Erreur lors de la suppression'),
+    });
   }
 
-  setFilter(f: string) { this.filter.set(f); }
+  contactName(m: Message): string {
+    if (!m.contact) return m.phone;
+    const name = [m.contact.firstName, m.contact.lastName].filter(Boolean).join(' ');
+    return name || m.phone;
+  }
 
-  statusBadge(status: string): string {
+  statusClass(status: string): string {
     const map: Record<string, string> = {
-      sent: 'badge-success', pending: 'badge-warning', failed: 'badge-danger',
+      sent: 'status-sent',
+      delivered: 'status-delivered',
+      failed: 'status-failed',
+      pending: 'status-pending',
     };
-    return map[status] || 'badge-gray';
+    return map[status] ?? 'status-pending';
+  }
+
+  statusIcon(status: string): string {
+    const map: Record<string, string> = {
+      sent: 'send',
+      delivered: 'done_all',
+      failed: 'error_outline',
+      pending: 'schedule',
+    };
+    return map[status] ?? 'help_outline';
   }
 
   statusLabel(status: string): string {
-    const map: Record<string, string> = { sent: 'Envoyé', pending: 'En attente', failed: 'Échoué' };
-    return map[status] || status;
+    const map: Record<string, string> = {
+      sent: 'Envoyé',
+      delivered: 'Délivré',
+      failed: 'Échoué',
+      pending: 'En attente',
+      all: 'Tous',
+    };
+    return map[status] ?? status;
   }
 
-  delete(m: Message) {
-    if (!confirm('Supprimer ce message ?')) return;
-    this.messageService.delete(m.id).subscribe(() => this.load());
-  }
-
-  count(status: string): number {
-    if (status === 'all') return this.messages().length;
-    return this.messages().filter(m => m.status === status).length;
+  preview(content: string, max = 80): string {
+    return content.length > max ? content.slice(0, max) + '…' : content;
   }
 }

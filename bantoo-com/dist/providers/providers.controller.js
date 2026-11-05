@@ -17,66 +17,71 @@ const common_1 = require("@nestjs/common");
 const providers_service_1 = require("./providers.service");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 let ProvidersController = class ProvidersController {
-    constructor(providersService) {
-        this.providersService = providersService;
+    constructor(service) {
+        this.service = service;
     }
-    create(req, body) {
-        return this.providersService.create(req.user.userId, body);
+    findAll() {
+        return this.service.findAll();
     }
-    findAll(req) {
-        return this.providersService.findAll();
+    findOne(id) {
+        return this.service.findOne(id);
     }
-    findOne(req, id) {
-        return this.providersService.findOne(id);
+    create(body) {
+        return this.service.create(body);
     }
-    update(req, id, body) {
-        return this.providersService.update(id, body);
+    update(id, body) {
+        return this.service.update(id, body);
     }
-    remove(req, id) {
-        return this.providersService.remove(id);
+    remove(id) {
+        return this.service.remove(id);
+    }
+    setDefault(id) {
+        return this.service.setDefault(id);
     }
 };
 exports.ProvidersController = ProvidersController;
 __decorate([
-    (0, common_1.Post)(),
-    __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
-    __metadata("design:returntype", void 0)
-], ProvidersController.prototype, "create", null);
-__decorate([
     (0, common_1.Get)(),
-    __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], ProvidersController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id')),
+    __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], ProvidersController.prototype, "findOne", null);
 __decorate([
-    (0, common_1.Patch)(':id'),
-    __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id')),
-    __param(2, (0, common_1.Body)()),
+    (0, common_1.Post)(),
+    __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String, Object]),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], ProvidersController.prototype, "create", null);
+__decorate([
+    (0, common_1.Patch)(':id'),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], ProvidersController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
-    __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id')),
+    __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], ProvidersController.prototype, "remove", null);
+__decorate([
+    (0, common_1.Post)(':id/set-default'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], ProvidersController.prototype, "setDefault", null);
 exports.ProvidersController = ProvidersController = __decorate([
     (0, common_1.Controller)('providers'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),

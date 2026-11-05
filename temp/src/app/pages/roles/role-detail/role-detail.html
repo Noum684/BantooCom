@@ -1,1 +1,99 @@
-<p>role-detail works!</p>
+@if(loading()){<div class="loading"><span class="material-icons spin">refresh</span> Chargement...</div>}
+@else if(role()){
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a routerLink="/roles" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <div style="display:flex;align-items:center;gap:8px">
+                    <h2>{{ role()!.name }}</h2>
+                    @if(role()!.isSystem){ <span class="system-badge">Système</span> }
+                </div>
+                <p>{{ role()!.permissions.length || 0 }} permission(s)</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            @if(!editing()){
+            <button class="btn-secondary" (click)="editing.set(true)">
+                <span class="material-icons">edit</span> Modifier
+            </button>
+            @if(!role()!.isSystem){
+            <button class="btn-danger" (click)="delete()">
+                <span class="material-icons">delete</span>
+            </button>
+            }
+            }
+        </div>
+    </div>
+
+    <div class="detail-layout">
+
+        <!-- Infos -->
+        <div class="card">
+            <h3 class="card-title">Informations</h3>
+            @if(role()!.description){
+            <div class="info-row"><span>Description</span><strong>{{ role()!.description }}</strong></div>
+            }
+            <div class="info-row"><span>Permissions</span><strong>{{ role()!.permissions.length || 0 }}</strong></div>
+            <div class="info-row"><span>Type</span>
+                <span class="badge" [class]="role()!.isSystem ? 'badge-blue' : 'badge-gray'">
+                    {{ role()!.isSystem ? 'Système' : 'Personnalisé' }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Permissions actuelles -->
+        @if(!editing()){
+        <div class="card">
+            <h3 class="card-title">Permissions accordées</h3>
+            <div class="perm-groups">
+                @for(group of objectKeys(permissionGroups()); track group){
+                <div class="perm-group">
+                    <span class="group-label">{{ group }}</span>
+                    <div class="perm-chips">
+                        @for(perm of permissionGroups()[group]; track perm){
+                        <span class="perm-chip" [class.active]="role()!.permissions.includes(perm)">
+                            {{ permissionLabel(perm) }}
+                        </span>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        <!-- Édition -->
+        @if(editing()){
+        <div class="card">
+            <h3 class="card-title">Modifier le rôle</h3>
+            @if(error()){ <div class="alert-error">{{ error() }}</div> }
+            <div class="form-group"><label>Nom *</label><input type="text" [(ngModel)]="form.name" /></div>
+            <div class="form-group"><label>Description</label><input type="text" [(ngModel)]="form.description" /></div>
+            <div class="form-group">
+                <label>Permissions ({{ form.permissions.length }} sélectionnée(s))</label>
+                <div class="perms-grid">
+                    @for(group of objectKeys(permissionGroups()); track group){
+                    <div class="perm-section">
+                        <h5>{{ group }}</h5>
+                        @for(perm of permissionGroups()[group]; track perm){
+                        <label class="perm-check">
+                            <input type="checkbox" [checked]="hasPermission(perm)" (change)="togglePermission(perm)" />
+                            {{ permissionLabel(perm) }}
+                        </label>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+            <div class="edit-actions">
+                <button class="btn-secondary" (click)="cancelEdit()">Annuler</button>
+                <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                    @if(saving()){ <span class="spinner white"></span> Enregistrement… }
+                    @else { <span class="material-icons">save</span> Enregistrer }
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+</div>}

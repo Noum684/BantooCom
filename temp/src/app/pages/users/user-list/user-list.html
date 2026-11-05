@@ -1,1 +1,71 @@
-<p>user-list works!</p>
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div>
+            <h2>Équipe</h2>
+            <p>{{ users().length }} utilisateur(s)</p>
+        </div>
+        @if (isAdmin()) {
+        <a class="btn-primary" routerLink="/users/create">
+            <span class="material-icons">person_add</span> Nouvel utilisateur
+        </a>
+        }
+    </div>
+
+    @if (loading()) {
+    <div class="groups-grid">
+        @for (i of [1,2,3]; track i) {
+        <div class="u-skeleton" style="height: 120px; border-radius: 16px;"></div>
+        }
+    </div>
+    } @else if (users().length === 0) {
+    <div class="empty-state">
+        <span class="material-icons">people_outline</span>
+        <p>Aucun utilisateur</p>
+    </div>
+    } @else {
+    <div class="groups-grid">
+        @for (u of users(); track u.id; let i = $index) {
+        <div class="group-card u-animate-in" [class.inactive]="u.status === 'inactive'" [style.--delay.ms]="i * 40">
+            <div class="group-card-header">
+                <a class="group-avatar" [routerLink]="['/users', u.id]">{{ initial(u) }}</a>
+                <div class="group-info">
+                    <h4>
+                        {{ u.name }}
+                        @if (u.isMe) { <span class="me-tag">vous</span> }
+                    </h4>
+                    <p>{{ u.email }}</p>
+                </div>
+                <div class="actions">
+                    <a class="btn-icon" [routerLink]="['/users', u.id]" title="Détails">
+                        <span class="material-icons">visibility</span>
+                    </a>
+                    @if (isAdmin() || u.isMe) {
+                    <a class="btn-icon" [routerLink]="['/users', u.id, 'edit']" title="Modifier">
+                        <span class="material-icons">edit</span>
+                    </a>
+                    }
+                    @if (isAdmin() && !u.isMe) {
+                    <button class="btn-icon danger" (click)="remove(u)" title="Retirer de l'équipe">
+                        <span class="material-icons">person_remove</span>
+                    </button>
+                    }
+                </div>
+            </div>
+            <div class="group-footer">
+                <span class="badge" [class.admin]="u.role === 'ADMIN'">
+                    {{ u.role === 'ADMIN' ? 'Administrateur' : 'Membre' }}
+                </span>
+                <span class="badge" [class.off]="u.status === 'inactive'" [class.on]="u.status !== 'inactive'">
+                    {{ u.status === 'inactive' ? 'Désactivé' : 'Actif' }}
+                </span>
+                @if (isAdmin() && !u.isMe) {
+                <button class="link-btn" (click)="toggle(u)" [disabled]="busyId() === u.id">
+                    {{ u.status === 'inactive' ? 'Réactiver' : 'Désactiver' }}
+                </button>
+                }
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>

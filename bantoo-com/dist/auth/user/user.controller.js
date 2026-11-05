@@ -17,50 +17,77 @@ const common_1 = require("@nestjs/common");
 const user_service_1 = require("./user.service");
 const uptdate_dto_1 = require("../dto/uptdate.dto");
 const jwt_auth_guard_1 = require("../guards/jwt-auth.guard");
+const create_member_dto_1 = require("../../company/dto/create-member.dto");
 let UserController = class UserController {
     constructor(userService) {
         this.userService = userService;
     }
-    findAll() {
-        return this.userService.findAll();
+    findAll(req) {
+        return this.userService.findAll(req.user.userId);
     }
-    findOne(id) {
-        return this.userService.findOne(id);
+    create(req, dto) {
+        return this.userService.create(req.user.userId, dto);
     }
-    update(id, dto) {
-        return this.userService.update(id, dto);
+    findOne(req, id) {
+        return this.userService.findOne(req.user.userId, id);
     }
-    remove(id) {
-        return this.userService.remove(id);
+    toggleStatus(req, id) {
+        return this.userService.toggleStatus(req.user.userId, id);
+    }
+    update(req, id, dto) {
+        return this.userService.update(req.user.userId, id, dto);
+    }
+    remove(req, id) {
+        return this.userService.remove(req.user.userId, id);
     }
 };
 exports.UserController = UserController;
 __decorate([
     (0, common_1.Get)(),
+    __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], UserController.prototype, "findAll", null);
 __decorate([
-    (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id')),
+    (0, common_1.Post)(),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [Object, create_member_dto_1.CreateMemberDto]),
+    __metadata("design:returntype", void 0)
+], UserController.prototype, "create", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], UserController.prototype, "findOne", null);
 __decorate([
-    (0, common_1.Patch)(':id'),
-    __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Body)()),
+    (0, common_1.Patch)(':id/toggle-status'),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, uptdate_dto_1.UpdateUserDto]),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", void 0)
+], UserController.prototype, "toggleStatus", null);
+__decorate([
+    (0, common_1.Patch)(':id'),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, uptdate_dto_1.UpdateUserDto]),
     __metadata("design:returntype", void 0)
 ], UserController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
-    __param(0, (0, common_1.Param)('id')),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], UserController.prototype, "remove", null);
 exports.UserController = UserController = __decorate([

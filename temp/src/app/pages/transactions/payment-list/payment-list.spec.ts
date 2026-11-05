@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { PaymentList } from './payment-list';
 
 describe('PaymentList', () => {
@@ -8,9 +10,9 @@ describe('PaymentList', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PaymentList]
-    })
-    .compileComponents();
+      imports: [PaymentList],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PaymentList);
     component = fixture.componentInstance;

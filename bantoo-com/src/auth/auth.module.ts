@@ -7,6 +7,8 @@ import { User } from './user/entities/user.entity';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { ConfigModule } from '@nestjs/config/dist/config.module';
 import { ConfigService } from '@nestjs/config/dist/config.service';
+import { MailModule } from '../mail/mail.module';
+import { CompanyModule } from '../company/company.module';
 
 @Module({
   imports: [
@@ -19,9 +21,11 @@ import { ConfigService } from '@nestjs/config/dist/config.service';
         signOptions: { expiresIn: '7d' },
       }),
     }),
+    MailModule,
+    CompanyModule
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],
-  exports: [AuthService,JwtModule],
+  exports: [AuthService, JwtModule],
 })
 export class AuthModule { }

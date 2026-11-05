@@ -1,199 +1,137 @@
-@if (loading()) {
-<div class="dashboard">
-    <div class="u-skeleton skel-header"></div>
-    <div class="stat-grid">
-        @for (i of [1,2,3,4]; track i) {
-        <div class="u-skeleton skel-stat"></div>
-        }
-    </div>
-    <div class="section-grid">
-        <div class="u-skeleton skel-card"></div>
-        <div class="u-skeleton skel-card"></div>
-    </div>
-    <div class="u-skeleton skel-card-lg"></div>
-</div>
-} @else {
-<div class="dashboard">
+<div class="dash">
 
     <!-- En-tête -->
-    <div class="dashboard-header u-animate-in">
+    <header class="dash-head">
         <div>
-            <h1>{{ 'sidebar.dashboard' | translate }}</h1>
-            <p>{{ 'dashboard.welcome' | translate }}, {{ userName }} <i class="material-icons">face</i></p>
+            <h2>Bonjour{{ userName() ? ', ' + userName() : '' }} 👋</h2>
+            <p>{{ today | date:'EEEE d MMMM y' }} · voici l'état de votre activité</p>
         </div>
-        <a routerLink="/campaigns" class="btn-new-campagn">
-            <span class="material-icons">add</span>
-            {{ 'page.campagns.new' | translate }}
-        </a>
+        <div class="quick">
+            <a routerLink="/campagns/create" class="q-btn primary"><span class="material-icons">add</span> Nouvelle
+                campagne</a>
+            <a routerLink="/communication" class="q-btn"><span class="material-icons">send</span> Envoyer un message</a>
+            <a routerLink="/contacts/import" class="q-btn"><span class="material-icons">upload_file</span> Importer</a>
+        </div>
+    </header>
+
+    <!-- Indicateurs -->
+    <section class="kpis" aria-label="Indicateurs clés">
+        <a routerLink="/contacts" class="kpi-link"><app-stats-card label="Contacts" icon="contacts" color="blue"
+                [loading]="loading()" [value]="stats()?.contacts ?? 0" /></a>
+        <a routerLink="/campagns" class="kpi-link"><app-stats-card label="Campagnes" icon="campaign" color="purple"
+                [loading]="loading()" [value]="stats()?.campagns ?? 0"
+                [hint]="(stats()?.campagnsScheduled ?? 0) + ' programmée(s)'" /></a>
+        <a routerLink="/messages" class="kpi-link"><app-stats-card label="Messages envoyés" icon="send" color="green"
+                [loading]="loading()" [value]="stats()?.messagesSent ?? 0"
+                [hint]="(stats()?.messagesFailed ?? 0) + ' échec(s)'" /></a>
+        <app-stats-card label="Taux d'envoi" icon="speed" color="amber" [loading]="loading()"
+            [value]="deliveryRate() + ' %'" hint="messages envoyés / total" />
+    </section>
+
+    <div class="dash-grid">
+        <!-- Colonne principale -->
+        <div class="col-main">
+
+            @if (showSteps()) {
+            <section class="card steps" aria-label="Premiers pas">
+                <div class="card-head">
+                    <div>
+                        <h3>Premiers pas</h3>
+                        <p>{{ doneCount() }} sur {{ steps().length }} étapes terminées</p>
+                    </div>
+                    <span class="pct">{{ progress() }} %</span>
+                </div>
+                <div class="bar">
+                    <div [style.width.%]="progress()"></div>
+                </div>
+                <ul>
+                    @for (s of steps(); track s.label) {
+                    <li [class.done]="s.done">
+                        <a [routerLink]="s.route">
+                            <span class="tick material-icons">{{ s.done ? 'check_circle' : 'radio_button_unchecked'
+                                }}</span>
+                            <span class="txt"><strong>{{ s.label }}</strong><small>{{ s.hint }}</small></span>
+                            <span class="material-icons go">{{ s.icon }}</span>
+                        </a>
+                    </li>
+                    }
+                </ul>
+            </section>
+            }
+
+            <div class="charts">
+                <app-charts-card title="Messages" subtitle="Répartition par statut" type="donut" [height]="250"
+                    [loading]="loading()" [series]="messageSeries()" [labels]="['Envoyés', 'En attente', 'Échoués']"
+                    [colors]="['#10b981', '#f59e0b', '#ef4444']" emptyText="Aucun message envoyé pour le moment" />
+                <app-charts-card title="Campagnes" subtitle="Répartition par statut" type="donut" [height]="250"
+                    [loading]="loading()" [series]="campaignSeries()"
+                    [labels]="['Envoyées', 'Programmées', 'Brouillons']" [colors]="['#2563eb', '#8b5cf6', '#94a3b8']"
+                    emptyText="Aucune campagne pour le moment" />
+            </div>
+
+            <!-- Modules business : visibles seulement si les données existent -->
+            @if (ticketStats() || txStats()) {
+            <section class="biz" aria-label="Ticketing et transactions">
+                @if (ticketStats(); as t) {
+                <a routerLink="/ticketing/stats" class="biz-card">
+                    <span class="material-icons">confirmation_number</span>
+                    <div><small>Tickets vendus</small><strong>{{ t.sold }}</strong><em>{{ t.used }} entrées · {{
+                            t.attendance }} % présence</em></div>
+                </a>
+                }
+                @if (txStats(); as x) {
+                <a routerLink="/transactions" class="biz-card">
+                    <span class="material-icons">payments</span>
+                    <div><small>Encaissements</small><strong>{{ money(x.revenue) }}</strong><em>{{ x.payments }}
+                            paiement(s)</em></div>
+                </a>
+                <a routerLink="/transactions/commissions" class="biz-card">
+                    <span class="material-icons">percent</span>
+                    <div><small>Commissions à payer</small><strong>{{ money(x.commissionDue)
+                            }}</strong><em>marchands</em></div>
+                </a>
+                }
+            </section>
+            }
+        </div>
+
+        <!-- Colonne latérale -->
+        <aside class="col-side">
+            <section class="card credits">
+                <div class="card-head">
+                    <h3>Crédits</h3>
+                    @if (credits(); as c) { <span class="plan">{{ c.planName }}</span> }
+                </div>
+                @if (credits(); as c) {
+                <div class="credit">
+                    <div class="credit-top"><span><span class="material-icons">sms</span> SMS</span><strong
+                            [class.low]="c.smsCredits < 50">{{ c.smsCredits | number }}</strong></div>
+                    <div class="bar thin">
+                        <div [style.width.%]="smsPct()" [class.low]="c.smsCredits < 50"></div>
+                    </div>
+                </div>
+                <div class="credit">
+                    <div class="credit-top"><span><span class="material-icons">chat</span> WhatsApp</span><strong
+                            [class.low]="c.whatsappCredits < 50">{{ c.whatsappCredits | number }}</strong></div>
+                    <div class="bar thin">
+                        <div [style.width.%]="waPct()" [class.low]="c.whatsappCredits < 50"></div>
+                    </div>
+                </div>
+                <a routerLink="/billing" class="recharge"><span class="material-icons">add_card</span> Recharger /
+                    changer de plan</a>
+                } @else {
+                <div class="skeleton" style="height: 110px"></div>
+                }
+            </section>
+
+            <section class="card tips">
+                <h3>Accès rapide</h3>
+                <a routerLink="/ticketing/events/create"><span class="material-icons">event</span> Créer un
+                    évènement</a>
+                <a routerLink="/templates"><span class="material-icons">description</span> Mes templates</a>
+                <a routerLink="/analytics"><span class="material-icons">insights</span> Analytics</a>
+                <a routerLink="/settings/security"><span class="material-icons">shield</span> Sécurité du compte</a>
+            </section>
+        </aside>
     </div>
-
-    <!-- Stat cards -->
-    <div class="stat-grid">
-        @for (card of statCards; track card.key; let i = $index) {
-        <a [routerLink]="card.route" class="stat-card u-animate-in" [style.--accent]="card.color"
-            [style.--delay.ms]="i * 60">
-            <div class="stat-icon">
-                <span class="material-icons">{{ card.icon }}</span>
-            </div>
-            <div class="stat-info">
-                <span class="stat-value">{{ getValue(card.key) }}</span>
-                <span class="stat-label">{{ card.label }}</span>
-            </div>
-            <span class="material-icons stat-arrow">arrow_forward_ios</span>
-        </a>
-        }
-    </div>
-
-    <!-- Section grille -->
-    <div class="section-grid">
-
-        <!-- Messages -->
-        <div class="card u-animate-in" style="--delay: .12s">
-            <div class="card-header">
-                <h2 class="card-title">Messages</h2>
-                <a routerLink="/messages" class="card-link">Voir tout</a>
-            </div>
-
-            <div class="msg-breakdown">
-                <div class="msg-item sent">
-                    <div class="msg-icon-wrap">
-                        <span class="material-icons">check_circle</span>
-                    </div>
-                    <div class="msg-info">
-                        <strong>{{ stats()?.messagesSent ?? 0 }}</strong>
-                        <span>Envoyés</span>
-                    </div>
-                    <div class="msg-bar-mini">
-                        <div class="msg-bar-fill sent" [style.width.%]="pct('messagesSent')"></div>
-                    </div>
-                </div>
-
-                <div class="msg-item pending">
-                    <div class="msg-icon-wrap">
-                        <span class="material-icons">schedule</span>
-                    </div>
-                    <div class="msg-info">
-                        <strong>{{ stats()?.messagesPending ?? 0 }}</strong>
-                        <span>En attente</span>
-                    </div>
-                    <div class="msg-bar-mini">
-                        <div class="msg-bar-fill pending" [style.width.%]="pct('messagesPending')"></div>
-                    </div>
-                </div>
-
-                <div class="msg-item failed">
-                    <div class="msg-icon-wrap">
-                        <span class="material-icons">error</span>
-                    </div>
-                    <div class="msg-info">
-                        <strong>{{ stats()?.messagesFailed ?? 0 }}</strong>
-                        <span>Échoués</span>
-                    </div>
-                    <div class="msg-bar-mini">
-                        <div class="msg-bar-fill failed" [style.width.%]="pct('messagesFailed')"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="delivery-rate">
-                <div class="delivery-label">
-                    <span>Taux de livraison</span>
-                    <strong [class.good]="deliveryRate >= 80" [class.bad]="deliveryRate < 50">
-                        {{ deliveryRate }}%
-                    </strong>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" [style.width.%]="deliveryRate"
-                        [style.background]="deliveryRate >= 80 ? '#10b981' : deliveryRate >= 50 ? '#f59e0b' : '#ef4444'">
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Campagnes -->
-        <div class="card u-animate-in" style="--delay: .18s">
-            <div class="card-header">
-                <h2 class="card-title">Campagnes</h2>
-                <a routerLink="/campaigns" class="card-link">Voir tout</a>
-            </div>
-
-            <div class="campagn-breakdown">
-                <div class="campagn-item">
-                    <div class="campagn-item-left">
-                        <div class="campagn-dot sent"></div>
-                        <span>Envoyées</span>
-                    </div>
-                    <strong>{{ stats()?.campagnsSent ?? 0 }}</strong>
-                </div>
-                <div class="campagn-item">
-                    <div class="campagn-item-left">
-                        <div class="campagn-dot draft"></div>
-                        <span>Brouillons</span>
-                    </div>
-                    <strong>{{ stats()?.campagnsDraft ?? 0 }}</strong>
-                </div>
-                <div class="campagn-item">
-                    <div class="campagn-item-left">
-                        <div class="campagn-dot scheduled"></div>
-                        <span>Programmées</span>
-                    </div>
-                    <strong>{{ stats()?.campagnsScheduled ?? 0 }}</strong>
-                </div>
-                <div class="campagn-item total">
-                    <div class="campagn-item-left">
-                        <div class="campagn-dot total"></div>
-                        <span>Total</span>
-                    </div>
-                    <strong>{{ stats()?.campagns ?? 0 }}</strong>
-                </div>
-            </div>
-
-            <!-- <a routerLink="/campaigns" class="btn-outline">
-                <span class="material-icons">add</span>
-                Nouvelle campagne
-            </a> -->
-        </div>
-
-    </div>
-
-    <!-- Activité récente -->
-    <div class="card activity-card u-animate-in" style="--delay: .24s">
-        <div class="card-header">
-            <h2 class="card-title">Activité récente</h2>
-        </div>
-        <div class="activity-list">
-            <div class="activity-item">
-                <div class="activity-icon contacts">
-                    <span class="material-icons">contacts</span>
-                </div>
-                <div class="activity-info">
-                    <span>{{ stats()?.contacts ?? 0 }} contacts enregistrés</span>
-                    <small>dans votre base</small>
-                </div>
-                <a routerLink="/contacts" class="activity-link">Gérer</a>
-            </div>
-            <div class="activity-item">
-                <div class="activity-icon templates">
-                    <span class="material-icons">description</span>
-                </div>
-                <div class="activity-info">
-                    <span>{{ stats()?.templates ?? 0 }} templates disponibles</span>
-                    <small>SMS & WhatsApp</small>
-                </div>
-                <a routerLink="/templates" class="activity-link">Gérer</a>
-            </div>
-            <div class="activity-item">
-                <div class="activity-icon messages">
-                    <span class="material-icons">message</span>
-                </div>
-                <div class="activity-info">
-                    <span>{{ stats()?.messages ?? 0 }} messages au total</span>
-                    <small>{{ stats()?.messagesSent ?? 0 }} envoyés avec succès</small>
-                </div>
-                <a routerLink="/messages" class="activity-link">Voir</a>
-            </div>
-        </div>
-    </div>
-
 </div>
-}

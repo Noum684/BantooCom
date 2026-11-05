@@ -4,43 +4,82 @@
             <a routerLink="/contacts" class="back-btn"><span class="material-icons">arrow_back</span></a>
             <div>
                 <h2>Nouveau contact</h2>
-                <p>Ajoutez un contact à votre liste</p>
+                <p>Ajoutez un contact avec son consentement</p>
             </div>
         </div>
     </div>
 
     <div class="form-card">
-        @if(error()){<div class="alert-error">{{error()}}</div>}
+        @if(error()){ <div class="alert-error">{{ error() }}</div> }
 
-        <div class="avatar-preview">
-            <div class="avatar-circle">{{form.name.charAt(0).toUpperCase()||'?'}}</div>
-            <div><strong>{{form.name||'Nouveau contact'}}</strong><small>{{form.phone||'Téléphone'}}</small></div>
-        </div>
-
-        <div class="form-section">
+        <!-- Infos de base -->
+        <div class="section-title"><span class="material-icons">person</span> Informations</div>
+        <div class="form-row">
             <div class="form-group">
                 <label>Nom complet *</label>
-                <input type="text" [(ngModel)]="form.name" placeholder="Ex: Amadou Diallo" />
+                <input type="text" [(ngModel)]="form.name" placeholder="Ex: Amadou Koné" />
             </div>
             <div class="form-group">
                 <label>Téléphone *</label>
-                <div class="phone-wrapper">
-                    <span class="phone-flag">🇲🇱</span>
-                    <input type="tel" [(ngModel)]="form.phone" placeholder="+223 xx xx xx xx"
-                        style="padding-left:44px" />
-                </div>
+                <input type="tel" [(ngModel)]="form.phone" placeholder="+223 XX XX XX XX" />
+                <small>Sera normalisé automatiquement (+223...)</small>
             </div>
-            <div class="form-group">
+            <div class="form-group full">
                 <label>Email</label>
                 <input type="email" [(ngModel)]="form.email" placeholder="email@exemple.com" />
             </div>
+            <div class="form-group full">
+                <label>Tags (séparés par des virgules)</label>
+                <input type="text" [(ngModel)]="form.tags" placeholder="client, vip, mali" />
+            </div>
         </div>
+
+        <!-- Consentement -->
+        <div class="section-title consent"><span class="material-icons">verified_user</span> Consentement RGPD</div>
+        <div class="consent-box" [class.active]="form.hasConsent">
+            <label class="consent-check">
+                <input type="checkbox" [(ngModel)]="form.hasConsent" />
+                <div class="check-content">
+                    <strong>Ce contact a donné son consentement explicite</strong>
+                    <small>Il a accepté de recevoir des communications commerciales de votre part</small>
+                </div>
+            </label>
+        </div>
+
+        @if(form.hasConsent){
+        <div class="form-row">
+            <div class="form-group">
+                <label>Origine du consentement</label>
+                <select [(ngModel)]="form.consentOrigin">
+                    @for(o of consentOrigins; track o.value){
+                    <option [value]="o.value">{{ o.label }}</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group full">
+                <label>Note (optionnelle)</label>
+                <input type="text" [(ngModel)]="form.consentNote"
+                    placeholder="Ex: Client inscrit via le formulaire du site le 01/10/2026" />
+            </div>
+        </div>
+        }
+
+        @if(!form.hasConsent){
+        <div class="warning-box">
+            <span class="material-icons">warning</span>
+            <div>
+                <strong>Contact sans consentement</strong>
+                <p>Ce contact ne pourra pas recevoir de campagnes marketing tant qu'il n'a pas donné son accord
+                    explicite.</p>
+            </div>
+        </div>
+        }
 
         <div class="form-actions">
             <a routerLink="/contacts" class="btn-secondary">Annuler</a>
             <button class="btn-primary" (click)="save()" [disabled]="saving()">
-                @if(saving()){<span>Enregistrement…</span>}
-                @else{<span class="material-icons">person_add</span> Créer le contact}
+                @if(saving()){ <span class="spinner white"></span> Création… }
+                @else { <span class="material-icons">person_add</span> Créer le contact }
             </button>
         </div>
     </div>

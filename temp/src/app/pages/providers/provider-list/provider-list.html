@@ -1,1 +1,129 @@
-<p>provider-list works!</p>
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div>
+            <h2>Providers</h2>
+            <p>Gérez vos fournisseurs SMS et WhatsApp</p>
+        </div>
+        <button class="btn-primary" (click)="openCreate()">
+            <span class="material-icons">add</span> Nouveau provider
+        </button>
+    </div>
+
+    @if(loading()){
+    <div class="providers-grid">
+        @for(i of [1,2,3]; track i){
+        <div class="u-skeleton" style="height:160px;border-radius:16px"></div>
+        }
+    </div>
+    } @else if(providers().length === 0){
+    <div class="empty-state">
+        <span class="material-icons">electrical_services</span>
+        <p>Aucun provider configuré</p>
+        <button class="btn-primary" (click)="openCreate()">Ajouter un provider</button>
+    </div>
+    } @else {
+    <div class="providers-grid">
+        @for(p of providers(); track p.id){
+        <div class="provider-card" [class.active]="p.isActive">
+            <div class="provider-header">
+                <div class="provider-icon">
+                    <span class="material-icons">
+                        {{ p.type === 'sms' ? 'sms' : p.type === 'whatsapp' ? 'chat' : 'email' }}
+                    </span>
+                </div>
+                <div class="provider-info">
+                    <h4>{{ p.name }}</h4>
+                    <span class="badge" [class]="typeBadge(p.type)">{{ typeLabel(p.type) }}</span>
+                </div>
+                <div class="provider-status">
+                    @if(p.isDefault){
+                    <span class="default-badge">Par défaut</span>
+                    }
+                    <span class="status-dot" [class.on]="p.isActive" [class.off]="!p.isActive"></span>
+                </div>
+            </div>
+
+            <div class="provider-key">
+                <span class="key-label">Clé API</span>
+                <span class="key-value">
+                    {{ showKey()[p.id] ? p.apiKey : '••••••••••••••••' }}
+                </span>
+                <button class="btn-icon" (click)="toggleKey(p.id)" title="Afficher/masquer">
+                    <span class="material-icons">{{ showKey()[p.id] ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+            </div>
+
+            <div class="provider-actions">
+                @if(!p.isDefault){
+                <button class="btn-outline-sm" (click)="setDefault(p)">
+                    <span class="material-icons">star</span> Définir par défaut
+                </button>
+                }
+                <button class="btn-icon" (click)="openEdit(p)" title="Modifier">
+                    <span class="material-icons">edit</span>
+                </button>
+                <button class="btn-icon danger" (click)="delete(p)" title="Supprimer">
+                    <span class="material-icons">delete</span>
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+
+    <!-- Info intégrations -->
+    <div class="info-card">
+        <span class="material-icons">info</span>
+        <div>
+            <strong>Providers disponibles</strong>
+            <p>Orange SMS API et Meta WhatsApp Cloud API sont préconfigurés via les variables d'environnement Railway.
+                Les providers ici vous permettent de gérer des configurations supplémentaires.</p>
+        </div>
+    </div>
+    }
+</div>
+
+@if(showModal()){
+<div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3>{{ editingProvider() ? 'Modifier le provider' : 'Nouveau provider' }}</h3>
+            <button (click)="closeModal()"><span class="material-icons">close</span></button>
+        </div>
+        <div class="modal-body">
+            @if(error()){ <div class="alert-error">{{ error() }}</div> }
+            <div class="form-group">
+                <label>Nom *</label>
+                <input type="text" [(ngModel)]="form.name" placeholder="Ex: Orange Mali" />
+            </div>
+            <div class="form-group">
+                <label>Type *</label>
+                <select [(ngModel)]="form.type">
+                    <option value="sms">SMS</option>
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="email">Email</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Clé API *</label>
+                <input type="text" [(ngModel)]="form.apiKey" placeholder="Votre clé API" />
+            </div>
+            <div class="form-group">
+                <label>Secret API</label>
+                <input type="password" [(ngModel)]="form.apiSecret" placeholder="Secret (optionnel)" />
+            </div>
+            <div class="form-group checkbox-group">
+                <label>
+                    <input type="checkbox" [(ngModel)]="form.isActive" />
+                    Provider actif
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+            <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+            </button>
+        </div>
+    </div>
+</div>
+}

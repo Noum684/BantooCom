@@ -1,1 +1,94 @@
-<p>scan-list works!</p>
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h2>Contrôle des entrées</h2>
+            <p>Scannez ou saisissez le code du ticket</p>
+        </div>
+    </div>
+
+    <app-section-tabs [tabs]="tabs" />
+
+    @if (error()) {
+    <div class="alert-error">
+        {{ error() }}
+        @if (noCompany()) { <a class="link" routerLink="/settings/company/create">Renseigner mon entreprise</a> }
+    </div>
+    }
+
+    <div class="card scan-card">
+        <div class="toolbar">
+            <select [(ngModel)]="eventId" (ngModelChange)="loadHistory()">
+                <option value="">Tous les évènements</option>
+                @for (e of eventOptions(); track e.id) { <option [value]="e.id">{{ e.title }}</option> }
+            </select>
+        </div>
+        @if (cameraSupported) {
+        <div class="camera-bar">
+            @if (!cameraOn()) {
+            <button class="btn-secondary" (click)="startCamera()"><span class="material-icons">photo_camera</span> Scanner avec la caméra</button>
+            } @else {
+            <button class="btn-danger" (click)="stopCamera()"><span class="material-icons">videocam_off</span> Arrêter la caméra</button>
+            }
+        </div>
+        @if (cameraOn()) { <video #video class="camera" playsinline muted></video> }
+        @if (cameraError()) { <div class="alert-error">{{ cameraError() }}</div> }
+        }
+
+        <div class="scan-input">
+            <span class="material-icons">qr_code_scanner</span>
+            <input #codeInput type="text" [(ngModel)]="code" (keydown.enter)="submit()" placeholder="TK-XXXXX-XXXXX"
+                autocomplete="off" autocapitalize="characters" autofocus />
+            <button class="btn-primary" (click)="submit()" [disabled]="busy() || !code.trim()">Valider</button>
+        </div>
+
+        @if (last(); as l) {
+        <div class="scan-banner" [ngClass]="SCAN[l.result].color">
+            <span class="material-icons">{{ SCAN[l.result].icon }}</span>
+            <div>
+                <strong>{{ SCAN[l.result].label }}</strong>
+                @if (l.ticket) {
+                <div>{{ l.ticket.holderName }} · {{ l.ticket.event?.title }}</div>
+                <div class="mono">{{ l.ticket.code }}</div>
+                } @else {
+                <div class="mono">{{ l.scan.code }}</div>
+                }
+            </div>
+        </div>
+        }
+    </div>
+
+    <div class="toolbar">
+        <h3 class="card-title" style="margin: 0; flex: 1">Derniers scans</h3>
+        <select [(ngModel)]="resultFilter" (ngModelChange)="loadHistory()">
+            <option value="">Tous les résultats</option>
+            <option value="valid">Validés</option>
+            <option value="already_used">Déjà utilisés</option>
+            <option value="invalid">Inconnus</option>
+            <option value="cancelled">Annulés</option>
+            <option value="wrong_event">Autre évènement</option>
+        </select>
+    </div>
+
+    @if (history().length === 0) {
+    <div class="table-card empty-state"><span class="material-icons">history</span><p>Aucun scan enregistré</p></div>
+    } @else {
+    <div class="table-card table-scroll">
+        <table class="data-table">
+            <thead><tr><th>Heure</th><th>Code</th><th>Porteur</th><th>Résultat</th></tr></thead>
+            <tbody>
+                @for (s of history(); track s.id) {
+                <tr>
+                    <td>{{ s.scannedAt | date:'dd/MM HH:mm:ss' }}</td>
+                    <td class="mono">
+                        @if (s.ticketId) { <a class="cell-main" [routerLink]="['/ticketing/tickets', s.ticketId]">{{ s.code }}</a> }
+                        @else { {{ s.code }} }
+                    </td>
+                    <td>{{ s.holderName || '—' }}</td>
+                    <td><span class="badge" [ngClass]="SCAN[s.result].color">{{ SCAN[s.result].label }}</span></td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</div>

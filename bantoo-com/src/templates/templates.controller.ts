@@ -18,7 +18,7 @@ const ALLOWED_IMAGE_TYPES = /\.(jpg|jpeg|png|webp|gif)$/i;
 @Controller('templates')
 @UseGuards(JwtAuthGuard)
 export class TemplatesController {
-  constructor(private templatesService: TemplatesService) {}
+  constructor(private templatesService: TemplatesService) { }
 
   @Post()
   create(@Req() req: AuthReq, @Body() body: CreateTemplateDto) {
@@ -61,7 +61,8 @@ export class TemplatesController {
         },
       }),
       fileFilter: (req, file, cb) => {
-        if (!ALLOWED_IMAGE_TYPES.test(file.originalname)) {
+        // Extension ET type MIME déclaré doivent correspondre à une image (le nosniff de helmet évite l'exécution côté navigateur).
+        if (!ALLOWED_IMAGE_TYPES.test(file.originalname) || !/^image\/(jpe?g|png|webp|gif)$/i.test(file.mimetype)) {
           return cb(new BadRequestException('Seules les images sont autorisées (jpg, png, webp, gif)'), false);
         }
         cb(null, true);

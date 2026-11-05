@@ -1,2 +1,23 @@
- 
- 
+<section class="charts-card">
+    @if (title()) {
+    <header>
+        <h4>{{ title() }}</h4>
+        @if (subtitle()) { <p>{{ subtitle() }}</p> }
+    </header>
+    }
+
+    @if (loading()) {
+    <div class="chart-skeleton" [style.height.px]="height()"></div>
+    } @else if (isEmpty()) {
+    <div class="chart-empty" [style.height.px]="height()">
+        <span class="material-icons">insert_chart_outlined</span>
+        <p>{{ emptyText() }}</p>
+    </div>
+    } @else if (type() === 'donut') {
+    <apx-chart [series]="series()" [chart]="chart()" [labels]="labels()" [colors]="colors()" [legend]="legend()"
+        [dataLabels]="dataLabels"></apx-chart>
+    } @else {
+    <apx-chart [series]="series()" [chart]="chart()" [xaxis]="xaxis()" [stroke]="stroke()" [colors]="colors()"
+        [grid]="grid" [legend]="legend()" [dataLabels]="dataLabels"></apx-chart>
+    }
+</section>

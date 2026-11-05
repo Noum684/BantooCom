@@ -44,13 +44,13 @@
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label>{{ 'company.sector' | translate }}</label>
-                            <input type="text" formControlName="sector"
-                                [placeholder]="'company.sectorPlaceholder' | translate" />
-                        </div>
-                        <div class="form-group">
                             <label>{{ 'company.phone' | translate }}</label>
                             <input type="text" formControlName="phone" placeholder="+223 XX XX XX XX" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>E-mail</label>
+                            <input type="email" formControlName="email" placeholder="contact@entreprise.com" />
                         </div>
                     </div>
 
@@ -61,24 +61,26 @@
                     </div>
 
                     <div class="form-group">
-                        <label>{{ 'company.country' | translate }}</label>
-                        <select formControlName="country">
-                            <option value="Mali">Mali</option>
-                            <option value="Sénégal">Sénégal</option>
-                            <option value="Guinée Conakry">Guinée Conakry</option>
-                            <option value="Cameroun">Cameroun</option>
-                            <option value="Côte d'Ivoire">Côte d'Ivoire</option>
-                            <option value="Autre">Autre</option>
-                        </select>
+                        <label>Site web</label>
+                        <input type="text" inputmode="url" formControlName="website"
+                            placeholder="https://www.entreprise.com" />
                     </div>
 
+                    @if (isAdmin()) {
                     <div class="form-actions">
-                        <button type="submit" class="btn-primary" [disabled]="saving()">
-                            @if (saving()) { <span class="material-icons spin">refresh</span> {{ 'page.settings.saving'
-                            | translate }} }
-                            @else { <span class="material-icons">check</span> {{ 'company.save' | translate }} }
+                        <button type="submit" class="btn-primary" [disabled]="saving() || form.invalid">
+                            @if (saving()) {
+                            <span class="material-icons spin">refresh</span>
+                            {{ 'page.settings.saving' | translate }}
+                            } @else {
+                            <span class="material-icons">check</span>
+                            {{ 'company.save' | translate }}
+                            }
                         </button>
                     </div>
+                    } @else {
+                    <p>Seul l’administrateur peut modifier ces informations.</p>
+                    }
                 </form>
                 }
             </div>

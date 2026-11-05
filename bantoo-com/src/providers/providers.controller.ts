@@ -1,36 +1,39 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ProvidersService } from './providers.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-
-type AuthReq = Request & { user: { userId: string } };
 
 @Controller('providers')
 @UseGuards(JwtAuthGuard)
 export class ProvidersController {
-  constructor(private providersService: ProvidersService) {}
-
-  @Post()
-  create(@Req() req: AuthReq, @Body() body: { name: string; apiKey: string; type: string }) {
-    return this.providersService.create(req.user.userId, body);
-  }
+  constructor(private service: ProvidersService) { }
 
   @Get()
-  findAll(@Req() req: AuthReq) {
-    return this.providersService.findAll();
+  findAll() { 
+    return this.service.findAll(); 
   }
 
   @Get(':id')
-  findOne(@Req() req: AuthReq, @Param('id') id: string) {
-    return this.providersService.findOne(id);
+  findOne(@Param('id') id: string) { 
+    return this.service.findOne(id); 
+  }
+
+  @Post()
+  create(@Body() body: any) { 
+    return this.service.create(body); 
   }
 
   @Patch(':id')
-  update(@Req() req: AuthReq, @Param('id') id: string, @Body() body: { name?: string; apiKey?: string; type?: string }) {
-    return this.providersService.update(id, body);
+  update(@Param('id') id: string, @Body() body: any) { 
+    return this.service.update(id, body); 
   }
 
   @Delete(':id')
-  remove(@Req() req: AuthReq, @Param('id') id: string) {
-    return this.providersService.remove(id);
+  remove(@Param('id') id: string) { 
+    return this.service.remove(id); 
+  }
+
+  @Post(':id/set-default')
+  setDefault(@Param('id') id: string) { 
+    return this.service.setDefault(id); 
   }
 }

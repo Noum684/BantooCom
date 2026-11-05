@@ -1,1 +1,49 @@
-<p>role-create works!</p>
+<div class="role-create">
+    <div class="header">
+        <h1>Créer un rôle</h1>
+        <p class="subtitle">Définissez un nom et sélectionnez les permissions associées</p>
+    </div>
+
+    @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+    }
+
+    <form (ngSubmit)="save()">
+        <div class="field">
+            <label for="name">Nom du rôle *</label>
+            <input id="name" type="text" [(ngModel)]="form.name" name="name" placeholder="Ex : Superviseur" required />
+        </div>
+
+        <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" [(ngModel)]="form.description" name="description" rows="2"
+                placeholder="Description courte du rôle (optionnel)"></textarea>
+        </div>
+
+        <div class="field">
+            <label>Permissions</label>
+            <div class="permission-groups">
+                @for (module of objectKeys(permissionGroups()); track module) {
+                <div class="permission-group">
+                    <h3>{{ module }}</h3>
+                    <div class="permission-list">
+                        @for (perm of permissionGroups()[module]; track perm) {
+                        <label class="permission-item">
+                            <input type="checkbox" [checked]="hasPermission(perm)" (change)="togglePermission(perm)" />
+                            <span>{{ permissionLabel(perm) }}</span>
+                        </label>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn btn-secondary" (click)="cancel()">Annuler</button>
+            <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                {{ saving() ? 'Création...' : 'Créer le rôle' }}
+            </button>
+        </div>
+    </form>
+</div>

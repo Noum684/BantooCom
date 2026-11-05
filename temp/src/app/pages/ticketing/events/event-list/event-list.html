@@ -1,6 +1,97 @@
-<div style="padding: 24px; text-align: center; color: #9ca3af; margin-top: 60px;">
-    <span class="material-icons"
-        style="font-size: 64px; display: block; margin-bottom: 16px;">confirmation_number</span>
-    <h2 style="margin: 0 0 8px; color: #374151;">Ticketing</h2>
-    <p style="margin: 0;">Gestion des tickets — bientôt disponible</p>
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h2>Ticketing</h2>
+            <p>Créez vos évènements, vendez et contrôlez les tickets</p>
+        </div>
+        <a class="btn-primary" routerLink="/ticketing/events/create">
+            <span class="material-icons">add</span> Nouvel évènement
+        </a>
+    </div>
+
+    <app-section-tabs [tabs]="tabs" />
+
+    @if (error()) {
+    <div class="alert-error">
+        {{ error() }}
+        @if (noCompany()) { <a class="link" routerLink="/settings/company/create">Renseigner mon entreprise</a> }
+    </div>
+    }
+
+    <div class="toolbar">
+        <select [(ngModel)]="status" (ngModelChange)="load()">
+            <option value="">Tous les statuts</option>
+            <option value="published">En vente</option>
+            <option value="draft">Brouillon</option>
+            <option value="closed">Clôturé</option>
+            <option value="cancelled">Annulé</option>
+        </select>
+    </div>
+
+    @if (loading()) {
+    <div class="skeleton" style="height: 220px"></div>
+    } @else if (events().length === 0 && !error()) {
+    <div class="table-card empty-state">
+        <span class="material-icons">event</span>
+        <p>Aucun évènement pour le moment</p>
+        <a class="btn-primary" routerLink="/ticketing/events/create">Créer mon premier évènement</a>
+    </div>
+    } @else if (events().length) {
+    <div class="table-card table-scroll">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Évènement</th><th>Date</th><th class="num">Prix</th><th>Ventes</th><th>Statut</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (e of events(); track e.id) {
+                <tr>
+                    <td>
+                        <a class="cell-main" [routerLink]="['/ticketing/events', e.id, 'edit']">{{ e.title }}</a>
+                        @if (e.venue) { <div class="cell-sub">{{ e.venue }}</div> }
+                    </td>
+                    <td>{{ e.startsAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td class="num">{{ e.price ? money(e.price) : 'Gratuit' }}</td>
+                    <td>
+                        <div class="cell-main">
+                            {{ e.sold }}@if (e.capacity > 0) { / {{ e.capacity }} } <span class="cell-sub">vendus · {{ e.used }} entrés</span>
+                        </div>
+                        @if (e.capacity > 0) { <div class="progress"><div [style.width.%]="pct(e)"></div></div> }
+                    </td>
+                    <td><span class="badge" [ngClass]="STATUS[e.status].color">{{ STATUS[e.status].label }}</span></td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn-icon" [routerLink]="['/ticketing/tickets']" [queryParams]="{ eventId: e.id }" title="Tickets">
+                                <span class="material-icons">confirmation_number</span>
+                            </a>
+                            <a class="btn-icon" [routerLink]="['/ticketing/scans']" [queryParams]="{ eventId: e.id }" title="Contrôler les entrées">
+                                <span class="material-icons">qr_code_scanner</span>
+                            </a>
+                            <a class="btn-icon" [routerLink]="['/ticketing/events', e.id, 'edit']" title="Modifier">
+                                <span class="material-icons">edit</span>
+                            </a>
+                            @if (e.status === 'published') {
+                            <button class="btn-icon" (click)="copyLink(e)" title="Copier le lien de vente en ligne">
+                                <span class="material-icons">link</span>
+                            </button>
+                            <button class="btn-icon" (click)="setStatus(e, 'closed')" title="Clôturer les ventes">
+                                <span class="material-icons">lock</span>
+                            </button>
+                            } @else if (e.status === 'closed' || e.status === 'draft') {
+                            <button class="btn-icon" (click)="setStatus(e, 'published')" title="Mettre en vente">
+                                <span class="material-icons">play_arrow</span>
+                            </button>
+                            }
+                            <button class="btn-icon danger" (click)="remove(e)" title="Supprimer">
+                                <span class="material-icons">delete_outline</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
 </div>

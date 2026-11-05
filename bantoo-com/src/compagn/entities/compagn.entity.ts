@@ -7,19 +7,19 @@ import { GroupEntity } from '../../group/entities/group.entity';
 @Entity()
 export class Campagn {
   @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  id: string;
 
   @Column()
-  name!: string;
+  name: string;
 
   @Column()
-  type!: string; // 'sms' | 'whatsapp'
+  type: string; // 'sms' | 'whatsapp'
 
   @Column({ type: 'text', nullable: true })
   message: string;
 
   @Column({ default: 'draft' })
-  status!: string; // 'draft' | 'sent' | 'scheduled'
+  status: string; // 'draft' | 'sent' | 'scheduled'
 
   @Column({ type: 'timestamp', nullable: true })
   scheduledAt: Date;

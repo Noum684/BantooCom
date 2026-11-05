@@ -5,8 +5,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../../core/services/auth';
 import { ToastService } from '../../../core/services/toast';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { environment } from '../../../../environments/environment';
 
-const API = 'http://localhost:3000';
+const API = environment.apiUrl;
 
 @Component({
   selector: 'app-security',

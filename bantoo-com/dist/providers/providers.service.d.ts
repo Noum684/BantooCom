@@ -1,11 +1,14 @@
-import { Provider } from './entities/providers.entity';
 import { Repository } from 'typeorm';
+import { Provider } from './entities/providers.entity';
 export declare class ProvidersService {
-    private providersRepository;
-    constructor(providersRepository: Repository<Provider>);
-    create(userId: string, data: Partial<Provider>): Promise<Provider>;
+    private providerRepo;
+    constructor(providerRepo: Repository<Provider>);
     findAll(): Promise<Provider[]>;
-    findOne(id: string): Promise<Provider>;
+    findOne(id: string): Promise<Provider | null>;
+    create(data: Partial<Provider>): Promise<Provider>;
     update(id: string, data: Partial<Provider>): Promise<Provider>;
     remove(id: string): Promise<Provider>;
+    setDefault(id: string): Promise<{
+        message: string;
+    }>;
 }

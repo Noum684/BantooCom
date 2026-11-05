@@ -1,1 +1,116 @@
-<p>role-list works!</p>
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div>
+            <h2>Rôles & Permissions</h2>
+            <p>Gérez les accès de votre équipe</p>
+        </div>
+        <div style="display:flex;gap:10px">
+            @if(roles().length === 0){
+            <button class="btn-secondary" (click)="seed()">
+                <span class="material-icons">auto_fix_high</span> Initialiser les rôles
+            </button>
+            }
+            <button class="btn-primary" (click)="openCreate()">
+                <span class="material-icons">add</span> Nouveau rôle
+            </button>
+        </div>
+    </div>
+
+    @if(loading()){
+    <div class="roles-list">
+        @for(i of [1,2,3]; track i){ <div class="u-skeleton" style="height:80px;border-radius:14px"></div> }
+    </div>
+    } @else if(roles().length === 0){
+    <div class="empty-state">
+        <span class="material-icons">admin_panel_settings</span>
+        <p>Aucun rôle défini</p>
+        <button class="btn-primary" (click)="seed()">Initialiser Admin, Manager, Viewer</button>
+    </div>
+    } @else {
+    <div class="roles-list">
+        @for(r of roles(); track r.id){
+        <div class="role-card">
+            <div class="role-header" (click)="toggleExpand(r.id)">
+                <div class="role-icon">
+                    <span class="material-icons">{{ r.isSystem ? 'shield' : 'manage_accounts' }}</span>
+                </div>
+                <div class="role-info">
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <h4>{{ r.name }}</h4>
+                        @if(r.isSystem){ <span class="system-badge">Système</span> }
+                    </div>
+                    @if(r.description){ <p>{{ r.description }}</p> }
+                    <small>{{ permissionCount(r) }} permission(s)</small>
+                </div>
+                <div class="role-actions" (click)="$event.stopPropagation()">
+                    <button class="btn-icon" (click)="openEdit(r)"><span class="material-icons">edit</span></button>
+                    @if(!r.isSystem){
+                    <button class="btn-icon danger" (click)="delete(r)"><span
+                            class="material-icons">delete</span></button>
+                    }
+                    <span class="material-icons expand-icon">{{ expandedRole() === r.id ? 'expand_less' : 'expand_more'
+                        }}</span>
+                </div>
+            </div>
+
+            @if(expandedRole() === r.id){
+            <div class="role-perms">
+                @for(group of objectKeys(permissionGroups()); track group){
+                <div class="perm-group">
+                    <span class="perm-group-label">{{ group }}</span>
+                    <div class="perm-chips">
+                        @for(perm of permissionGroups()[group]; track perm){
+                        <span class="perm-chip" [class.active]="rolePermissions(r).includes(perm)">
+                            {{ permissionLabel(perm) }}
+                        </span>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </div>
+        }
+    </div>
+    }
+</div>
+
+@if(showModal()){
+<div class="modal-overlay" (click)="closeModal()">
+    <div class="modal modal-lg" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3>{{ editingRole() ? 'Modifier le rôle' : 'Nouveau rôle' }}</h3>
+            <button (click)="closeModal()"><span class="material-icons">close</span></button>
+        </div>
+        <div class="modal-body">
+            @if(error()){ <div class="alert-error">{{ error() }}</div> }
+            <div class="form-group"><label>Nom *</label><input type="text" [(ngModel)]="form.name"
+                    placeholder="Ex: Commercial" /></div>
+            <div class="form-group"><label>Description</label><input type="text" [(ngModel)]="form.description"
+                    placeholder="Description optionnelle" /></div>
+            <div class="form-group">
+                <label>Permissions ({{ form.permissions.length }} sélectionnée(s))</label>
+                <div class="perms-grid">
+                    @for(group of objectKeys(permissionGroups()); track group){
+                    <div class="perm-section">
+                        <h5>{{ group }}</h5>
+                        @for(perm of permissionGroups()[group]; track perm){
+                        <label class="perm-check">
+                            <input type="checkbox" [checked]="hasPermission(perm)" (change)="togglePermission(perm)" />
+                            {{ permissionLabel(perm) }}
+                        </label>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+            <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+            </button>
+        </div>
+    </div>
+</div>
+}

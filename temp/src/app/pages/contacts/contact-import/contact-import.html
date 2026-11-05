@@ -1,1 +1,132 @@
-<p>contact-import works!</p>
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <button class="btn-icon" (click)="goToContacts()" title="Retour">
+                <span class="material-icons">arrow_back</span>
+            </button>
+            <div>
+                <h2>Importer des contacts</h2>
+                <p>CSV, TXT ou Excel — 500 lignes maximum par import</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="import-steps">
+        <div class="import-step" [class.active]="step() === 'upload'" [class.done]="step() !== 'upload'">
+            <span class="dot">1</span> Fichier
+        </div>
+        <div class="import-line"></div>
+        <div class="import-step" [class.active]="step() === 'preview' || step() === 'importing'"
+            [class.done]="step() === 'done'">
+            <span class="dot">2</span> Vérification
+        </div>
+        <div class="import-line"></div>
+        <div class="import-step" [class.active]="step() === 'done'">
+            <span class="dot">3</span> Terminé
+        </div>
+    </div>
+
+    @if (error()) {
+    <div class="alert-error">{{ error() }}</div>
+    }
+
+    <div class="import-card">
+        @switch (step()) {
+
+        @case ('upload') {
+        <label class="dropzone" [class.over]="dragOver()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()"
+            (drop)="onDrop($event)">
+            <span class="material-icons">upload_file</span>
+            <strong>Glissez votre fichier ici</strong>
+            <span>ou cliquez pour le choisir</span>
+            <input type="file" accept=".csv,.txt,.xlsx,.xls" (change)="onFileSelected($event)" hidden />
+        </label>
+        <div class="format-hint">
+            <span class="material-icons">info</span>
+            <p>Colonnes reconnues : <b>nom</b>, <b>téléphone</b> (obligatoire), <b>email</b>. Les numéros à 8 chiffres
+                sont considérés comme maliens (+223).</p>
+        </div>
+        }
+
+        @case ('preview') {
+        <div class="file-bar">
+            <span class="material-icons">description</span>
+            <strong>{{ fileName() }}</strong>
+            <button class="btn-secondary" (click)="reset()">Changer de fichier</button>
+        </div>
+
+        <div class="import-stats">
+            <div class="stat ok"><strong>{{ validContacts.length }}</strong><span>valides</span></div>
+            <div class="stat warn"><strong>{{ invalidContacts.length }}</strong><span>sans téléphone (ignorés)</span></div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nom</th>
+                        <th>Téléphone</th>
+                        <th>Email</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (c of preview().slice(0, 50); track $index) {
+                    <tr [class.invalid]="!c.phone">
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ c.name || '—' }}</td>
+                        <td>{{ c.phone || '—' }}</td>
+                        <td>{{ c.email || '—' }}</td>
+                        <td>
+                            @if (c.phone) { <span class="material-icons ok">check_circle</span> }
+                            @else { <span class="material-icons warn">error_outline</span> }
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (preview().length > 50) {
+        <p class="more">+ {{ preview().length - 50 }} autres lignes non affichées</p>
+        }
+
+        <div class="form-actions">
+            <button class="btn-secondary" (click)="reset()">Annuler</button>
+            <button class="btn-primary" (click)="confirmImport()" [disabled]="!validContacts.length">
+                <span class="material-icons">cloud_upload</span> Importer {{ validContacts.length }} contact(s)
+            </button>
+        </div>
+        }
+
+        @case ('importing') {
+        <div class="importing">
+            <span class="material-icons rotating">sync</span>
+            <strong>Import en cours…</strong>
+            <div class="progress"><div [style.width.%]="progress()"></div></div>
+        </div>
+        }
+
+        @case ('done') {
+        <div class="done">
+            <span class="material-icons">task_alt</span>
+            <h3>Import terminé</h3>
+            @if (importResult(); as r) {
+            <div class="import-stats">
+                <div class="stat ok"><strong>{{ r.created }}</strong><span>créé(s)</span></div>
+                <div class="stat warn"><strong>{{ r.skipped }}</strong><span>ignoré(s)</span></div>
+                <div class="stat"><strong>{{ r.total }}</strong><span>total</span></div>
+            </div>
+            }
+            <div class="form-actions center">
+                <button class="btn-secondary" (click)="reset()">Importer un autre fichier</button>
+                <button class="btn-primary" (click)="goToContacts()">
+                    <span class="material-icons">people</span> Voir les contacts
+                </button>
+            </div>
+        </div>
+        }
+
+        }
+    </div>
+</div>

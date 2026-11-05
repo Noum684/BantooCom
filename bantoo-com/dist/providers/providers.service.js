@@ -15,35 +15,35 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProvidersService = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
-const providers_entity_1 = require("./entities/providers.entity");
 const typeorm_2 = require("typeorm");
+const providers_entity_1 = require("./entities/providers.entity");
 let ProvidersService = class ProvidersService {
-    constructor(providersRepository) {
-        this.providersRepository = providersRepository;
+    constructor(providerRepo) {
+        this.providerRepo = providerRepo;
     }
-    create(userId, data) {
-        const provider = this.providersRepository.create({
-            ...data,
-        });
-        return this.providersRepository.save(provider);
-    }
-    findAll() {
-        return this.providersRepository.find();
-    }
-    async findOne(id) {
-        const provider = await this.providersRepository.findOne({ where: { id } });
-        if (!provider)
-            throw new common_1.NotFoundException('Provider introuvable');
-        return provider;
+    findAll() { return this.providerRepo.find({ order: { createdAt: 'DESC' } }); }
+    findOne(id) { return this.providerRepo.findOne({ where: { id } }); }
+    create(data) {
+        const provider = this.providerRepo.create(data);
+        return this.providerRepo.save(provider);
     }
     async update(id, data) {
-        const provider = await this.findOne(id);
+        const provider = await this.providerRepo.findOne({ where: { id } });
+        if (!provider)
+            throw new common_1.NotFoundException('Provider introuvable');
         Object.assign(provider, data);
-        return this.providersRepository.save(provider);
+        return this.providerRepo.save(provider);
     }
     async remove(id) {
-        const provider = await this.findOne(id);
-        return this.providersRepository.remove(provider);
+        const provider = await this.providerRepo.findOne({ where: { id } });
+        if (!provider)
+            throw new common_1.NotFoundException('Provider introuvable');
+        return this.providerRepo.remove(provider);
+    }
+    async setDefault(id) {
+        await this.providerRepo.update({}, { isDefault: false });
+        await this.providerRepo.update(id, { isDefault: true });
+        return { message: 'Provider par défaut mis à jour' };
     }
 };
 exports.ProvidersService = ProvidersService;

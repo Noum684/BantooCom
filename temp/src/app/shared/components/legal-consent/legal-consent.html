@@ -1,0 +1,76 @@
+<div class="consent-overlay" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+    <div class="consent-dialog">
+        <div class="consent-head">
+            <span class="material-icons consent-icon">verified_user</span>
+            <div>
+                <h2 id="consent-title">Avant de commencer</h2>
+                <p>Merci de lire et d'accepter nos documents pour utiliser Bantoo.</p>
+            </div>
+        </div>
+
+        <div class="consent-tabs">
+            <button type="button" [class.active]="activeTab() === 'terms'" (click)="activeTab.set('terms')">Conditions</button>
+            <button type="button" [class.active]="activeTab() === 'privacy'" (click)="activeTab.set('privacy')">Confidentialité</button>
+            <button type="button" [class.active]="activeTab() === 'cookies'" (click)="activeTab.set('cookies')">Cookies</button>
+        </div>
+
+        <div class="consent-body">
+            @switch (activeTab()) {
+            @case ('terms') {
+            <ul>
+                <li>Vous n'envoyez des SMS et messages WhatsApp qu'aux contacts qui ont donné leur consentement.</li>
+                <li>Vous restez responsable du contenu de vos campagnes et du respect de la loi applicable.</li>
+                <li>Les crédits consommés par un envoi ne sont pas remboursables.</li>
+            </ul>
+            <a routerLink="/legal/terms" target="_blank">Lire les conditions complètes <span class="material-icons">open_in_new</span></a>
+            }
+            @case ('privacy') {
+            <ul>
+                <li>Nous traitons vos contacts uniquement pour vous permettre d'envoyer vos messages.</li>
+                <li>Vos données ne sont pas revendues à des tiers.</li>
+                <li>Vous pouvez demander l'accès, la correction ou la suppression de vos données.</li>
+            </ul>
+            <a routerLink="/legal/privacy" target="_blank">Lire la politique de confidentialité <span class="material-icons">open_in_new</span></a>
+            }
+            @case ('cookies') {
+            <ul>
+                <li>Des cookies et le stockage local servent à maintenir votre session et vos préférences.</li>
+                <li>Aucun cookie publicitaire n'est utilisé pour le fonctionnement de l'application.</li>
+            </ul>
+            <a routerLink="/legal/cookies" target="_blank">Lire la politique de cookies <span class="material-icons">open_in_new</span></a>
+            }
+            }
+        </div>
+
+        <div class="consent-checks">
+            <label class="consent-all">
+                <input type="checkbox" [checked]="allChecked" (change)="toggleAll($any($event.target).checked)" />
+                Tout accepter
+            </label>
+            <label>
+                <input type="checkbox" [checked]="acceptedTerms()" (change)="acceptedTerms.set($any($event.target).checked)" />
+                J'accepte les conditions d'utilisation
+            </label>
+            <label>
+                <input type="checkbox" [checked]="acceptedPrivacy()" (change)="acceptedPrivacy.set($any($event.target).checked)" />
+                J'accepte la politique de confidentialité
+            </label>
+            <label>
+                <input type="checkbox" [checked]="acceptedCookies()" (change)="acceptedCookies.set($any($event.target).checked)" />
+                J'accepte l'utilisation des cookies
+            </label>
+        </div>
+
+        @if (error()) {
+        <div class="consent-error" role="alert">{{ error() }}</div>
+        }
+
+        <button type="button" class="consent-accept" [disabled]="!canAccept" (click)="accept()">
+            @if (saving()) {
+            <span class="material-icons spin">sync</span> Enregistrement…
+            } @else {
+            <span class="material-icons">check</span> Accepter et continuer
+            }
+        </button>
+    </div>
+</div>

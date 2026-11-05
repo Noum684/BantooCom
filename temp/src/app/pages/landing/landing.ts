@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslatePipe } from '../../core/i18n/translate-pipe';
 import { TranslateService, Lang } from '../../core/i18n/translate';
+import { Auth } from '../../core/services/auth';
 
 @Component({
     selector: 'app-landing',
@@ -13,6 +14,10 @@ import { TranslateService, Lang } from '../../core/i18n/translate';
 })
 export class Landing {
     translate = inject(TranslateService);
+    private auth = inject(Auth);
+
+    /** Visiteur déjà connecté : on propose le tableau de bord au lieu de connexion / inscription. */
+    loggedIn = this.auth.isLoggedIn();
 
     setLang(lang: Lang) {
         this.translate.setLang(lang);
@@ -90,6 +95,18 @@ export class Landing {
         },
     ];
 
+    testimonials = [
+        { name: 'Aminata Koné', role: 'Directrice Marketing, Bamako Fashion', text: 'Bantoo nous a permis de toucher 3 000 clients en moins d\'une minute. Le taux de conversion a doublé.' },
+        { name: 'Moussa Traoré', role: 'Gérant, Restaurant Le Baobab', text: 'On envoie nos menus du jour par WhatsApp chaque matin. Les réservations ont augmenté de 40%.' },
+        { name: 'Fatoumata Diallo', role: 'Fondatrice, Beauté Naturelle', text: 'L\'import de contacts depuis Excel est magique. En 5 minutes, mes 1 500 clientes recevaient ma promo.' },
+    ];
+
+    steps = [
+        { num: '01', title: 'Créez votre compte', desc: 'Inscription en 30 secondes, sans carte bancaire.' },
+        { num: '02', title: 'Importez vos contacts', desc: 'Ajoutez vos contacts ou importez un fichier Excel/CSV.' },
+        { num: '03', title: 'Lancez votre campagne', desc: 'Choisissez SMS ou WhatsApp, ciblez et envoyez en un clic.' },
+    ];
+
     /** Tarifs */
     pricingPlans = [
         {
@@ -131,4 +148,3 @@ export class Landing {
         this.openMenu = null;
     }
 }
-

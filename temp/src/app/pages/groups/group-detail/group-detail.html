@@ -1,1 +1,106 @@
-<p>group-detail works!</p>
+@if(loading()){
+<div class="loading"><span class="material-icons spin">refresh</span> Chargement...</div>
+} @else if(group()){
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a routerLink="/groups" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>{{ group()!.name }}</h2>
+                <p>{{ contactCount }} contact(s)</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            @if(!editing()){
+            <a [routerLink]="['/groups', group()!.id, 'contacts']" class="btn-secondary">
+                <span class="material-icons">people</span> Gérer les contacts
+            </a>
+            <button class="btn-secondary" (click)="editing.set(true)">
+                <span class="material-icons">edit</span> Modifier
+            </button>
+            <button class="btn-danger" (click)="delete()"><span class="material-icons">delete</span></button>
+            }
+        </div>
+    </div>
+
+    <div class="detail-layout">
+
+        <!-- Info card -->
+        <div class="card">
+            <div class="group-hero">
+                <div class="group-avatar">{{ group()!.name.charAt(0).toUpperCase() }}</div>
+                <div>
+                    <h3>{{ group()!.name }}</h3>
+                    @if(group()!.description){ <p>{{ group()!.description }}</p> }
+                    <span class="created-at">Créé le {{ group()!.createdAt | date:'dd/MM/yyyy' }}</span>
+                </div>
+            </div>
+            <div class="stat-box"><strong>{{ contactCount }}</strong><span>Contacts</span></div>
+        </div>
+
+        <!-- Edit card -->
+        @if(editing()){
+        <div class="card">
+            <h3 class="card-title">Modifier le groupe</h3>
+            @if(error()){ <div class="alert-error">{{ error() }}</div> }
+            <div class="form-group"><label>Nom *</label><input type="text" [(ngModel)]="form.name" /></div>
+            <div class="form-group"><label>Description</label><textarea [(ngModel)]="form.description"
+                    rows="3"></textarea></div>
+            <div class="edit-actions">
+                <button class="btn-secondary" (click)="cancelEdit()">Annuler</button>
+                <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                    @if(saving()){ <span class="spinner white"></span> Enregistrement… }
+                    @else { <span class="material-icons">save</span> Enregistrer }
+                </button>
+            </div>
+        </div>
+        }
+
+        <!-- Contacts list -->
+        @if(group()!.groupContactEntities && group()!.groupContactEntities!.length > 0){
+        <div class="card">
+            <div class="card-header-row">
+                <h3 class="card-title">Contacts ({{ contactCount }})</h3>
+                <a [routerLink]="['/groups', group()!.id, 'contacts']" class="see-all">
+                    Gérer <span class="material-icons">arrow_forward</span>
+                </a>
+            </div>
+
+            <div class="contact-list">
+                @for(c of group()!.groupContactEntities!.slice(0, 6); track c.contact.id; let i = $index){
+                <div class="contact-row u-animate-in" [style.--delay.ms]="i * 30">
+                    <div class="contact-avatar">{{ c.contact.name.charAt(0).toUpperCase() }}</div>
+                    <div class="contact-info">
+                        <span class="contact-name">{{ c.contact.name }}</span>
+                        @if(c.contact.phone){ <span class="contact-sub">{{ c.contact.phone }}</span> }
+                        @if(c.contact.email){ <span class="contact-sub">{{ c.contact.email }}</span> }
+                    </div>
+                    <button class="btn-icon danger" [disabled]="removingId() === c.contact.id"
+                        (click)="removeContact(c.contact.id, c.contact.name)" title="Retirer">
+                        <span class="material-icons">
+                            {{ removingId() === c.contact.id ? 'sync' : 'person_remove' }}
+                        </span>
+                    </button>
+                </div>
+                }
+                @if(contactCount > 6){
+                <div class="more-contacts">
+                    +{{ contactCount - 6 }} autres —
+                    <a [routerLink]="['/groups', group()!.id, 'contacts']">voir tous</a>
+                </div>
+                }
+            </div>
+        </div>
+        } @else {
+        <div class="card empty-contacts">
+            <span class="material-icons">people_outline</span>
+            <p>Aucun contact dans ce groupe</p>
+            <a [routerLink]="['/groups', group()!.id, 'contacts']" class="btn-primary">
+                <span class="material-icons">person_add</span> Ajouter des contacts
+            </a>
+        </div>
+        }
+
+    </div>
+</div>
+}

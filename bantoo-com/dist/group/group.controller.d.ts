@@ -22,6 +22,12 @@ export declare class GroupController {
     addContact(req: AuthReq, id: string, body: {
         contactId: string;
     }): Promise<import("../group-contact/entities/group-contact.entity").GroupContactEntity>;
+    addContacts(id: string, body: {
+        contactIds: string[];
+    }, req: any): Promise<{
+        added: number;
+        total: number;
+    }>;
     removeContact(req: AuthReq, id: string, contactId: string): Promise<import("../group-contact/entities/group-contact.entity").GroupContactEntity>;
 }
 export {};

@@ -1,1 +1,176 @@
-<p>ticket-list works!</p>
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h2>Tickets</h2>
+            <p>{{ total() }} ticket(s)</p>
+        </div>
+        <button class="btn-primary" (click)="openSale()">
+            <span class="material-icons">sell</span> Vendre des tickets
+        </button>
+    </div>
+
+    <app-section-tabs [tabs]="tabs" />
+
+    @if (error()) {
+    <div class="alert-error">
+        {{ error() }}
+        @if (noCompany()) { <a class="link" routerLink="/settings/company/create">Renseigner mon entreprise</a> }
+    </div>
+    }
+
+    <div class="toolbar">
+        <div class="search">
+            <span class="material-icons">search</span>
+            <input type="text" placeholder="Code, nom ou téléphone" [(ngModel)]="q" (input)="onSearch()" />
+        </div>
+        <select [(ngModel)]="eventId" (ngModelChange)="onFilter()">
+            <option value="">Tous les évènements</option>
+            @for (e of eventOptions(); track e.id) { <option [value]="e.id">{{ e.title }}</option> }
+        </select>
+        <select [(ngModel)]="status" (ngModelChange)="onFilter()">
+            <option value="">Tous les statuts</option>
+            <option value="reserved">Réservés (non payés)</option>
+            <option value="valid">Valides</option>
+            <option value="used">Utilisés</option>
+            <option value="cancelled">Annulés</option>
+            <option value="refunded">Remboursés</option>
+        </select>
+    </div>
+
+    @if (loading()) {
+    <div class="skeleton" style="height: 240px"></div>
+    } @else if (items().length === 0 && !error()) {
+    <div class="table-card empty-state">
+        <span class="material-icons">confirmation_number</span>
+        <p>Aucun ticket trouvé</p>
+    </div>
+    } @else if (items().length) {
+    <div class="table-card">
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Code</th><th>Porteur</th><th>Évènement</th><th class="num">Prix</th><th>Statut</th><th>Émis le</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @for (t of items(); track t.id) {
+                    <tr>
+                        <td><a class="cell-main mono" [routerLink]="['/ticketing/tickets', t.id]">{{ t.code }}</a></td>
+                        <td>
+                            <div class="cell-main">{{ t.holderName }}</div>
+                            @if (t.holderPhone) { <div class="cell-sub">{{ t.holderPhone }}</div> }
+                        </td>
+                        <td>{{ t.event?.title }}</td>
+                        <td class="num">{{ t.price ? money(t.price) : 'Gratuit' }}</td>
+                        <td><span class="badge" [ngClass]="STATUS[t.status].color">{{ STATUS[t.status].label }}</span></td>
+                        <td>{{ t.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                        <td>
+                            <div class="actions">
+                                <button class="btn-icon" (click)="copy(t.code)" title="Copier le code"><span class="material-icons">content_copy</span></button>
+                                <a class="btn-icon" [routerLink]="['/ticketing/tickets', t.id]" title="Détails"><span class="material-icons">visibility</span></a>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="pager">
+            <span>Page {{ page }} / {{ pages }}</span>
+            <div>
+                <button class="btn-secondary btn-sm" (click)="go(page - 1)" [disabled]="page <= 1">Précédent</button>
+                <button class="btn-secondary btn-sm" (click)="go(page + 1)" [disabled]="page >= pages">Suivant</button>
+            </div>
+        </div>
+    </div>
+    }
+</div>
+
+@if (showSale()) {
+<div class="modal-overlay" (click)="closeSale()">
+    <div class="modal" (click)="$event.stopPropagation()">
+        @if (saleResult(); as r) {
+        <div class="modal-head"><h3>Vente enregistrée</h3></div>
+        <div class="modal-body">
+            <div class="alert-warn" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;margin-bottom:12px">
+                <span class="material-icons">check_circle</span>
+                {{ r.tickets.length }} ticket(s) émis
+                @if (r.payment) { · {{ money(r.payment.amount) }} encaissés ({{ r.payment.reference }}) }
+            </div>
+            <div class="info-list">
+                @for (t of r.tickets; track t.id) {
+                <div>
+                    <b class="mono">{{ t.code }}</b>
+                    <button class="link" (click)="copy(t.code)">Copier</button>
+                </div>
+                }
+            </div>
+        </div>
+        <div class="modal-foot">
+            @if (r.payment) { <a class="btn-secondary" [routerLink]="['/transactions/payments', r.payment.id]" (click)="closeSale()">Voir le paiement</a> }
+            <button class="btn-primary" (click)="closeSale()">Terminer</button>
+        </div>
+        } @else {
+        <div class="modal-head"><h3>Vendre des tickets</h3></div>
+        <div class="modal-body">
+            @if (saleError()) { <div class="alert-error" style="margin-bottom:12px">{{ saleError() }}</div> }
+            <div class="form-group">
+                <label>Évènement <span class="required">*</span></label>
+                <select [(ngModel)]="sale.eventId">
+                    @for (e of publishedEvents; track e.id) {
+                    <option [value]="e.id">{{ e.title }} — {{ e.price ? money(e.price) : 'Gratuit' }}</option>
+                    }
+                </select>
+                @if (publishedEvents.length === 0) { <small>Aucun évènement en vente : publiez-en un d'abord.</small> }
+                @if (selectedEvent?.remaining !== null && selectedEvent?.remaining !== undefined) {
+                <small>{{ selectedEvent!.remaining }} place(s) restante(s)</small>
+                }
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nom du porteur <span class="required">*</span></label>
+                    <input type="text" [(ngModel)]="sale.holderName" />
+                </div>
+                <div class="form-group">
+                    <label>Quantité</label>
+                    <input type="number" min="1" max="50" [(ngModel)]="sale.quantity" />
+                </div>
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="text" [(ngModel)]="sale.holderPhone" placeholder="+223 …" />
+                </div>
+                <div class="form-group">
+                    <label>E-mail</label>
+                    <input type="email" [(ngModel)]="sale.holderEmail" />
+                </div>
+                <div class="form-group">
+                    <label>Marchand (commission)</label>
+                    <select [(ngModel)]="sale.merchantId">
+                        <option value="">Vente directe</option>
+                        @for (m of merchantOptions(); track m.id) { <option [value]="m.id">{{ m.name }} ({{ m.commissionRate }} %)</option> }
+                    </select>
+                </div>
+                @if (saleTotal > 0) {
+                <div class="form-group">
+                    <label>Mode de paiement</label>
+                    <select [(ngModel)]="sale.method">
+                        @for (m of METHODS; track m.value) { <option [value]="m.value">{{ m.label }}</option> }
+                    </select>
+                </div>
+                <div class="form-group full">
+                    <label>Référence de transaction (optionnel)</label>
+                    <input type="text" [(ngModel)]="sale.externalRef" placeholder="ID Orange Money / Wave…" />
+                </div>
+                }
+            </div>
+            <div class="cell-main" style="text-align:right">Total : {{ saleTotal ? money(saleTotal) : 'Gratuit' }}</div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-secondary" (click)="closeSale()">Annuler</button>
+            <button class="btn-primary" (click)="submitSale()" [disabled]="saleSaving() || !publishedEvents.length">
+                @if (saleSaving()) { <span class="material-icons rotating">sync</span> } Valider la vente
+            </button>
+        </div>
+        }
+    </div>
+</div>
+}

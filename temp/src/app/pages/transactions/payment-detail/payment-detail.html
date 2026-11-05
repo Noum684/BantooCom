@@ -1,1 +1,93 @@
-<p>payment-detail works!</p>
+@if (loading()) {
+<div class="page"><div class="skeleton" style="height: 280px"></div></div>
+} @else if (payment(); as p) {
+<div class="page">
+    <div class="page-header">
+        <div class="header-left">
+            <a class="btn-icon" routerLink="/transactions" title="Retour"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2 class="mono">{{ p.reference }}</h2>
+                <p>{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <span class="badge" [ngClass]="STATUS[p.status].color" style="align-self: center">{{ STATUS[p.status].label }}</span>
+            @if (p.status === 'succeeded') {
+            <button class="btn-danger" (click)="showRefund.set(!showRefund())"><span class="material-icons">undo</span> Rembourser</button>
+            }
+        </div>
+    </div>
+
+    @if (p.status === 'pending') {
+    <div class="alert-warn">
+        <span class="material-icons">hourglass_top</span>
+        Paiement en ligne en attente de confirmation. Les places sont bloquées 20 minutes.
+        <button class="btn-secondary btn-sm" (click)="verify()" [disabled]="verifying()">Vérifier auprès de CinetPay</button>
+    </div>
+    }
+
+    @if (showRefund()) {
+    <div class="card">
+        <h3 class="card-title">Motif du remboursement (optionnel)</h3>
+        <div class="form-group"><input type="text" [(ngModel)]="reason" maxlength="300" placeholder="Ex : évènement annulé" /></div>
+        <div class="form-actions">
+            <button class="btn-secondary" (click)="showRefund.set(false)">Annuler</button>
+            <button class="btn-danger" (click)="refund()" [disabled]="refunding()">Confirmer le remboursement</button>
+        </div>
+    </div>
+    }
+
+    <div class="detail-grid">
+        <div class="card">
+            <h3 class="card-title">Paiement</h3>
+            <div class="info-list">
+                <div><span class="k">Montant</span><b>{{ money(p.amount) }}</b></div>
+                <div><span class="k">Mode</span><b>{{ METHOD[p.method] || p.method }}</b></div>
+                @if (p.externalRef) { <div><span class="k">Réf. opérateur</span><b class="mono">{{ p.externalRef }}</b></div> }
+                <div><span class="k">Client</span><b>{{ p.payerName || '—' }} {{ p.payerPhone ? '· ' + p.payerPhone : '' }}</b></div>
+                <div><span class="k">Évènement</span><b>{{ p.eventTitle || '—' }} × {{ p.quantity }}</b></div>
+                <div><span class="k">Marchand</span>
+                    @if (p.merchantId) { <a class="link" [routerLink]="['/transactions/merchants', p.merchantId]">{{ p.merchantName }}</a> } @else { <b>Vente directe</b> }
+                </div>
+                @if (p.refundedAt) { <div><span class="k">Remboursé le</span><b>{{ p.refundedAt | date:'dd/MM/yyyy HH:mm' }}</b></div> }
+            </div>
+
+            <h3 class="card-title" style="margin-top: 20px">Tickets</h3>
+            <div class="info-list">
+                @for (t of p.tickets; track t.id) {
+                <div>
+                    <a class="link mono" [routerLink]="['/ticketing/tickets', t.id]">{{ t.code }}</a>
+                    <span class="badge" [ngClass]="TICKET[t.status].color">{{ TICKET[t.status].label }}</span>
+                </div>
+                }
+            </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 16px">
+            <div class="card">
+                <h3 class="card-title">Commission</h3>
+                @if (p.commission; as c) {
+                <div class="info-list">
+                    <div><span class="k">Montant</span><b>{{ money(c.amount) }} ({{ c.rate }} %)</b></div>
+                    <div><span class="k">Statut</span><span class="badge" [ngClass]="COMMISSION[c.status].color">{{ COMMISSION[c.status].label }}</span></div>
+                </div>
+                } @else {
+                <p class="cell-sub" style="margin: 0">Aucune commission sur cette vente.</p>
+                }
+            </div>
+            @if (p.refunds.length) {
+            <div class="card">
+                <h3 class="card-title">Remboursements</h3>
+                <div class="info-list">
+                    @for (r of p.refunds; track r.id) {
+                    <div><span class="k">{{ r.createdAt | date:'dd/MM/yyyy' }}{{ r.reason ? ' · ' + r.reason : '' }}</span><b>{{ money(r.amount) }}</b></div>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+} @else {
+<div class="page"><div class="alert-error">{{ error() }} <a class="link" routerLink="/transactions">Retour aux paiements</a></div></div>
+}

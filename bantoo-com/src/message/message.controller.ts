@@ -5,7 +5,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 type AuthReq = Request & { user: { userId: string } };
 
-@Controller('message')
+@Controller('messages')
 @UseGuards(JwtAuthGuard)
 export class MessageController {
   constructor(private messageService: MessageService) { }

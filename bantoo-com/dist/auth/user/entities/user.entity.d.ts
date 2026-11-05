@@ -9,11 +9,26 @@ export declare class User {
     password: string;
     roles: Role[];
     status: string;
+    avatar: string;
+    googleId: string;
     resetToken: string;
     resetTokenExpiry: Date;
-    createdAt: Date;
     contacts: Contact[];
     campagns: Campagn[];
     templates: Template[];
     permission: any;
+    plan: 'free' | 'starter' | 'business' | 'enterprise';
+    smsCredits: number;
+    whatsappCredits: number;
+    planExpiresAt: Date;
+    autoRenew: boolean;
+    tokenVersion: number;
+    failedLogins: number;
+    lockedUntil: Date | null;
+    lastLoginAt: Date | null;
+    twoFactorEnabled: boolean;
+    twoFactorSecret: string | null;
+    twoFactorBackupCodes: string | null;
+    twoFactorLastStep: number;
+    createdAt: Date;
 }

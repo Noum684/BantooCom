@@ -59,6 +59,18 @@ let GroupService = class GroupService {
         const group = await this.findOne(userId, id);
         return this.groupRepository.remove(group);
     }
+    async addContacts(userId, groupId, contactIds) {
+        const results = [];
+        for (const contactId of contactIds) {
+            try {
+                const result = await this.addContact(userId, groupId, contactId);
+                results.push(result);
+            }
+            catch (e) {
+            }
+        }
+        return { added: results.length, total: contactIds.length };
+    }
     async addContact(userId, groupId, contactId) {
         const group = await this.findOne(userId, groupId);
         const contact = await this.contactRepository.findOne({ where: { id: contactId } });

@@ -1,40 +1,41 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Provider } from './entities/providers.entity';
 import { Repository } from 'typeorm';
+import { Provider } from './entities/providers.entity';
 
 @Injectable()
 export class ProvidersService {
   constructor(
     @InjectRepository(Provider)
-    private providersRepository: Repository<Provider>,
-  ) {}
+    private providerRepo: Repository<Provider>,
+  ) { }
 
-  create(userId: string, data: Partial<Provider>) {
-    const provider = this.providersRepository.create({
-      ...data,
-    });
-    return this.providersRepository.save(provider);
-  }
+  findAll() { return this.providerRepo.find({ order: { createdAt: 'DESC' } }); }
 
-  findAll() {
-    return this.providersRepository.find();
-  }
+  findOne(id: string) { return this.providerRepo.findOne({ where: { id } }); }
 
-  async findOne(id: string) {
-    const provider = await this.providersRepository.findOne({ where: { id } });
-    if (!provider) throw new NotFoundException('Provider introuvable');
-    return provider;
+  create(data: Partial<Provider>) {
+    const provider = this.providerRepo.create(data);
+    return this.providerRepo.save(provider);
   }
 
   async update(id: string, data: Partial<Provider>) {
-    const provider = await this.findOne(id);
+    const provider = await this.providerRepo.findOne({ where: { id } });
+    if (!provider) throw new NotFoundException('Provider introuvable');
     Object.assign(provider, data);
-    return this.providersRepository.save(provider);
+    return this.providerRepo.save(provider);
   }
 
   async remove(id: string) {
-    const provider = await this.findOne(id);
-    return this.providersRepository.remove(provider);
+    const provider = await this.providerRepo.findOne({ where: { id } });
+    if (!provider) throw new NotFoundException('Provider introuvable');
+    return this.providerRepo.remove(provider);
+  }
+
+  async setDefault(id: string) {
+    await this.providerRepo.update({}, { isDefault: false });
+    await this.providerRepo.update(id, { isDefault: true });
+    return { message: 'Provider par défaut mis à jour' };
   }
 }
+

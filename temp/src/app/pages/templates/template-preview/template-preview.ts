@@ -2,6 +2,8 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TemplateService, Template, SMS_MAX_LENGTH } from '../../../core/services/template';
+import { ConfirmService } from '../../../core/services/confirm';
+import { ToastService } from '../../../core/services/toast';
 
 @Component({
   selector: 'app-template-preview',
@@ -14,7 +16,13 @@ export class TemplatePreview implements OnInit {
   template = signal<Template | null>(null);
   loading = signal(true);
 
-  constructor(private route: ActivatedRoute, private router: Router, private templateService: TemplateService) { }
+  constructor(
+    private route: ActivatedRoute, 
+    private router: Router, 
+    private templateService: TemplateService,
+    private confirm : ConfirmService,
+    private toast : ToastService
+  ) { }
 
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id')!;
@@ -24,10 +32,23 @@ export class TemplatePreview implements OnInit {
     });
   }
 
-  delete() {
-    const t = this.template();
-    if (!t || !confirm(`Supprimer "${t.name}" ?`)) return;
-    this.templateService.delete(t.id).subscribe(() => this.router.navigate(['/templates']));
+  async delete() {
+    const c = this.template();
+    if (!c) return;
+    const ok = await this.confirm.confirm({
+      title: 'Supprimer la campagne',
+      message: `Supprimer "${c.name}" définitivement ? Cette action est irréversible.`,
+      confirmText: 'Supprimer',
+      danger: true,
+    });
+    if (!ok) return;
+    this.templateService.delete(c.id).subscribe({
+      next: () => {
+        this.toast.success('Campagne supprimée');
+        this.router.navigate(['/campaigns']);
+      },
+      error: () => this.toast.error('Erreur lors de la suppression'),
+    });
   }
 
   get isSms() { return this.template()?.type === 'sms'; }

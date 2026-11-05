@@ -1,1 +1,84 @@
-<p>marchant-detail works!</p>
+@if (loading()) {
+<div class="page"><div class="skeleton" style="height: 280px"></div></div>
+} @else if (merchant(); as m) {
+<div class="page">
+    <div class="page-header">
+        <div class="header-left">
+            <a class="btn-icon" routerLink="/transactions/merchants" title="Retour"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>{{ m.name }}</h2>
+                <p>{{ m.phone || m.email || 'Aucun contact' }} · commission {{ m.commissionRate }} %</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <span class="badge" [ngClass]="m.status === 'active' ? 'green' : 'amber'" style="align-self: center">{{ m.status === 'active' ? 'Actif' : 'Suspendu' }}</span>
+            @if ((m.commissionDue ?? 0) > 0) {
+            <button class="btn-primary" (click)="payCommissions()" [disabled]="paying()">
+                <span class="material-icons">paid</span> Solder {{ money(m.commissionDue) }}
+            </button>
+            }
+        </div>
+    </div>
+
+    <div class="kpis">
+        <app-stats-card label="Ventes" icon="receipt_long" color="blue" [value]="m.sales ?? 0" />
+        <app-stats-card label="Chiffre d'affaires" icon="payments" color="green" [value]="money(m.revenue)" />
+        <app-stats-card label="Commissions à payer" icon="percent" color="amber" [value]="money(m.commissionDue)" />
+        <app-stats-card label="Commissions payées" icon="verified" color="purple" [value]="money(m.commissionPaid)" />
+    </div>
+
+    <div class="card">
+        <h3 class="card-title">Lien de vente du marchand</h3>
+        @if (events().length) {
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Évènement</label>
+                <select [(ngModel)]="refEventId">
+                    @for (e of events(); track e.id) { <option [value]="e.id">{{ e.title }}</option> }
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Lien à partager</label>
+                <input type="text" [value]="referralLink" readonly (focus)="$any($event.target).select()" />
+            </div>
+        </div>
+        <div class="form-actions" style="margin-top: 0">
+            <button class="btn-secondary" (click)="copyReferral()"><span class="material-icons">content_copy</span> Copier le lien</button>
+        </div>
+        <small class="cell-sub">Les achats faits via ce lien génèrent automatiquement la commission ({{ m.commissionRate }} %) de ce marchand.</small>
+        } @else {
+        <p class="cell-sub" style="margin: 0">Aucun évènement en vente pour le moment.</p>
+        }
+    </div>
+
+    <div class="table-card">
+        <div style="padding: 18px 20px 6px; display: flex; justify-content: space-between">
+            <h3 class="card-title" style="margin: 0">Dernières ventes</h3>
+            <a class="link" [routerLink]="['/transactions']" [queryParams]="{ merchantId: m.id }">Tout voir</a>
+        </div>
+        @if (m.recentPayments?.length) {
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead><tr><th>Référence</th><th>Client</th><th>Mode</th><th class="num">Montant</th><th>Statut</th><th>Date</th></tr></thead>
+                <tbody>
+                    @for (p of m.recentPayments; track p.id) {
+                    <tr>
+                        <td><a class="cell-main mono" [routerLink]="['/transactions/payments', p.id]">{{ p.reference }}</a></td>
+                        <td>{{ p.payerName || '—' }}</td>
+                        <td>{{ METHOD[p.method] || p.method }}</td>
+                        <td class="num">{{ money(p.amount) }}</td>
+                        <td><span class="badge" [ngClass]="STATUS[p.status].color">{{ STATUS[p.status].label }}</span></td>
+                        <td>{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        } @else {
+        <div class="empty-state"><span class="material-icons">receipt_long</span><p>Aucune vente pour ce marchand</p></div>
+        }
+    </div>
+</div>
+} @else {
+<div class="page"><div class="alert-error">{{ error() }} <a class="link" routerLink="/transactions/merchants">Retour aux marchands</a></div></div>
+}

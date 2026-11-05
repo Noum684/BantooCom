@@ -5,6 +5,8 @@ import { Router, RouterModule } from '@angular/router';
 import { CampagnService, Campagn } from '../../../core/services/campagn';
 import { TemplateService, Template } from '../../../core/services/template';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { ConfirmService } from '../../../core/services/confirm';
+import { ToastService } from '../../../core/services/toast';
 
 const PAGE_SIZE = 8;
 
@@ -36,6 +38,8 @@ export class CampagnList implements OnInit {
     private campagnService: CampagnService,
     private templateService: TemplateService,
     private router: Router,
+    private confirm : ConfirmService,
+    private toast : ToastService
   ) { }
 
   ngOnInit() {
@@ -103,17 +107,31 @@ export class CampagnList implements OnInit {
     });
   }
 
-  send(c: Campagn) {
-    if (!confirm(`Envoyer "${c.name}" à tous vos contacts ?`)) return;
+  async send(c: Campagn) {
+    const ok = await this.confirm.confirm({
+      title: 'Envoyer la campagne',
+      message: `Envoyer "${c.name}" à tous vos contacts maintenant ?`,
+      confirmText: 'Envoyer',
+    });
+    if (!ok) return;
     this.campagnService.send(c.id).subscribe({
-      next: (r) => { alert(`✅ ${r.sent} messages envoyés !`); this.load(); },
-      error: (err) => alert(err.error?.message || 'Erreur lors de l\'envoi'),
+      next: (r) => { this.toast.success(`${r.sent} messages envoyés !`); this.load(); },
+      error: (err) => this.toast.error(err.error?.message || 'Erreur lors de l\'envoi'),
     });
   }
 
-  delete(c: Campagn) {
-    if (!confirm(`Supprimer "${c.name}" ?`)) return;
-    this.campagnService.delete(c.id).subscribe(() => this.load());
+  async delete(c: Campagn) {
+    const ok = await this.confirm.confirm({
+      title: 'Supprimer la campagne',
+      message: `Supprimer "${c.name}" ? Cette action est irréversible.`,
+      confirmText: 'Supprimer',
+      danger: true,
+    });
+    if (!ok) return;
+    this.campagnService.delete(c.id).subscribe({
+      next: () => { this.toast.success('Campagne supprimée'); this.load(); },
+      error: () => this.toast.error('Erreur lors de la suppression'),
+    });
   }
 
   goToDetail(c: Campagn) {

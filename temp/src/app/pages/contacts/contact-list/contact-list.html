@@ -1,212 +1,184 @@
-<div class="page">
-
-    <!-- Header -->
+<div class="page u-animate-in">
     <div class="page-header">
         <div>
-            <h2>{{ 'page.contacts.title' | translate }}</h2>
-            <p>{{ contacts().length }} {{ 'page.contacts.count' | translate }}</p>
+            <h2>Contacts</h2>
+            <p>{{ contacts().length }} contact(s)</p>
         </div>
         <div class="header-actions">
-            <button class="btn-import" (click)="openImport()">
-                <span class="material-icons">upload_file</span>
-                <span class="btn-label">{{ 'page.contacts.import' | translate }}</span>
+            <button class="btn-secondary" (click)="showImportModal.set(true)">
+                <span class="material-icons">upload</span> Importer
             </button>
-            <button class="btn-primary" (click)="openCreate()">
-                <span class="material-icons">person_add</span>
-                <span class="btn-label">{{ 'page.contacts.add' | translate }}</span>
+            <a routerLink="/contacts/create" class="btn-primary">
+                <span class="material-icons">person_add</span> Nouveau contact
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats consentement -->
+    @if(stats()){
+    <div class="consent-stats">
+        <div class="cs-card green">
+            <span class="material-icons">verified</span>
+            <div><strong>{{ stats()!.consented }}</strong><small>Joignables</small></div>
+        </div>
+        <div class="cs-card orange">
+            <span class="material-icons">warning</span>
+            <div><strong>{{ stats()!.noConsent }}</strong><small>Sans consentement</small></div>
+        </div>
+        <div class="cs-card red">
+            <span class="material-icons">do_not_disturb</span>
+            <div><strong>{{ stats()!.optedOut }}</strong><small>Désabonnés</small></div>
+        </div>
+        <div class="cs-card blue">
+            <span class="material-icons">groups</span>
+            <div><strong>{{ stats()!.total }}</strong><small>Total</small></div>
+        </div>
+    </div>
+    }
+
+    <!-- Filtres -->
+    <div class="filters-bar">
+        <div class="search-bar">
+            <span class="material-icons">search</span>
+            <input type="text" placeholder="Rechercher…" [value]="search()"
+                (input)="search.set($any($event.target).value)" />
+        </div>
+        <div class="filter-tabs">
+            <button class="ftab" [class.active]="filterConsent()==='all'"
+                (click)="filterConsent.set('all')">Tous</button>
+            <button class="ftab" [class.active]="filterConsent()==='consented'"
+                (click)="filterConsent.set('consented')">
+                <span class="material-icons">verified</span> Joignables
+            </button>
+            <button class="ftab" [class.active]="filterConsent()==='no_consent'"
+                (click)="filterConsent.set('no_consent')">
+                <span class="material-icons">warning</span> Sans consentement
+            </button>
+            <button class="ftab" [class.active]="filterConsent()==='opted_out'"
+                (click)="filterConsent.set('opted_out')">
+                <span class="material-icons">do_not_disturb</span> Désabonnés
             </button>
         </div>
     </div>
 
-    <!-- Search -->
-    <div class="search-bar">
-        <span class="material-icons">search</span>
-        <input type="text" placeholder="Rechercher par nom, téléphone ou email..." [value]="search()"
-            (input)="search.set($any($event.target).value)" />
-        @if (search()) {
-        <button class="clear-btn" (click)="search.set('')">
-            <span class="material-icons">close</span>
-        </button>
-        }
-    </div>
-
-    <!-- Table -->
-    @if (loading()) {
-    <div class="table-wrapper">
-        @for (i of [1,2,3,4,5,6]; track i) {
-        <div class="skeleton-row">
-            <div class="skeleton-cell" style="max-width: 160px"></div>
-            <div class="skeleton-cell" style="max-width: 100px"></div>
-            <div class="skeleton-cell" style="max-width: 140px"></div>
-            <div class="skeleton-cell" style="max-width: 60px"></div>
-            <div class="skeleton-cell" style="max-width: 50px"></div>
-        </div>
-        }
-    </div>
-    } @else if (filtered.length === 0) {
+    @if(loading()){
+    <div class="loading"><span class="material-icons spin">refresh</span> Chargement...</div>
+    } @else if(filtered().length === 0){
     <div class="empty-state">
-        <span class="material-icons">contacts</span>
-        @if (search()) {
-        <p>{{ 'page.contacts.emptySearch' | translate }} "{{ search() }}"</p>
-        <button class="btn-secondary" (click)="search.set('')">{{ 'page.contacts.clearSearch' | translate }}</button>
-        } @else {
-        <p>{{ 'page.contacts.empty' | translate }}</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-            <button class="btn-primary" (click)="openCreate()">{{ 'page.contacts.createOne' | translate }}</button>
-            <button class="btn-import" (click)="openImport()">{{ 'page.contacts.importFile' | translate }}</button>
-        </div>
-        }
+        <span class="material-icons">people_outline</span>
+        <p>{{ search() ? 'Aucun résultat' : 'Aucun contact' }}</p>
     </div>
     } @else {
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>Contact</th>
-                    <th>Téléphone</th>
-                    <th class="hide-mobile">Email</th>
-                    <th class="hide-mobile">Statut</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (c of filtered; track c.id) {
-                <tr>
-                    <td>
-                        <div class="contact-name">
-                            <div class="avatar">{{ c.name.charAt(0).toUpperCase() }}</div>
-                            <span>{{ c.name }}</span>
-                        </div>
-                    </td>
-                    <td>{{ c.phone }}</td>
-                    <td class="hide-mobile">{{ c.email || '—' }}</td>
-                    <td class="hide-mobile">
-                        <span class="badge badge-success">{{ c.status || 'actif' }}</span>
-                    </td>
-                    <td>
-                        <div class="actions">
-                            <button class="btn-icon" (click)="openEdit(c)" title="Modifier">
-                                <span class="material-icons">edit</span>
-                            </button>
-                            <button class="btn-icon danger" (click)="delete(c)" title="Supprimer">
-                                <span class="material-icons">delete</span>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
+    <div class="contacts-table">
+        <div class="table-head">
+            <span>Contact</span>
+            <span>Téléphone</span>
+            <span class="hide-sm">Tags</span>
+            <span>Consentement</span>
+            <span>Actions</span>
+        </div>
+        @for(c of filtered(); track c.id; let i = $index){
+        <div class="table-row u-animate-in" [style.--delay.ms]="i * 25">
+            <div class="contact-cell">
+                <div class="avatar">{{ initials(c.name) }}</div>
+                <div>
+                    <strong>{{ c.name }}</strong>
+                    @if(c.email){ <small>{{ c.email }}</small> }
+                </div>
+            </div>
+            <span class="phone">{{ c.phone }}</span>
+            <div class="hide-sm tags">
+                @for(tag of (c.tags || []); track tag){
+                <span class="tag">{{ tag }}</span>
                 }
-            </tbody>
-        </table>
+            </div>
+            <div class="consent-col">
+                <span class="consent-badge" [class]="consentBadge(c).css">
+                    <span class="material-icons">{{ consentBadge(c).icon }}</span>
+                    {{ consentBadge(c).label }}
+                </span>
+            </div>
+            <div class="actions">
+                <a [routerLink]="['/contacts', c.id]" class="btn-icon" title="Voir">
+                    <span class="material-icons">visibility</span>
+                </a>
+                @if(!c.hasConsent && !c.optedOut){
+                <button class="btn-icon success" (click)="grantConsent(c)" title="Accorder le consentement">
+                    <span class="material-icons">verified</span>
+                </button>
+                }
+                @if(!c.optedOut){
+                <button class="btn-icon warn" (click)="optOut(c)" title="Désabonner">
+                    <span class="material-icons">do_not_disturb</span>
+                </button>
+                }
+                <button class="btn-icon danger" (click)="delete(c)" title="Supprimer">
+                    <span class="material-icons">delete</span>
+                </button>
+            </div>
+        </div>
+        }
     </div>
     }
 </div>
 
-<!-- Modal créer/modifier -->
-@if (showModal()) {
-<div class="modal-overlay" (click)="closeModal()">
-    <div class="modal" (click)="$event.stopPropagation()">
-        <div class="modal-header">
-            <h3>{{ editingContact() ? 'Modifier le contact' : 'Nouveau contact' }}</h3>
-            <button (click)="closeModal()"><span class="material-icons">close</span></button>
-        </div>
-        <div class="modal-body">
-            @if (error()) { <div class="alert-error">{{ error() }}</div> }
-            <div class="form-group">
-                <label>Nom *</label>
-                <input type="text" [(ngModel)]="form.name" placeholder="Nom complet" />
-            </div>
-            <div class="form-group">
-                <label>Téléphone *</label>
-                <input type="tel" [(ngModel)]="form.phone" placeholder="+223 xx xx xx xx" />
-            </div>
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" [(ngModel)]="form.email" placeholder="email@exemple.com" />
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn-secondary" (click)="closeModal()">Annuler</button>
-            <button class="btn-primary" (click)="save()" [disabled]="saving()">
-                {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
-            </button>
-        </div>
-    </div>
-</div>
-}
-
 <!-- Modal import -->
-@if (showImportModal()) {
+@if(showImportModal()){
 <div class="modal-overlay" (click)="closeImport()">
-    <div class="modal modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal" (click)="$event.stopPropagation()">
         <div class="modal-header">
             <h3>Importer des contacts</h3>
             <button (click)="closeImport()"><span class="material-icons">close</span></button>
         </div>
         <div class="modal-body">
-            @if (importError()) { <div class="alert-error">{{ importError() }}</div> }
+            @if(importError()){ <div class="alert-error">{{ importError() }}</div> }
 
-            <!-- Zone de dépôt -->
-            <label class="upload-zone">
-                <span class="material-icons">upload_file</span>
-                <strong>Choisir un fichier</strong>
-                <small>CSV, TXT, Excel (.xlsx, .xls) — Max 200 contacts</small>
-                <input type="file" accept=".csv,.txt,.xlsx,.xls" (change)="onFileSelected($event)" hidden />
-            </label>
-
-            <!-- Format attendu -->
-            <div class="format-hint">
-                <strong>Format attendu :</strong>
-                <code>nom, téléphone, email</code>
-                <span>ou avec en-têtes de colonnes</span>
+            <div class="import-info">
+                <span class="material-icons">info</span>
+                <div>
+                    <p>Format CSV/Excel avec colonnes : <strong>nom, telephone, email, consentement</strong></p>
+                    <p>La colonne <strong>consentement</strong> (oui/non) est obligatoire pour les campagnes marketing.
+                    </p>
+                </div>
             </div>
 
-            <!-- Aperçu -->
-            @if (importPreview().length > 0) {
+            <label class="file-drop">
+                <span class="material-icons">upload_file</span>
+                <span>Choisir un fichier CSV ou Excel</span>
+                <input type="file" accept=".csv,.xlsx,.xls,.txt" (change)="onFileSelected($event)" hidden />
+            </label>
+
+            @if(importPreview().length > 0){
             <div class="import-preview">
                 <div class="preview-header">
-                    <span>Aperçu — {{ importPreview().length }} contact(s) détecté(s)</span>
-                    <span class="preview-ok">{{ importPreview().length }} prêts à importer</span>
+                    <strong>{{ importPreview().length }} contact(s) détecté(s)</strong>
+                    <span class="preview-consent">
+                        {{ getConsentImportCount() }} avec consentement
+                    </span>
                 </div>
-                <div class="preview-table-wrap">
-                    <table class="preview-table">
-                        <thead>
-                            <tr>
-                                <th>Nom</th>
-                                <th>Téléphone</th>
-                                <th>Email</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (c of importPreview().slice(0, 10); track $index) {
-                            <tr [class.missing]="!c.phone">
-                                <td>{{ c.name || '—' }}</td>
-                                <td>
-                                    {{ c.phone || '—' }}
-                                    @if (!c.phone) {
-                                    <span class="warn-badge">requis</span>
-                                    }
-                                </td>
-                                <td>{{ c.email || '—' }}</td>
-                            </tr>
-                            }
-                        </tbody>
-                    </table>
-                    @if (importPreview().length > 10) {
-                    <p class="preview-more">... et {{ importPreview().length - 10 }} autre(s)</p>
+                <div class="preview-list">
+                    @for(c of importPreview().slice(0, 5); track c.phone){
+                    <div class="preview-row">
+                        <span>{{ c.name }}</span>
+                        <span>{{ c.phone }}</span>
+                        <span class="consent-badge" [class]="c.hasConsent ? 'badge-green' : 'badge-orange'">
+                            {{ c.hasConsent ? 'Consentement OK' : 'Sans consentement' }}
+                        </span>
+                    </div>
+                    }
+                    @if(importPreview().length > 5){
+                    <p class="preview-more">... et {{ importPreview().length - 5 }} autres</p>
                     }
                 </div>
             </div>
             }
         </div>
         <div class="modal-footer">
-            @if (importResult()) {
-            <button class="btn-primary" (click)="closeImport()">Fermer</button>
-            } @else {
             <button class="btn-secondary" (click)="closeImport()">Annuler</button>
-            <button class="btn-primary" (click)="confirmImport()"
-                [disabled]="importing() || importPreview().length === 0">
-                @if (importing()) { <span>Import en cours…</span> }
-                @else { <span>Importer {{ importPreview().length }} contact(s)</span> }
+            @if(importPreview().length > 0){
+            <button class="btn-primary" (click)="confirmImport()" [disabled]="importing()">
+                @if(importing()){ <span class="spinner white"></span> Import… }
+                @else { <span class="material-icons">upload</span> Importer {{ importPreview().length }} contacts }
             </button>
             }
         </div>

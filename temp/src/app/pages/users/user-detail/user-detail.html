@@ -1,1 +1,75 @@
-<p>user-detail works!</p>
+@if (loading()) {
+<div class="loading"><span class="material-icons spin">refresh</span> Chargement...</div>
+} @else if (user(); as u) {
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a routerLink="/users" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>{{ u.name }}</h2>
+                <p>{{ u.email }}</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            @if (viewerIsAdmin() || u.isMe) {
+            <a [routerLink]="['/users', u.id, 'edit']" class="btn-secondary">
+                <span class="material-icons">edit</span> Modifier
+            </a>
+            }
+            @if (viewerIsAdmin() && !u.isMe) {
+            <button class="btn-secondary" (click)="toggle()" [disabled]="busy()">
+                <span class="material-icons">{{ u.status === 'inactive' ? 'lock_open' : 'block' }}</span>
+                {{ u.status === 'inactive' ? 'Réactiver' : 'Désactiver' }}
+            </button>
+            <button class="btn-danger" (click)="remove()" title="Retirer de l'équipe">
+                <span class="material-icons">person_remove</span>
+            </button>
+            }
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <div class="card">
+            <div class="group-hero">
+                <div class="group-avatar">{{ initial }}</div>
+                <div>
+                    <h3>{{ u.name }} @if (u.isMe) { <span class="me-tag">vous</span> }</h3>
+                    <p>{{ u.email }}</p>
+                    @if (u.createdAt) {
+                    <span class="created-at">Inscrit le {{ u.createdAt | date:'dd/MM/yyyy' }}</span>
+                    }
+                </div>
+            </div>
+            <div class="badges">
+                <span class="badge" [class.admin]="u.role === 'ADMIN'">
+                    {{ u.role === 'ADMIN' ? 'Administrateur' : (u.role === 'MEMBER' ? 'Membre' : 'Sans entreprise') }}
+                </span>
+                <span class="badge" [class.off]="u.status === 'inactive'" [class.on]="u.status !== 'inactive'">
+                    {{ u.status === 'inactive' ? 'Désactivé' : 'Actif' }}
+                </span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">Informations</h3>
+            <div class="info-row"><span class="material-icons">mail_outline</span> {{ u.email }}</div>
+            <div class="info-row">
+                <span class="material-icons">badge</span>
+                {{ u.role === 'ADMIN' ? "Peut gérer l'entreprise et l'équipe" : 'Accès standard' }}
+            </div>
+            <div class="info-row">
+                <span class="material-icons">{{ u.status === 'inactive' ? 'block' : 'check_circle' }}</span>
+                {{ u.status === 'inactive' ? 'Connexion désactivée' : 'Peut se connecter' }}
+            </div>
+        </div>
+    </div>
+</div>
+} @else {
+<div class="page">
+    <div class="empty-contacts card">
+        <span class="material-icons">person_off</span>
+        <p>Utilisateur introuvable</p>
+        <a routerLink="/users" class="btn-primary">Retour à l'équipe</a>
+    </div>
+</div>
+}

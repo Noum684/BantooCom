@@ -1,0 +1,75 @@
+<div class="public-wrap">
+    <div class="brand"><span class="material-icons">confirmation_number</span> Bantoo</div>
+
+    @if (loading()) {
+    <div class="skeleton" style="height: 260px"></div>
+    } @else if (order(); as o) {
+
+    @switch (o.status) {
+
+    @case ('succeeded') {
+    <div class="panel">
+        <div class="state ok">
+            <span class="material-icons">check_circle</span>
+            <h1>{{ o.amount ? 'Paiement confirmé' : 'Tickets confirmés' }}</h1>
+            @if (o.event) { <p class="muted">{{ o.event.title }} · {{ o.event.startsAt | date:'d MMM y, HH:mm' }}@if (o.event.venue) { · {{ o.event.venue }} }</p> }
+        </div>
+
+        @for (t of o.tickets; track t.code) {
+        <div class="ticket">
+            @if (qr()[t.code]) { <img [src]="qr()[t.code]" alt="QR code du ticket {{ t.code }}" /> }
+            <div class="code">{{ t.code }}</div>
+            <div class="holder">{{ t.holderName }}</div>
+        </div>
+        }
+
+        <p class="muted noprint" style="text-align: center; margin-top: 14px">
+            Présentez ce QR code (ou le code) à l'entrée. Conservez cette page : elle vous permet de retrouver vos tickets.
+        </p>
+        <div class="actions-row">
+            <button class="btn-secondary" (click)="print()"><span class="material-icons">print</span> Imprimer</button>
+        </div>
+    </div>
+    }
+
+    @case ('pending') {
+    <div class="panel state wait">
+        <span class="material-icons" [class.rotating]="!gaveUp()">{{ gaveUp() ? 'hourglass_top' : 'sync' }}</span>
+        <h1>{{ gaveUp() ? 'Paiement toujours en attente' : 'Confirmation du paiement…' }}</h1>
+        <p class="muted">
+            @if (gaveUp()) {
+            Nous n'avons pas encore reçu la confirmation. Si vous avez payé, vos tickets vous seront envoyés par SMS dès validation.
+            } @else {
+            Validez le paiement sur votre téléphone si on vous le demande. Cette page se met à jour automatiquement.
+            }
+        </p>
+        @if (gaveUp()) { <div class="actions-row"><button class="btn-primary" (click)="refresh()">Actualiser</button></div> }
+    </div>
+    }
+
+    @case ('failed') {
+    <div class="panel state ko">
+        <span class="material-icons">cancel</span>
+        <h1>Paiement non abouti</h1>
+        <p class="muted">Aucun montant n'a été débité. Vous pouvez réessayer.</p>
+        @if (o.event) { <div class="actions-row"><a class="btn-primary" [routerLink]="['/e', o.event.id]">Réessayer</a></div> }
+    </div>
+    }
+
+    @default {
+    <div class="panel state ko">
+        <span class="material-icons">undo</span>
+        <h1>Commande remboursée</h1>
+        <p class="muted">Ces tickets ne sont plus valables.</p>
+    </div>
+    }
+    }
+
+    } @else {
+    <div class="panel state ko">
+        <span class="material-icons">error_outline</span>
+        <h1>Commande introuvable</h1>
+        <p class="muted">{{ error() }}</p>
+    </div>
+    }
+</div>

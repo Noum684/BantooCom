@@ -20,11 +20,11 @@ __decorate([
     __metadata("design:type", String)
 ], Provider.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ unique: true }),
+    (0, typeorm_1.Column)(),
     __metadata("design:type", String)
 ], Provider.prototype, "name", void 0);
 __decorate([
-    (0, typeorm_1.Column)(),
+    (0, typeorm_1.Column)({ default: 'sms' }),
     __metadata("design:type", String)
 ], Provider.prototype, "type", void 0);
 __decorate([
@@ -32,13 +32,25 @@ __decorate([
     __metadata("design:type", String)
 ], Provider.prototype, "apiKey", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ default: true }),
+    (0, typeorm_1.Column)({ nullable: true }),
+    __metadata("design:type", String)
+], Provider.prototype, "apiSecret", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => message_entity_1.Message, (messages) => messages.provider, { onDelete: 'SET NULL', nullable: true }),
+    __metadata("design:type", message_entity_1.Message)
+], Provider.prototype, "messages", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ nullable: true }),
+    __metadata("design:type", String)
+], Provider.prototype, "config", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ default: false }),
     __metadata("design:type", Boolean)
 ], Provider.prototype, "isActive", void 0);
 __decorate([
-    (0, typeorm_1.OneToMany)(() => message_entity_1.Message, (message) => message.provider),
-    __metadata("design:type", Array)
-], Provider.prototype, "messages", void 0);
+    (0, typeorm_1.Column)({ default: false }),
+    __metadata("design:type", Boolean)
+], Provider.prototype, "isDefault", void 0);
 __decorate([
     (0, typeorm_1.CreateDateColumn)(),
     __metadata("design:type", Date)

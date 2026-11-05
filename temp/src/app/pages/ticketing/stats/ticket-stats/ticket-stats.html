@@ -1,1 +1,68 @@
-<p>ticket-stats works!</p>
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h2>Statistiques</h2>
+            <p>Ventes, présence et revenus</p>
+        </div>
+        <select class="toolbar-select" [(ngModel)]="eventId" (ngModelChange)="load()"
+            style="padding: 9px 12px; border: 1px solid var(--border, #e5e7eb); border-radius: 10px; font: inherit">
+            <option value="">Tous les évènements</option>
+            @for (e of eventOptions(); track e.id) { <option [value]="e.id">{{ e.title }}</option> }
+        </select>
+    </div>
+
+    <app-section-tabs [tabs]="tabs" />
+
+    @if (error()) {
+    <div class="alert-error">
+        {{ error() }}
+        @if (noCompany()) { <a class="link" routerLink="/settings/company/create">Renseigner mon entreprise</a> }
+    </div>
+    }
+
+    <div class="kpis">
+        <app-stats-card label="Tickets vendus" icon="confirmation_number" color="blue" [loading]="loading()" [value]="stats()?.sold ?? null" />
+        <app-stats-card label="Entrées validées" icon="how_to_reg" color="green" [loading]="loading()" [value]="stats()?.used ?? null"
+            [hint]="(stats()?.attendance ?? 0) + ' % de présence'" />
+        <app-stats-card label="Revenus" icon="payments" color="purple" [loading]="loading()" [value]="stats() ? money(stats()!.revenue) : null" />
+        <app-stats-card label="Annulés / remboursés" icon="block" color="red" [loading]="loading()" [value]="stats()?.voided ?? null" />
+    </div>
+
+    <div class="grid-2">
+        <app-charts-card title="Tickets vendus" subtitle="14 derniers jours" type="area" [loading]="loading()"
+            [series]="ticketsSeries()" [categories]="categories()" />
+        <app-charts-card title="Revenus" subtitle="14 derniers jours" type="bar" [loading]="loading()"
+            [series]="revenueSeries()" [categories]="categories()" [colors]="['#8b5cf6']" />
+    </div>
+
+    <div class="grid-2">
+        <app-charts-card title="Résultats des scans" type="donut" [loading]="loading()" [height]="280"
+            [series]="scanSeries()" [labels]="scanLabels()" [colors]="scanColors()" emptyText="Aucun scan enregistré" />
+
+        <div class="table-card">
+            <div style="padding: 18px 20px 6px"><h3 class="card-title" style="margin: 0">Évènements les plus vendus</h3></div>
+            @if (stats()?.topEvents?.length) {
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead><tr><th>Évènement</th><th>Ventes</th><th>Entrées</th><th>Statut</th></tr></thead>
+                    <tbody>
+                        @for (e of stats()!.topEvents; track e.id) {
+                        <tr>
+                            <td class="cell-main">{{ e.title }}</td>
+                            <td>
+                                {{ e.sold }}@if (e.capacity > 0) { / {{ e.capacity }} }
+                                @if (e.capacity > 0) { <div class="progress"><div [style.width.%]="pct(e.sold, e.capacity)"></div></div> }
+                            </td>
+                            <td>{{ e.used }}</td>
+                            <td><span class="badge" [ngClass]="STATUS[e.status].color">{{ STATUS[e.status].label }}</span></td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            } @else {
+            <div class="empty-state"><span class="material-icons">event</span><p>Aucune vente pour le moment</p></div>
+            }
+        </div>
+    </div>
+</div>

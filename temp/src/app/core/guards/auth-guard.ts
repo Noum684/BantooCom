@@ -2,26 +2,25 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { Auth } from '../services/auth';
 
+/** Pages réservées aux utilisateurs connectés. */
 export const authGuard: CanActivateFn = (route, state) => {
-  const authService = inject(Auth);
+  const auth = inject(Auth);
   const router = inject(Router);
 
-  if (authService.isLoggedIn()) {
-    return true;
-  }
-
-  router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
-  return false;
+  if (auth.isLoggedIn()) return true;
+  return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
-export const guestGuard: CanActivateFn = (route, state) => {
-  const authService = inject(Auth);
+/**
+ * Pages réservées aux visiteurs (connexion, inscription…).
+ * Un utilisateur déjà connecté est envoyé au tableau de bord.
+ * (Avant : il était renvoyé vers /login, lui-même protégé par ce garde → boucle infinie,
+ *  page figée sans aucune erreur en console.)
+ */
+export const guestGuard: CanActivateFn = () => {
+  const auth = inject(Auth);
   const router = inject(Router);
 
-  if (!authService.isLoggedIn()) {
-    return true;
-  }
-
-  router.navigate(['/login']);
-  return false;
+  if (!auth.isLoggedIn()) return true;
+  return router.createUrlTree(['/dashboard']);
 };

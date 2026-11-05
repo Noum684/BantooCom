@@ -99,7 +99,7 @@ __decorate([
             },
         }),
         fileFilter: (req, file, cb) => {
-            if (!ALLOWED_IMAGE_TYPES.test(file.originalname)) {
+            if (!ALLOWED_IMAGE_TYPES.test(file.originalname) || !/^image\/(jpe?g|png|webp|gif)$/i.test(file.mimetype)) {
                 return cb(new common_1.BadRequestException('Seules les images sont autorisées (jpg, png, webp, gif)'), false);
             }
             cb(null, true);

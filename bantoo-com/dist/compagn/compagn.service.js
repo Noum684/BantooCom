@@ -20,12 +20,18 @@ const compagn_entity_1 = require("./entities/compagn.entity");
 const message_entity_1 = require("../message/entities/message.entity");
 const contact_entity_1 = require("../contact/entities/contact.entity");
 const group_entity_1 = require("../group/entities/group.entity");
+const communication_service_1 = require("../communication/communication.service");
+const billing_service_1 = require("../billing/billing.service");
+const audit_service_1 = require("../audit/audit.service");
 let CampagnsService = class CampagnsService {
-    constructor(campagnRepo, messageRepo, contactRepo, groupRepo) {
+    constructor(campagnRepo, messageRepo, contactRepo, groupRepo, billingService, communicationService, auditService) {
         this.campagnRepo = campagnRepo;
         this.messageRepo = messageRepo;
         this.contactRepo = contactRepo;
         this.groupRepo = groupRepo;
+        this.billingService = billingService;
+        this.communicationService = communicationService;
+        this.auditService = auditService;
     }
     async create(userId, dto) {
         const campagn = this.campagnRepo.create({
@@ -37,7 +43,11 @@ let CampagnsService = class CampagnsService {
             group: dto.groupId ? { id: dto.groupId } : undefined,
             status: 'draft',
         });
-        return this.campagnRepo.save(campagn);
+        const saved = this.campagnRepo.save(campagn);
+        await this.auditService.log(userId, 'campaign.create', {
+            campaignId: (await saved).id
+        });
+        return saved;
     }
     findAllByUser(userId) {
         return this.campagnRepo.find({
@@ -67,12 +77,13 @@ let CampagnsService = class CampagnsService {
     }
     async remove(userId, id) {
         const campagn = await this.findOne(userId, id);
+        await this.auditService.log(userId, 'campaign.delete', { campaignId: id });
         return this.campagnRepo.remove(campagn);
     }
     async sendCampagn(userId, campagnId) {
         const campagn = await this.findOne(userId, campagnId);
         if (!campagn.template)
-            throw new common_1.BadRequestException('Aucun template associé à cette campagne');
+            throw new common_1.BadRequestException('Aucun template associé');
         let contacts;
         if (campagn.group) {
             const group = await this.groupRepo.findOne({
@@ -86,19 +97,59 @@ let CampagnsService = class CampagnsService {
         else {
             contacts = await this.contactRepo.find({ where: { user: { id: userId } } });
         }
-        if (contacts.length === 0) {
-            throw new common_1.BadRequestException('Aucun contact disponible pour cette campagne');
+        if (!contacts.length)
+            throw new common_1.BadRequestException('Aucun contact disponible');
+        const reachable = contacts.filter(c => c.hasConsent && !c.optedOut);
+        const blocked = contacts.length - reachable.length;
+        if (!reachable.length) {
+            throw new common_1.BadRequestException(`
+        Aucun contact joignable. ${blocked} contact(s) sans consentement ou désabonné (s) ` +
+                `Mettez à jour les consentements avant d'envoyer`);
         }
-        const messages = contacts.map((contact) => this.messageRepo.create({
-            content: campagn.message || campagn.template.content,
-            phone: contact.phone,
-            status: 'pending',
-            contact,
-            campagn,
-        }));
+        const channel = campagn.type;
+        const hasCredits = await this.billingService.checkAndDeductCredits(userId, channel);
+        if (!hasCredits) {
+            throw new common_1.BadRequestException(`Crédits ${channel === 'sms' ? 'SMS' : 'WhatsApp'} insuffisants. Recharger sur /billing.`);
+        }
+        const content = campagn.message || campagn.template.content;
+        const results = [];
+        const batchSize = 10;
+        for (let i = 0; i < contacts.length; i += batchSize) {
+            const batch = contacts.slice(i, i + batchSize);
+            const batchResults = await Promise.all(batch.map(contact => this.communicationService.sendCampaignMessage(channel, contact.phone, content)));
+            results.push(...batchResults);
+            if (i + batchSize < contacts.length) {
+                await new Promise(r => setTimeout(r, 500));
+            }
+        }
+        const messages = contacts.map((contact, idx) => {
+            const result = results[idx];
+            return this.messageRepo.create({
+                content,
+                phone: contact.phone,
+                status: result?.success ? 'sent' : 'failed',
+                contact,
+                campagn,
+            });
+        });
         await this.messageRepo.save(messages);
+        const sentCount = messages.filter(m => m.status === 'sent').length;
+        if (sentCount > 0) {
+            await this.billingService.deductCredits(userId, channel, sentCount);
+        }
+        const failedCount = messages.filter(m => m.status === 'failed').length;
         await this.campagnRepo.update(campagnId, { status: 'sent' });
-        return { sent: messages.length, campagnId, targetGroup: campagn.group?.name || null };
+        await this.auditService.log(userId, 'campaign.sent', {
+            campaignId: campagnId, sent: sentCount, failed: failedCount, blocked
+        });
+        return {
+            sent: sentCount,
+            failed: failedCount,
+            blocked,
+            total: contacts.length,
+            reachable: reachable.length,
+            campagnId,
+        };
     }
 };
 exports.CampagnsService = CampagnsService;
@@ -111,6 +162,9 @@ exports.CampagnsService = CampagnsService = __decorate([
     __metadata("design:paramtypes", [typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository,
-        typeorm_2.Repository])
+        typeorm_2.Repository,
+        billing_service_1.BillingService,
+        communication_service_1.CommunicationService,
+        audit_service_1.AuditService])
 ], CampagnsService);
 //# sourceMappingURL=compagn.service.js.map

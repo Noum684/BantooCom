@@ -3,17 +3,17 @@ import { IsIn, IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator'
 export class CreateCampagnDto {
   @IsNotEmpty()
   @IsString()
-  name!: string;
+  name: string;
 
   @IsIn(['sms', 'whatsapp'])
-  type!: string;
+  type: string;
 
   @IsNotEmpty()
   @IsString()
   message!: string;
 
   @IsUUID()
-  templateId!: string;
+  templateId: string;
 
   @IsOptional()
   @IsIn(['draft', 'sent', 'scheduled'])

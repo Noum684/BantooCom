@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RegisterDto = void 0;
 const class_validator_1 = require("class-validator");
+const company_transform_1 = require("../../company/dto/company-transform");
 class RegisterDto {
 }
 exports.RegisterDto = RegisterDto;
@@ -26,4 +27,40 @@ __decorate([
     (0, class_validator_1.MinLength)(6),
     __metadata("design:type", String)
 ], RegisterDto.prototype, "password", void 0);
+__decorate([
+    (0, company_transform_1.Trim)(),
+    (0, company_transform_1.IfFilled)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MinLength)(2),
+    (0, class_validator_1.MaxLength)(150),
+    __metadata("design:type", String)
+], RegisterDto.prototype, "companyName", void 0);
+__decorate([
+    (0, company_transform_1.Trim)(),
+    (0, company_transform_1.IfFilled)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(30),
+    __metadata("design:type", String)
+], RegisterDto.prototype, "companyPhone", void 0);
+__decorate([
+    (0, company_transform_1.Trim)(),
+    (0, company_transform_1.IfFilled)(),
+    (0, class_validator_1.IsEmail)(),
+    (0, class_validator_1.MaxLength)(255),
+    __metadata("design:type", String)
+], RegisterDto.prototype, "companyEmail", void 0);
+__decorate([
+    (0, company_transform_1.Trim)(),
+    (0, company_transform_1.IfFilled)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(255),
+    __metadata("design:type", String)
+], RegisterDto.prototype, "companyAddress", void 0);
+__decorate([
+    (0, company_transform_1.NormalizeUrl)(),
+    (0, company_transform_1.IfFilled)(),
+    (0, class_validator_1.IsUrl)({ require_tld: false }),
+    (0, class_validator_1.MaxLength)(255),
+    __metadata("design:type", String)
+], RegisterDto.prototype, "companyWebsite", void 0);
 //# sourceMappingURL=register.dto.js.map

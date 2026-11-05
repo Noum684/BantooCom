@@ -1,41 +1,50 @@
-<header class="navbar">
-  <div class="navbar-left">
-    <!-- <button class="menu-btn"  (click)="layout.toggleSidebar()" title="Menu">
-      <span class="material-icons">
-        {{ layout.collapsed() ? 'menu_open' : 'menu' }}
-      </span>
-    </button> -->
-    <h1 class="page-title">{{ pageTitle() }}</h1>
+<header class="topbar">
+  <div class="tb-left">
+    <button type="button" class="icon-btn" (click)="layout.toggleSidebar()"
+      [attr.aria-label]="layout.isMobile() ? 'Ouvrir le menu' : (layout.collapsed() ? 'Agrandir le menu' : 'Réduire le menu')"
+      [attr.aria-expanded]="layout.isMobile() ? layout.mobileOpen() : !layout.collapsed()">
+      <span class="material-icons">{{ layout.isMobile() || layout.collapsed() ? 'menu' : 'menu_open' }}</span>
+    </button>
+    <h1 class="tb-title">{{ title() | translate }}</h1>
   </div>
-  <div class="navbar-right">
-    <div class="user-menu-wrap">
-      <button class="user-chip" (click)="toggleMenu()">
-        <div class="user-avatar">{{ user?.name?.charAt(0)?.toUpperCase() || 'U' }}</div>
-        <span class="user-name">{{ user?.name }}</span>
-        <span class="material-icons chevron" [class.open]="menuOpen">expand_more</span>
+
+  <div class="tb-right">
+    <app-credits-widget class="tb-credits"></app-credits-widget>
+
+    <button type="button" class="lang-btn" (click)="toggleLang()"
+      [attr.aria-label]="translate.lang() === 'fr' ? 'Passer en anglais' : 'Switch to French'">
+      <span class="material-icons">translate</span>{{ translate.lang() === 'fr' ? 'FR' : 'EN' }}
+    </button>
+
+    <div class="user-menu">
+      <button type="button" class="user-btn" (click)="toggleMenu(); $event.stopPropagation()"
+        [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" aria-label="Menu du compte">
+        <span class="avatar">{{ initial() }}</span>
+        <span class="user-name">{{ user()?.name }}</span>
+        <span class="material-icons chevron" [class.open]="menuOpen()">expand_more</span>
       </button>
-      @if (menuOpen) {
-      <div class="user-dropdown">
-        <div class="user-dropdown-header">
-          <div class="user-avatar">{{ user?.name?.charAt(0)?.toUpperCase() || 'U' }}</div>
+
+      @if (menuOpen()) {
+      <div class="user-dropdown" role="menu">
+        <div class="ud-head">
+          <span class="avatar lg">{{ initial() }}</span>
           <div>
-            <strong>{{ user?.name }}</strong>
-            <small>{{ user?.email }}</small>
+            <strong>{{ user()?.name }}</strong>
+            <small>{{ user()?.email }}</small>
           </div>
         </div>
-        <div class="user-dropdown-divider"></div>
-        <a routerLink="/settings/profile" class="user-dropdown-item" (click)="closeMenu()">
-          <span class="material-icons">person</span> {{ 'user.profile' | translate }}
+        <a routerLink="/settings/profile" class="ud-item" role="menuitem" (click)="closeMenu()">
+          <span class="material-icons">person</span>{{ 'user.profile' | translate }}
         </a>
-        <a routerLink="/settings/security" class="user-dropdown-item" (click)="closeMenu()">
-          <span class="material-icons">lock</span> {{ 'user.security' | translate }}
+        <a routerLink="/settings/security" class="ud-item" role="menuitem" (click)="closeMenu()">
+          <span class="material-icons">shield</span>{{ 'user.security' | translate }}
         </a>
-        <a routerLink="/settings/preferences" class="user-dropdown-item" (click)="closeMenu()">
-          <span class="material-icons">tune</span> {{ 'user.preferences' | translate }}
+        <a routerLink="/settings/preferences" class="ud-item" role="menuitem" (click)="closeMenu()">
+          <span class="material-icons">tune</span>{{ 'user.preferences' | translate }}
         </a>
-        <div class="user-dropdown-divider"></div>
-        <button class="user-dropdown-item danger" (click)="logout()">
-          <span class="material-icons">logout</span> {{ 'user.logout' | translate }}
+        <div class="ud-sep"></div>
+        <button type="button" class="ud-item danger" role="menuitem" (click)="logout()">
+          <span class="material-icons">logout</span>{{ 'user.logout' | translate }}
         </button>
       </div>
       }

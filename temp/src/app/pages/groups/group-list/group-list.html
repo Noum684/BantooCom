@@ -4,9 +4,9 @@
             <h2>{{ 'page.groups.title' | translate }}</h2>
             <p>{{ groups().length }} groupe(s)</p>
         </div>
-        <button class="btn-primary" (click)="openCreate()">
+        <a class="btn-primary" routerLink="/groups/create">
             <span class="material-icons">add</span> {{ 'page.groups.create' | translate }}
-        </button>
+        </a>
     </div>
 
     @if (loading()) {
@@ -19,7 +19,7 @@
     <div class="empty-state">
         <span class="material-icons">group</span>
         <p>{{ 'page.groups.empty' | translate }}</p>
-        <button class="btn-primary" (click)="openCreate()">{{ 'page.groups.create' | translate }}</button>
+        <a class="btn-primary" routerLink="/groups/create">{{ 'page.groups.create' | translate }}</a>
     </div>
     } @else {
     <div class="groups-grid">
@@ -32,6 +32,9 @@
                     @if (g.description) { <p>{{ g.description }}</p> }
                 </div>
                 <div class="actions">
+                    <button class="btn-icon" (click)="openAddModal()" title="Modifier">
+                        <span class="material-icons">add</span>
+                    </button>
                     <button class="btn-icon" (click)="openEdit(g)" title="Modifier">
                         <span class="material-icons">edit</span>
                     </button>
@@ -54,7 +57,7 @@
 <div class="modal-overlay" (click)="closeModal()">
     <div class="modal" (click)="$event.stopPropagation()">
         <div class="modal-header">
-            <h3>{{ editingGroup() ? 'Modifier le groupe' : 'Nouveau groupe' }}</h3>
+            <h3>Modifier le groupe</h3>
             <button (click)="closeModal()"><span class="material-icons">close</span></button>
         </div>
         <div class="modal-body">

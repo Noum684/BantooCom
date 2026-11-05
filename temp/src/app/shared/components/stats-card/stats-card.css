@@ -1,0 +1,108 @@
+:host {
+    display: block;
+}
+
+.stats-card {
+    --tone: #2563eb;
+    --tone-bg: #dbeafe;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 18px 20px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 14px;
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.stats-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    transform: translateY(-2px);
+}
+
+.stats-card[data-color='green'] { --tone: #059669; --tone-bg: #d1fae5; }
+.stats-card[data-color='amber'] { --tone: #d97706; --tone-bg: #fef3c7; }
+.stats-card[data-color='red'] { --tone: #dc2626; --tone-bg: #fee2e2; }
+.stats-card[data-color='purple'] { --tone: #7c3aed; --tone-bg: #ede9fe; }
+.stats-card[data-color='gray'] { --tone: #4b5563; --tone-bg: #f3f4f6; }
+
+.stats-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--tone-bg);
+    color: var(--tone);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stats-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.stats-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary, #6b7280);
+}
+
+.stats-value {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text, #111827);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stats-skeleton {
+    width: 90px;
+    height: 28px;
+    margin-top: 2px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #f1f5f9, #e2e8f0, #f1f5f9);
+    background-size: 200% 100%;
+    animation: stats-shimmer 1.2s infinite;
+}
+
+.stats-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+}
+
+.stats-hint {
+    color: var(--text-secondary, #9ca3af);
+}
+
+.stats-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-weight: 700;
+}
+
+.stats-trend .material-icons {
+    font-size: 16px;
+}
+
+.stats-trend.up { color: #059669; }
+.stats-trend.down { color: #dc2626; }
+
+@keyframes stats-shimmer {
+    to {
+        background-position: -200% 0;
+    }
+}

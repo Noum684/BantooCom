@@ -18,6 +18,7 @@ export const fr: Record<string, string> = {
   'sidebar.analytics': 'Analytics',
   'sidebar.ticketing': 'Ticketing',
   'sidebar.transactions': 'Transactions',
+  'sidebar.billing': 'Facturation',
   'sidebar.settings': 'Paramètres',
 
   // Menu utilisateur (navbar)

@@ -55,7 +55,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], MessageController.prototype, "remove", null);
 exports.MessageController = MessageController = __decorate([
-    (0, common_1.Controller)('message'),
+    (0, common_1.Controller)('messages'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [message_service_1.MessageService])
 ], MessageController);

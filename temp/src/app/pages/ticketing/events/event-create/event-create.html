@@ -1,1 +1,72 @@
-<p>event-create works!</p>
+<div class="page">
+    <div class="page-header">
+        <div class="header-left">
+            <a class="btn-icon" routerLink="/ticketing" title="Retour"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>{{ id ? "Modifier l'évènement" : 'Nouvel évènement' }}</h2>
+                <p>Capacité 0 = places illimitées · Prix 0 = gratuit</p>
+            </div>
+        </div>
+    </div>
+
+    @if (loading()) {
+    <div class="skeleton form-card" style="height: 360px"></div>
+    } @else {
+    <div class="card form-card">
+        @if (error()) {
+        <div class="alert-error" style="margin-bottom: 14px">
+            {{ error() }}
+            @if (noCompany()) { <a class="link" routerLink="/settings/company/create">Renseigner mon entreprise</a> }
+        </div>
+        }
+
+        <div class="form-grid">
+            <div class="form-group full">
+                <label>Titre <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="form.title" placeholder="Ex : Soirée de gala" autofocus />
+            </div>
+            <div class="form-group full">
+                <label>Description</label>
+                <textarea rows="3" [(ngModel)]="form.description" placeholder="Programme, informations pratiques…"></textarea>
+            </div>
+            <div class="form-group full">
+                <label>Lieu</label>
+                <input type="text" [(ngModel)]="form.venue" placeholder="Ex : Palais de la Culture, Bamako" />
+            </div>
+            <div class="form-group">
+                <label>Début <span class="required">*</span></label>
+                <input type="datetime-local" [(ngModel)]="form.startsAt" />
+            </div>
+            <div class="form-group">
+                <label>Fin</label>
+                <input type="datetime-local" [(ngModel)]="form.endsAt" />
+            </div>
+            <div class="form-group">
+                <label>Capacité (places)</label>
+                <input type="number" min="0" step="1" [(ngModel)]="form.capacity" />
+            </div>
+            <div class="form-group">
+                <label>Prix du ticket (FCFA)</label>
+                <input type="number" min="0" step="100" [(ngModel)]="form.price" />
+            </div>
+            <div class="form-group full">
+                <label>Statut</label>
+                <select [(ngModel)]="form.status">
+                    <option value="published">En vente</option>
+                    <option value="draft">Brouillon (non vendu)</option>
+                    <option value="closed">Clôturé</option>
+                    <option value="cancelled">Annulé</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a class="btn-secondary" routerLink="/ticketing">Annuler</a>
+            <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                @if (saving()) { <span class="material-icons rotating">sync</span> Enregistrement… }
+                @else { <span class="material-icons">check</span> Enregistrer }
+            </button>
+        </div>
+    </div>
+    }
+</div>

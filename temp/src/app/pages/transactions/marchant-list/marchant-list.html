@@ -1,1 +1,87 @@
-<p>marchant-list works!</p>
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h2>Marchands</h2>
+            <p>Revendeurs qui vendent vos tickets et touchent une commission</p>
+        </div>
+        <button class="btn-primary" (click)="openForm()"><span class="material-icons">add_business</span> Nouveau marchand</button>
+    </div>
+
+    <app-section-tabs [tabs]="tabs" />
+
+    @if (error()) {
+    <div class="alert-error">
+        {{ error() }}
+        @if (noCompany()) { <a class="link" routerLink="/settings/company/create">Renseigner mon entreprise</a> }
+    </div>
+    }
+
+    @if (loading()) {
+    <div class="skeleton" style="height: 220px"></div>
+    } @else if (items().length === 0 && !error()) {
+    <div class="table-card empty-state">
+        <span class="material-icons">storefront</span>
+        <p>Aucun marchand</p>
+        <button class="btn-primary" (click)="openForm()">Ajouter un marchand</button>
+    </div>
+    } @else if (items().length) {
+    <div class="table-card table-scroll">
+        <table class="data-table">
+            <thead><tr><th>Marchand</th><th class="num">Commission</th><th class="num">Ventes</th><th class="num">Chiffre d'affaires</th><th class="num">À payer</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+                @for (m of items(); track m.id) {
+                <tr>
+                    <td>
+                        <a class="cell-main" [routerLink]="['/transactions/merchants', m.id]">{{ m.name }}</a>
+                        <div class="cell-sub">{{ m.phone || m.email || '—' }}</div>
+                    </td>
+                    <td class="num">{{ m.commissionRate }} %</td>
+                    <td class="num">{{ m.sales }}</td>
+                    <td class="num">{{ money(m.revenue) }}</td>
+                    <td class="num">{{ money(m.commissionDue) }}</td>
+                    <td><span class="badge" [ngClass]="m.status === 'active' ? 'green' : 'amber'">{{ m.status === 'active' ? 'Actif' : 'Suspendu' }}</span></td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn-icon" [routerLink]="['/transactions/merchants', m.id]" title="Détails"><span class="material-icons">visibility</span></a>
+                            <button class="btn-icon" (click)="openForm(m)" title="Modifier"><span class="material-icons">edit</span></button>
+                            <button class="btn-icon" (click)="toggle(m)" [title]="m.status === 'active' ? 'Suspendre' : 'Réactiver'">
+                                <span class="material-icons">{{ m.status === 'active' ? 'pause_circle' : 'play_circle' }}</span>
+                            </button>
+                            <button class="btn-icon danger" (click)="remove(m)" title="Supprimer"><span class="material-icons">delete_outline</span></button>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+</div>
+
+@if (showForm()) {
+<div class="modal-overlay" (click)="showForm.set(false)">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-head"><h3>{{ editing ? 'Modifier le marchand' : 'Nouveau marchand' }}</h3></div>
+        <div class="modal-body">
+            @if (formError()) { <div class="alert-error" style="margin-bottom: 12px">{{ formError() }}</div> }
+            <div class="form-group">
+                <label>Nom <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="form.name" autofocus />
+            </div>
+            <div class="form-grid">
+                <div class="form-group"><label>Téléphone</label><input type="text" [(ngModel)]="form.phone" /></div>
+                <div class="form-group"><label>E-mail</label><input type="email" [(ngModel)]="form.email" /></div>
+            </div>
+            <div class="form-group">
+                <label>Commission (%)</label>
+                <input type="number" min="0" max="100" step="0.5" [(ngModel)]="form.commissionRate" />
+                <small>S'applique aux ventes futures ; les commissions déjà créées ne changent pas.</small>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-secondary" (click)="showForm.set(false)">Annuler</button>
+            <button class="btn-primary" (click)="save()" [disabled]="saving()">Enregistrer</button>
+        </div>
+    </div>
+</div>
+}

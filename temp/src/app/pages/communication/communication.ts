@@ -1,12 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastService } from '../../core/services/toast';
+import { CommunicationService } from '../../core/services/communication';
 import { TranslatePipe } from '../../core/i18n/translate-pipe';
 import { RouterModule } from '@angular/router';
-
-const API = 'http://localhost:3000';
 
 interface SentItem {
   channel: 'sms' | 'whatsapp';
@@ -24,7 +22,7 @@ interface SentItem {
 })
 export class Communication {
   private fb = inject(FormBuilder);
-  private http = inject(HttpClient);
+  private comm = inject(CommunicationService);
   private toast = inject(ToastService);
 
   channel = signal<'sms' | 'whatsapp'>('sms');
@@ -60,10 +58,9 @@ export class Communication {
     }
 
     const { phone, message } = this.form.value;
-    const endpoint = this.channel() === 'sms' ? 'sms' : 'whatsapp';
 
     this.sending.set(true);
-    this.http.post<any>(`${API}/communication/${endpoint}`, { phone, message }).subscribe({
+    this.comm.send(this.channel(), phone, message).subscribe({
       next: () => {
         this.sending.set(false);
         this.pushHistory(phone, message, 'success');

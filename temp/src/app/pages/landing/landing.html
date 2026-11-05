@@ -63,7 +63,8 @@
             </div>
 
             <a class="nav-link" href="javascript:void(0)" (click)="closeMenus()"
-                onclick="document.getElementById('tarifs')?.scrollIntoView({behavior:'smooth'})">{{ 'nav.pricing' | translate }}</a>
+                onclick="document.getElementById('tarifs')?.scrollIntoView({behavior:'smooth'})">{{ 'nav.pricing' |
+                translate }}</a>
 
             <!-- Ressources -->
             <div class="nav-item-dropdown" [class.open]="openMenu === 'resources'">
@@ -90,13 +91,19 @@
 
             <!-- Sélecteur de langue -->
             <div class="lang-switch" (click)="$event.stopPropagation()">
-                <button class="lang-switch-btn" [class.active]="translate.lang() === 'fr'" (click)="setLang('fr')">FR</button>
+                <button class="lang-switch-btn" [class.active]="translate.lang() === 'fr'"
+                    (click)="setLang('fr')">FR</button>
                 <span class="lang-switch-sep">/</span>
-                <button class="lang-switch-btn" [class.active]="translate.lang() === 'en'" (click)="setLang('en')">EN</button>
+                <button class="lang-switch-btn" [class.active]="translate.lang() === 'en'"
+                    (click)="setLang('en')">EN</button>
             </div>
 
+            @if (loggedIn) {
+            <a routerLink="/dashboard" class="btn-cta-small">Tableau de bord</a>
+            } @else {
             <a routerLink="/login" class="nav-link">{{ 'nav.login' | translate }}</a>
             <a routerLink="/register" class="btn-cta-small">{{ 'nav.cta' | translate }}</a>
+            }
         </div>
     </nav>
 
@@ -113,6 +120,12 @@
             {{ 'hero.subtitle' | translate }}
         </p>
         <div class="hero-actions">
+            @if (loggedIn) {
+            <a routerLink="/dashboard" class="btn-hero-primary">
+                <span class="material-icons">dashboard</span>
+                Accéder à mon tableau de bord
+            </a>
+            } @else {
             <a routerLink="/register" class="btn-hero-primary">
                 <span class="material-icons">rocket_launch</span>
                 {{ 'hero.cta.primary' | translate }}
@@ -121,6 +134,7 @@
                 <span class="material-icons">login</span>
                 {{ 'nav.login' | translate }}
             </a>
+            }
         </div>
     </section>
 
@@ -211,4 +225,4 @@
         </div>
     </footer>
 
-</div> 
+</div>

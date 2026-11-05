@@ -1,0 +1,70 @@
+<div class="public-wrap">
+    <div class="brand"><span class="material-icons">confirmation_number</span> Bantoo</div>
+
+    @if (loading()) {
+    <div class="skeleton" style="height: 320px"></div>
+    } @else if (event(); as e) {
+    <div class="panel">
+        @if (e.companyName) { <div class="muted">{{ e.companyName }} présente</div> }
+        <h1>{{ e.title }}</h1>
+        <span class="price-tag">{{ e.price ? money(e.price) : 'Entrée gratuite' }}</span>
+
+        <div class="meta">
+            <div><span class="material-icons">event</span>{{ e.startsAt | date:'EEEE d MMMM y, HH:mm' }}</div>
+            @if (e.venue) { <div><span class="material-icons">place</span>{{ e.venue }}</div> }
+            @if (e.remaining !== null) { <div><span class="material-icons">groups</span>{{ e.remaining }} place(s) restante(s)</div> }
+        </div>
+        @if (e.description) { <p class="muted" style="white-space: pre-line">{{ e.description }}</p> }
+    </div>
+
+    @if (e.over) {
+    <div class="alert-warn">Cet évènement est terminé : la vente est fermée.</div>
+    } @else if (e.soldOut) {
+    <div class="alert-warn">Désolé, cet évènement est complet.</div>
+    } @else {
+    <div class="panel">
+        <h3 class="card-title">Vos tickets</h3>
+
+        @if (error()) { <div class="alert-error" style="margin-bottom: 12px">{{ error() }}</div> }
+
+        <div class="form-group">
+            <label>Nombre de tickets</label>
+            <div class="qty">
+                <button type="button" (click)="step(-1)" [disabled]="quantity() <= 1" aria-label="Moins">−</button>
+                <strong>{{ quantity() }}</strong>
+                <button type="button" (click)="step(1)" [disabled]="quantity() >= maxQty()" aria-label="Plus">+</button>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Votre nom <span class="required">*</span></label>
+            <input type="text" [(ngModel)]="buyerName" autocomplete="name" />
+        </div>
+        <div class="form-group">
+            <label>Téléphone <span class="required">*</span></label>
+            <input type="tel" [(ngModel)]="buyerPhone" autocomplete="tel" placeholder="+223 70 00 00 00" />
+            <small>Vos tickets vous seront envoyés par SMS.</small>
+        </div>
+        <div class="form-group">
+            <label>E-mail (optionnel)</label>
+            <input type="email" [(ngModel)]="buyerEmail" autocomplete="email" />
+        </div>
+
+        <div class="total"><span>Total</span><span>{{ total() ? money(total()) : 'Gratuit' }}</span></div>
+
+        <button class="pay-btn" (click)="pay()" [disabled]="paying() || !canBuy()">
+            @if (paying()) { <span class="material-icons rotating">sync</span> Redirection… }
+            @else { <span class="material-icons">{{ total() ? 'lock' : 'check' }}</span> {{ total() ? 'Payer ' + money(total()) : 'Obtenir mes tickets' }} }
+        </button>
+        @if (total()) {
+        <div class="secure"><span class="material-icons" style="font-size: 16px">verified_user</span> Paiement Mobile Money sécurisé par CinetPay</div>
+        }
+    </div>
+    }
+    } @else {
+    <div class="panel state ko">
+        <span class="material-icons">event_busy</span>
+        <h1>Évènement indisponible</h1>
+        <p class="muted">{{ loadError() }}</p>
+    </div>
+    }
+</div>

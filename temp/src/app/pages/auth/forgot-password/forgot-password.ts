@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-forgot-password',
@@ -26,7 +27,7 @@ export class ForgotPassword {
     this.error.set('');
     this.success.set('');
 
-    this.http.post<any>('http://localhost:3000/auth/forgot-password', this.form.value).subscribe({
+    this.http.post<any>(`${environment.apiUrl}/auth/forgot-password`, this.form.value).subscribe({
       next: (res) => {
         this.success.set(res.message);
         this.loading.set(false);

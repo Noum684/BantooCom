@@ -1,0 +1,200 @@
+<div class="page u-animate-in">
+  <div class="page-header">
+    <div>
+      <h2>Facturation</h2>
+      <p>Gérez votre plan et vos crédits</p>
+    </div>
+  </div>
+
+  @if(loading()){
+  <div class="loading"><span class="material-icons spin">refresh</span> Chargement...</div>
+  } @else if(info()){
+
+  <!-- Résumé crédits actuel -->
+  <div class="credits-summary">
+    <div class="credit-card sms">
+      <div class="credit-icon"><span class="material-icons">sms</span></div>
+      <div class="credit-info">
+        <span class="credit-count">{{ formatCredits(info()!.smsCredits) }}</span>
+        <span class="credit-label">Crédits SMS</span>
+      </div>
+      <div class="credit-plan">
+        <span class="plan-badge" [class]="planBadgeClass(info()!.plan)">{{ info()!.planName }}</span>
+        @if(info()!.planExpiresAt){
+        <small>Expire le {{ info()!.planExpiresAt | date:'dd/MM/yyyy' }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="credit-card wa">
+      <div class="credit-icon"><span class="material-icons">chat</span></div>
+      <div class="credit-info">
+        <span class="credit-count">{{ formatCredits(info()!.whatsappCredits) }}</span>
+        <span class="credit-label">Crédits WhatsApp</span>
+      </div>
+      <div class="credit-plan">
+        <span class="plan-badge" [class]="planBadgeClass(info()!.plan)">{{ info()!.planName }}</span>
+      </div>
+    </div>
+
+    <div class="credit-card payments">
+      <div class="credit-icon payments-icon">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Orange_Money_logo.png/320px-Orange_Money_logo.png"
+          alt="Orange Money" height="20" onerror="this.style.display='none'" />
+      </div>
+      <div class="credit-info">
+        <span class="credit-count" style="font-size:14px">Orange Money · Wave · Moov</span>
+        <span class="credit-label">Méthodes de paiement acceptées</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab" [class.active]="activeTab()==='plans'" (click)="activeTab.set('plans')">
+      <span class="material-icons">star</span> Plans
+    </button>
+    <button class="tab" [class.active]="activeTab()==='credits'" (click)="activeTab.set('credits')">
+      <span class="material-icons">add_circle</span> Acheter des crédits
+    </button>
+    <button class="tab" [class.active]="activeTab()==='history'" (click)="activeTab.set('history')">
+      <span class="material-icons">history</span> Historique
+    </button>
+  </div>
+
+  <!-- TAB : Plans -->
+  @if(activeTab() === 'plans'){
+  <div class="plans-grid">
+    @for(key of planKeys; track key){
+    <div class="plan-card" [class.current]="isCurrentPlan(key)" [class.highlight]="key==='business'">
+      @if(key === 'business'){<div class="popular-badge">Le plus populaire</div>}
+      @if(isCurrentPlan(key)){<div class="current-badge">Plan actuel</div>}
+
+      <h3>{{ info()!.plans[key].name }}</h3>
+
+      <div class="plan-price">
+        @if(key === 'enterprise'){
+        <strong>Sur mesure</strong>
+        } @else {
+        <strong>{{ formatPrice(info()!.plans[key].price) }}</strong>
+        @if(info()!.plans[key].price > 0){<span>/mois</span>}
+        }
+      </div>
+
+      <div class="plan-credits">
+        <div class="pc-row">
+          <span class="material-icons">sms</span>
+          <span>{{ formatCredits(info()!.plans[key].sms) }} SMS / mois</span>
+        </div>
+        <div class="pc-row">
+          <span class="material-icons">chat</span>
+          <span>{{ formatCredits(info()!.plans[key].whatsapp) }} WhatsApp / mois</span>
+        </div>
+      </div>
+
+      @if(isCurrentPlan(key)){
+      <button class="btn-plan current-btn" disabled>Plan actuel</button>
+      } @else if(key === 'free'){
+      <button class="btn-plan" disabled>Toujours disponible</button>
+      } @else if(key === 'enterprise'){
+      <button class="btn-plan btn-contact" (click)="subscribePlan(key)">
+        <span class="material-icons">mail</span> Nous contacter
+      </button>
+      } @else {
+      <button class="btn-plan btn-pay" (click)="subscribePlan(key)" [disabled]="isPaying('plan_' + key)">
+        @if(isPaying('plan_' + key)){
+        <span class="spinner white"></span> Redirection…
+        } @else {
+        <span class="material-icons">payment</span> Souscrire — {{ formatPrice(info()!.plans[key].price) }}
+        }
+      </button>
+      }
+    </div>
+    }
+  </div>
+
+  <div class="payment-methods-note">
+    <span class="material-icons">info</span>
+    Paiements sécurisés via CinetPay — Orange Money, Moov Money, Wave et carte bancaire acceptés.
+  </div>
+  }
+
+  <!-- TAB : Crédits -->
+  @if(activeTab() === 'credits'){
+  <div class="credits-tabs">
+
+    <div class="credit-section">
+      <div class="section-head">
+        <span class="material-icons">sms</span>
+        <h3>Packs SMS</h3>
+      </div>
+      <div class="packs-grid">
+        @for(pack of info()!.smsPacks; track pack.id){
+        <div class="pack-card">
+          <div class="pack-credits">{{ pack.credits.toLocaleString('fr-FR') }}</div>
+          <div class="pack-label">crédits SMS</div>
+          <div class="pack-price">{{ formatPrice(pack.price) }}</div>
+          <div class="pack-unit">≈ {{ (pack.price / pack.credits).toFixed(1) }} FCFA / SMS</div>
+          <button class="btn-buy" (click)="buyPack(pack.id)" [disabled]="isPaying(pack.id)">
+            @if(isPaying(pack.id)){<span class="spinner white"></span> Redirection…}
+            @else{<span class="material-icons">shopping_cart</span> Acheter}
+          </button>
+        </div>
+        }
+      </div>
+    </div>
+
+    <div class="credit-section">
+      <div class="section-head">
+        <span class="material-icons">chat</span>
+        <h3>Packs WhatsApp</h3>
+      </div>
+      <div class="packs-grid">
+        @for(pack of info()!.waPacks; track pack.id){
+        <div class="pack-card wa-pack">
+          <div class="pack-credits">{{ pack.credits.toLocaleString('fr-FR') }}</div>
+          <div class="pack-label">crédits WhatsApp</div>
+          <div class="pack-price">{{ formatPrice(pack.price) }}</div>
+          <div class="pack-unit">≈ {{ (pack.price / pack.credits).toFixed(1) }} FCFA / message</div>
+          <button class="btn-buy btn-buy-wa" (click)="buyPack(pack.id)" [disabled]="isPaying(pack.id)">
+            @if(isPaying(pack.id)){<span class="spinner white"></span> Redirection…}
+            @else{<span class="material-icons">shopping_cart</span> Acheter}
+          </button>
+        </div>
+        }
+      </div>
+    </div>
+
+  </div>
+  }
+
+  <!-- TAB : Historique -->
+  @if(activeTab() === 'history'){
+  @if(info()!.history.length === 0){
+  <div class="empty-state">
+    <span class="material-icons">receipt_long</span>
+    <p>Aucune transaction pour l'instant</p>
+  </div>
+  } @else {
+  <div class="history-table">
+    <div class="history-head">
+      <span>Date</span>
+      <span>Description</span>
+      <span>Montant</span>
+      <span>Statut</span>
+    </div>
+    @for(tx of info()!.history; track tx.id){
+    <div class="history-row">
+      <span>{{ tx.createdAt | date:'dd/MM/yyyy' }}</span>
+      <span>{{ tx.label || (tx.plan ? 'Abonnement ' + tx.plan : 'Pack crédits') }}</span>
+      <span class="amount">{{ formatPrice(tx.amount) }}</span>
+      <span class="badge" [class]="statusBadge(tx.status)">{{ statusLabel(tx.status) }}</span>
+    </div>
+    }
+  </div>
+  }
+  }
+
+  }
+</div>

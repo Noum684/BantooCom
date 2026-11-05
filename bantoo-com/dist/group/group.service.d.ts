@@ -12,6 +12,10 @@ export declare class GroupService {
     findOne(userId: string, id: string): Promise<GroupEntity>;
     update(userId: string, id: string, data: Partial<GroupEntity>): Promise<GroupEntity>;
     remove(userId: string, id: string): Promise<GroupEntity>;
+    addContacts(userId: string, groupId: string, contactIds: string[]): Promise<{
+        added: number;
+        total: number;
+    }>;
     addContact(userId: string, groupId: string, contactId: string): Promise<GroupContactEntity>;
     removeContact(userId: string, groupId: string, contactId: string): Promise<GroupContactEntity>;
 }

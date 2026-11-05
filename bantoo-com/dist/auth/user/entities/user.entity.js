@@ -45,15 +45,19 @@ __decorate([
 __decorate([
     (0, typeorm_1.Column)({ nullable: true }),
     __metadata("design:type", String)
+], User.prototype, "avatar", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ nullable: true }),
+    __metadata("design:type", String)
+], User.prototype, "googleId", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ nullable: true }),
+    __metadata("design:type", String)
 ], User.prototype, "resetToken", void 0);
 __decorate([
     (0, typeorm_1.Column)({ nullable: true, type: 'timestamp' }),
     __metadata("design:type", Date)
 ], User.prototype, "resetTokenExpiry", void 0);
-__decorate([
-    (0, typeorm_1.CreateDateColumn)(),
-    __metadata("design:type", Date)
-], User.prototype, "createdAt", void 0);
 __decorate([
     (0, typeorm_1.OneToMany)(() => contact_entity_1.Contact, (contact) => contact.user),
     __metadata("design:type", Array)
@@ -66,6 +70,62 @@ __decorate([
     (0, typeorm_1.OneToMany)(() => templates_entity_1.Template, (template) => template.user),
     __metadata("design:type", Array)
 ], User.prototype, "templates", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', default: 'free' }),
+    __metadata("design:type", String)
+], User.prototype, "plan", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', default: 500 }),
+    __metadata("design:type", Number)
+], User.prototype, "smsCredits", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', default: 200 }),
+    __metadata("design:type", Number)
+], User.prototype, "whatsappCredits", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Date)
+], User.prototype, "planExpiresAt", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ default: false }),
+    __metadata("design:type", Boolean)
+], User.prototype, "autoRenew", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', default: 0 }),
+    __metadata("design:type", Number)
+], User.prototype, "tokenVersion", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', default: 0 }),
+    __metadata("design:type", Number)
+], User.prototype, "failedLogins", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], User.prototype, "lockedUntil", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'timestamp', nullable: true }),
+    __metadata("design:type", Object)
+], User.prototype, "lastLoginAt", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'boolean', default: false }),
+    __metadata("design:type", Boolean)
+], User.prototype, "twoFactorEnabled", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'text', nullable: true, select: false }),
+    __metadata("design:type", Object)
+], User.prototype, "twoFactorSecret", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'text', nullable: true, select: false }),
+    __metadata("design:type", Object)
+], User.prototype, "twoFactorBackupCodes", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', default: 0 }),
+    __metadata("design:type", Number)
+], User.prototype, "twoFactorLastStep", void 0);
+__decorate([
+    (0, typeorm_1.CreateDateColumn)(),
+    __metadata("design:type", Date)
+], User.prototype, "createdAt", void 0);
 exports.User = User = __decorate([
     (0, typeorm_1.Entity)()
 ], User);

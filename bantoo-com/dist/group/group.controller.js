@@ -38,6 +38,9 @@ let GroupController = class GroupController {
     addContact(req, id, body) {
         return this.groupService.addContact(req.user.userId, id, body.contactId);
     }
+    async addContacts(id, body, req) {
+        return this.groupService.addContacts(req.user.userId, id, body.contactIds);
+    }
     removeContact(req, id, contactId) {
         return this.groupService.removeContact(req.user.userId, id, contactId);
     }
@@ -61,7 +64,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
@@ -69,7 +72,7 @@ __decorate([
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
     __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String, Object]),
@@ -78,7 +81,7 @@ __decorate([
 __decorate([
     (0, common_1.Delete)(':id'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
@@ -86,23 +89,33 @@ __decorate([
 __decorate([
     (0, common_1.Post)(':id/contacts'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
     __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String, Object]),
     __metadata("design:returntype", void 0)
 ], GroupController.prototype, "addContact", null);
 __decorate([
+    (0, common_1.Post)(':id/contacts/bulk'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    __param(0, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], GroupController.prototype, "addContacts", null);
+__decorate([
     (0, common_1.Delete)(':id/contacts/:contactId'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id')),
-    __param(2, (0, common_1.Param)('contactId')),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
+    __param(2, (0, common_1.Param)('contactId', new common_1.ParseUUIDPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String, String]),
     __metadata("design:returntype", void 0)
 ], GroupController.prototype, "removeContact", null);
 exports.GroupController = GroupController = __decorate([
-    (0, common_1.Controller)('group'),
+    (0, common_1.Controller)('groups'),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [group_service_1.GroupService])
 ], GroupController);

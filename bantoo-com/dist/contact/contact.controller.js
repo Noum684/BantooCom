@@ -16,29 +16,78 @@ exports.ContactController = void 0;
 const common_1 = require("@nestjs/common");
 const contact_service_1 = require("./contact.service");
 const create_conact_dto_1 = require("./dto/create-conact.dto");
-const update_contact_dto_1 = require("./dto/update-contact.dto");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
+function getUserId(req) {
+    return req.user?.userId || req.user?.sub;
+}
 let ContactController = class ContactController {
     constructor(contactService) {
         this.contactService = contactService;
     }
-    create(req, body) {
-        return this.contactService.create(req.user.userId, body);
+    findAll(req, search, hasConsent, optedOut) {
+        return this.contactService.findAll(getUserId(req), {
+            search,
+            hasConsent: hasConsent !== undefined ? hasConsent === 'true' : undefined,
+            optedOut: optedOut !== undefined ? optedOut === 'true' : undefined
+        });
     }
-    findAll(req) {
-        return this.contactService.findAllByUser(req.user.userId);
+    consentStats(req) {
+        const userId = getUserId(req);
+        if (!userId)
+            return {
+                total: 0,
+                consented: 0,
+                optedOut: 0,
+                noConsent: 0,
+                reachable: 0
+            };
+        return this.contactService.consentStats(userId);
     }
     findOne(req, id) {
-        return this.contactService.findOne(req.user.userId, id);
+        return this.contactService.findOne(getUserId(req), id);
     }
-    update(req, id, dto) {
-        return this.contactService.update(req.user.userId, id, dto);
+    create(req, body) {
+        return this.contactService.create(getUserId(req), body);
+    }
+    async createBulk(req, body) {
+        return this.contactService.createBulk(getUserId(req), body);
+    }
+    optOut(req, id, body) {
+        return this.contactService.optOut(getUserId(req), id, body.reason);
+    }
+    update(req, id, body) {
+        return this.contactService.update(getUserId(req), id, body);
     }
     remove(req, id) {
-        return this.contactService.remove(req.user.userId, id);
+        return this.contactService.remove(getUserId(req), id);
     }
 };
 exports.ContactController = ContactController;
+__decorate([
+    (0, common_1.Get)(),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Query)('search')),
+    __param(2, (0, common_1.Query)('hasConsent')),
+    __param(3, (0, common_1.Query)('optedOut')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, String, String]),
+    __metadata("design:returntype", void 0)
+], ContactController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('stats/consent'),
+    __param(0, (0, common_1.Query)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], ContactController.prototype, "consentStats", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", void 0)
+], ContactController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Post)(),
     __param(0, (0, common_1.Req)()),
@@ -48,27 +97,29 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], ContactController.prototype, "create", null);
 __decorate([
-    (0, common_1.Get)(),
+    (0, common_1.Post)('bulk'),
     __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", void 0)
-], ContactController.prototype, "findAll", null);
+    __metadata("design:paramtypes", [Object, Array]),
+    __metadata("design:returntype", Promise)
+], ContactController.prototype, "createBulk", null);
 __decorate([
-    (0, common_1.Get)(':id'),
+    (0, common_1.Post)(':id/opt-out'),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Param)('id')),
+    __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:paramtypes", [Object, String, Object]),
     __metadata("design:returntype", void 0)
-], ContactController.prototype, "findOne", null);
+], ContactController.prototype, "optOut", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Param)('id')),
     __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String, update_contact_dto_1.UpdateContactDto]),
+    __metadata("design:paramtypes", [Object, String, Object]),
     __metadata("design:returntype", void 0)
 ], ContactController.prototype, "update", null);
 __decorate([

@@ -1,17 +1,19 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { Request } from 'express';
 import { GroupService } from './group.service';
-import { GroupEntity } from './entities/group.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { AddContactDto, AddContactsDto, CreateGroupDto, UpdateGroupDto } from './dto/group.dto';
 
 type AuthReq = Request & { user: { userId: string } };
 
-@Controller('group')
+@Controller('groups')
 @UseGuards(JwtAuthGuard)
 export class GroupController {
-    constructor( private groupService: GroupService) {}
+  constructor(private groupService: GroupService) { }
 
-    @Post()
-  create(@Req() req: AuthReq, @Body() body: { name: string; description?: string }) {
+  /** Création, avec éventuellement des contacts : { name, description?, contactIds? } */
+  @Post()
+  create(@Req() req: AuthReq, @Body() body: CreateGroupDto) {
     return this.groupService.create(req.user.userId, body);
   }
 
@@ -21,27 +23,36 @@ export class GroupController {
   }
 
   @Get(':id')
-  findOne(@Req() req: AuthReq, @Param('id') id: string) {
+  findOne(@Req() req: AuthReq, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.groupService.findOne(req.user.userId, id);
   }
 
   @Patch(':id')
-  update(@Req() req: AuthReq, @Param('id') id: string, @Body() body: { name?: string; description?: string }) {
+  update(@Req() req: AuthReq, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: UpdateGroupDto) {
     return this.groupService.update(req.user.userId, id, body);
   }
 
   @Delete(':id')
-  remove(@Req() req: AuthReq, @Param('id') id: string) {
+  remove(@Req() req: AuthReq, @Param('id', new ParseUUIDPipe()) id: string) {
     return this.groupService.remove(req.user.userId, id);
   }
 
   @Post(':id/contacts')
-  addContact(@Req() req: AuthReq, @Param('id') id: string, @Body() body: { contactId: string }) {
+  addContact(@Req() req: AuthReq, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: AddContactDto) {
     return this.groupService.addContact(req.user.userId, id, body.contactId);
   }
 
+  @Post(':id/contacts/bulk')
+  addContacts(@Req() req: AuthReq, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: AddContactsDto) {
+    return this.groupService.addContacts(req.user.userId, id, body.contactIds);
+  }
+
   @Delete(':id/contacts/:contactId')
-  removeContact(@Req() req: AuthReq, @Param('id') id: string, @Param('contactId') contactId: string) {
+  removeContact(
+    @Req() req: AuthReq,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('contactId', new ParseUUIDPipe()) contactId: string,
+  ) {
     return this.groupService.removeContact(req.user.userId, id, contactId);
   }
 }

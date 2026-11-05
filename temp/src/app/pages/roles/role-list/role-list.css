@@ -1,0 +1,203 @@
+/* Page « Rôles & Permissions » — même langage visuel que group-list / group-detail */
+.roles-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 920px;
+}
+
+.role-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.role-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    border-color: #dbeafe;
+}
+
+.role-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+}
+
+.role-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #ede9fe;
+    color: #5b21b6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.role-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.role-info h4 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text, #111827);
+}
+
+.role-info p {
+    margin: 2px 0 4px;
+    font-size: 13px;
+    color: var(--text-secondary, #6b7280);
+}
+
+.role-info small {
+    font-size: 12px;
+    color: var(--text-secondary, #9ca3af);
+}
+
+.system-badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.role-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.expand-icon {
+    color: var(--text-secondary, #9ca3af);
+    margin-left: 4px;
+}
+
+/* Permissions dépliées */
+.role-perms {
+    padding: 4px 20px 18px 78px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid var(--border, #e5e7eb);
+    animation: roleFade 0.2s ease;
+}
+
+.perm-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+}
+
+.perm-group-label {
+    width: 110px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary, #6b7280);
+}
+
+.perm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.perm-chip {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #9ca3af;
+    text-decoration: line-through;
+}
+
+.perm-chip.active {
+    background: #dcfce7;
+    color: #166534;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* Modale (édition) */
+.modal.modal-lg {
+    max-width: 720px;
+    width: 92vw;
+}
+
+.modal-body {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.perms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.perm-section {
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.perm-section h5 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary, #6b7280);
+}
+
+.perm-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.perm-check input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary, #2563eb);
+}
+
+@keyframes roleFade {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .role-perms {
+        padding-left: 20px;
+    }
+
+    .perm-group-label {
+        width: 100%;
+    }
+}

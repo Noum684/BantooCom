@@ -16,8 +16,11 @@ export declare class CampagnsController {
     remove(req: AuthReq, id: string): Promise<import("./entities/compagn.entity").Campagn>;
     send(req: AuthReq, id: string): Promise<{
         sent: number;
+        failed: number;
+        blocked: number;
+        total: number;
+        reachable: number;
         campagnId: string;
-        targetGroup: any;
     }>;
 }
 export {};

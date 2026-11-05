@@ -1,19 +1,22 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { catchError, throwError } from 'rxjs';
 import { Auth } from '../services/auth';
+import { environment } from '../../../environments/environment';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(Auth);
-  const token = authService.getToken();
+  const auth = inject(Auth);
+  const token = auth.getToken();
 
-  if (token) {
-    const cloned = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    return next(cloned);
-  }
+  // Le jeton n'est envoyé qu'à notre propre API (jamais à un domaine tiers).
+  if (!token || !req.url.startsWith(environment.apiUrl)) return next(req);
 
-  return next(req);
+  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
+    catchError((err: HttpErrorResponse) => {
+      // Jeton refusé par le serveur (révoqué, compte désactivé…) : on ferme la session.
+      // Les erreurs 401 de la connexion elle-même (mauvais mot de passe) sont laissées à la page.
+      if (err.status === 401 && !req.url.includes('/auth/login')) auth.logout();
+      return throwError(() => err);
+    }),
+  );
 };

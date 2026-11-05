@@ -1,1 +1,116 @@
-<p>message-detail works!</p>
+<div class="page u-animate-in">
+
+    @if (loading()) {
+    <div class="u-skeleton" style="height: 72px; border-radius: 14px; margin-bottom: 24px;"></div>
+    <div class="detail-grid">
+        <div class="u-skeleton" style="height: 260px; border-radius: 16px;"></div>
+        <div class="u-skeleton" style="height: 260px; border-radius: 16px;"></div>
+    </div>
+
+    } @else if (message()) {
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-left">
+            <button class="btn-icon" (click)="back()">
+                <span class="material-icons">arrow_back</span>
+            </button>
+            <div class="msg-icon">
+                <span class="material-icons">sms</span>
+            </div>
+            <div>
+                <h2>Détail du message</h2>
+                <p>{{ message()!.phone }} · {{ message()!.createdAt | date:'dd/MM/yyyy à HH:mm' }}</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <span class="status-badge {{ statusClass(message()!.status) }}">
+                <span class="material-icons">{{ statusIcon(message()!.status) }}</span>
+                {{ statusLabel(message()!.status) }}
+            </span>
+            <button class="btn-danger" (click)="delete()">
+                <span class="material-icons">delete</span> Supprimer
+            </button>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+
+        <!-- Contenu du message -->
+        <div class="msg-content-card">
+            <div class="card-label">Contenu du message</div>
+            <div class="bubble-wrap">
+                <div class="bubble">{{ message()!.content }}</div>
+                <div class="bubble-meta">{{ message()!.content.length }} caractère(s)</div>
+            </div>
+        </div>
+
+        <!-- Métadonnées -->
+        <div class="side-col">
+
+            <!-- Contact -->
+            <div class="meta-card">
+                <div class="card-label">Destinataire</div>
+                @if (message()!.contact) {
+                <div class="meta-contact">
+                    <div class="contact-avatar">
+                        {{ contactName(message()!).charAt(0).toUpperCase() }}
+                    </div>
+                    <div>
+                        <div class="meta-value">{{ contactName(message()!) }}</div>
+                        <div class="meta-sub">{{ message()!.phone }}</div>
+                    </div>
+                </div>
+                } @else {
+                <div class="meta-row">
+                    <span class="material-icons">phone</span>
+                    <span class="meta-value">{{ message()!.phone }}</span>
+                </div>
+                }
+            </div>
+
+            <!-- Infos techniques -->
+            <div class="meta-card">
+                <div class="card-label">Informations</div>
+
+                @if (message()!.campagn) {
+                <div class="meta-row">
+                    <span class="material-icons">campaign</span>
+                    <div>
+                        <div class="meta-sub">Campagne</div>
+                        <div class="meta-value">{{ message()!.campagn.name ?? message()!.campagn.id }}</div>
+                    </div>
+                </div>
+                }
+
+                @if (message()!.provider) {
+                <div class="meta-row">
+                    <span class="material-icons">router</span>
+                    <div>
+                        <div class="meta-sub">Fournisseur</div>
+                        <div class="meta-value">{{ message()!.provider.name ?? message()!.provider.id }}</div>
+                    </div>
+                </div>
+                }
+
+                <div class="meta-row">
+                    <span class="material-icons">calendar_today</span>
+                    <div>
+                        <div class="meta-sub">Date d'envoi</div>
+                        <div class="meta-value">{{ message()!.createdAt | date:'dd MMMM yyyy, HH:mm' }}</div>
+                    </div>
+                </div>
+
+                <div class="meta-row">
+                    <span class="material-icons">tag</span>
+                    <div>
+                        <div class="meta-sub">ID message</div>
+                        <div class="meta-value mono">{{ message()!.id }}</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    }
+</div>

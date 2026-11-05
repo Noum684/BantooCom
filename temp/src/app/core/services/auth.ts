@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { tap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { jwtDecode } from 'jwt-decode';
+import { environment } from '../../../environments/environment';
 
 export interface AuthUser {
   userId: string;
@@ -17,7 +18,6 @@ export interface LoginResponse {
   user: AuthUser;
 }
 
-const API = 'http://localhost:3000';
 const TOKEN_KEY = 'bantoo_token';
 
 @Injectable({ providedIn: 'root' })
@@ -31,7 +31,7 @@ export class Auth {
   }
 
   login(email: string, password: string): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${API}/auth/login`, { email, password }).pipe(
+    return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, { email, password }).pipe(
       tap((res) => {
         localStorage.setItem(TOKEN_KEY, res.access_token);
         this.loadUserFromToken();
@@ -40,13 +40,13 @@ export class Auth {
   }
 
   register(name: string, email: string, password: string): Observable<any> {
-    return this.http.post(`${API}/auth/register`, { name, email, password });
+    return this.http.post(`${environment.apiUrl}/auth/register`, { name, email, password });
   }
 
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
     this._currentUser.set(null);
-    this.router.navigate(['/auth/login']);
+    this.router.navigate(['/login']);
   }
 
   getToken(): string | null {
@@ -65,10 +65,10 @@ export class Auth {
   }
 
   getMe(): Observable<AuthUser> {
-    return this.http.get<AuthUser>(`${API}/auth/me`);
+    return this.http.get<AuthUser>(`${environment.apiUrl}/auth/me`);
   }
 
-   private decodeToken(token: string): any {
+  private decodeToken(token: string): any {
     const base64 = token.split('.')[1]
       .replace(/-/g, '+')
       .replace(/_/g, '/');
@@ -80,7 +80,7 @@ export class Auth {
     );
     return JSON.parse(json);
   }
-  
+
   private loadUserFromToken(): void {
     const token = this.getToken();
     if (!token) return;

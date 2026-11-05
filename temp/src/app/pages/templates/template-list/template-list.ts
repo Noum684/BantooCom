@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { TemplateService, Template } from '../../../core/services/template';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { ConfirmService } from '../../../core/services/confirm';
+import { ToastService } from '../../../core/services/toast';
 
 @Component({
   selector: 'app-template-list',
@@ -15,7 +17,13 @@ export class TemplateList implements OnInit {
   loading = signal(true);
   filter = signal<'all' | 'sms' | 'whatsapp'>('all');
 
-  constructor(private templateService: TemplateService, private router: Router) { }
+  constructor(
+    private templateService: TemplateService,
+    private router: Router,
+    private confirm: ConfirmService,
+    private toast: ToastService
+
+  ) { }
 
   ngOnInit() { this.load(); }
 
@@ -45,9 +53,18 @@ export class TemplateList implements OnInit {
     this.router.navigate(['/templates', t.id]);
   }
 
-  delete(t: Template, event: Event) {
-    event.stopPropagation();
-    if (!confirm(`Supprimer le template "${t.name}" ?`)) return;
-    this.templateService.delete(t.id).subscribe(() => this.load());
+  async delete(t: Template, e: Event) {
+    e.stopPropagation();
+    const ok = await this.confirm.confirm({
+      title: 'Supprimer le template',
+      message: `Supprimer le template "${t.content}" ? Les Templates ne seront pas supprimés.`,
+      confirmText: 'Supprimer',
+      danger: true,
+    });
+    if (!ok) return;
+    this.templateService.delete(t.id).subscribe({
+      next: () => { this.toast.success('Groupe supprimé'); this.load(); },
+      error: () => this.toast.error('Erreur lors de la suppression'),
+    });
   }
 }

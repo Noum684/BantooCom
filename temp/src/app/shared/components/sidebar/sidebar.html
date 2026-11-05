@@ -1,60 +1,55 @@
-<aside class="sidebar" [class.collapsed]="layout.collapsed()">
-  <button class="collapse-btn" (click)="toggle()">
-    <span class="material-icons">{{ layout.collapsed() ? 'menu_open' : 'menu' }}</span>
-  </button>
-  <!-- Brand -->
-  <div class="sidebar-header">
-    <div class="brand">
-      <div class="brand-logo">Bantoo</div>
-      @if (!layout.collapsed()) {
-      <div class="brand-content">
-        <!-- <span class="brand-name">Bantoo</span> -->
-        <span class="brand-subtitle">Connect. Transact. Engage.</span>
-      </div>
-      }
-    </div>
-
-  </div>
-
-  <div class="sidebar-divider"></div>
-
-  <!-- Navigation -->
-  <nav class="sidebar-nav">
-    @if (!layout.collapsed()) {
-    <span class="nav-section">MENU PRINCIPAL</span>
-    }
-
-    @for (item of navItems; track item.route) {
-    <a [routerLink]="item.route" routerLinkActive="active" class="nav-item"
-      [title]="layout.collapsed() ? (item.labelKey | translate) : ''">
-      <span class="material-icons nav-icon">{{ item.icon }}</span>
-      @if (!layout.collapsed()) {
-      <span class="nav-label">{{ item.labelKey | translate }}</span>
-      }
-      @if (!layout.collapsed() && item.badge) {
-      <span class="badge">{{ item.badge }}</span>
+<nav class="sidebar" [class.rail]="rail()" aria-label="Navigation principale">
+  <div class="sb-head">
+    <a class="brand" routerLink="/dashboard" aria-label="Bantoo, tableau de bord">
+      <span class="brand-mark">B</span>
+      @if (!rail()) {
+      <span class="brand-text"><strong>Bantoo</strong><small>Connect · Transact · Engage</small></span>
       }
     </a>
-    }
-  </nav>
-
-  <!-- Footer -->
-  <div class="sidebar-footer">
-    @if (!layout.collapsed()) {
-    <div class="user-card">
-      <div class="user-avatar">
-        {{ user?.name?.charAt(0)?.toUpperCase() || 'U' }}
-      </div>
-      <div class="user-details">
-        <div class="user-name">{{ user?.name }}</div>
-        <div class="user-role">Administrateur</div>
-      </div>
-      <span class="status-dot"></span>
-    </div>
-    }
-    <button class="logout-btn" (click)="logout()" [title]="'user.logout' | translate">
-      <span class="material-icons"><i class="material-icons">logout</i></span>
+    @if (layout.isMobile()) {
+    <button type="button" class="icon-btn" (click)="layout.closeMobile()" aria-label="Fermer le menu">
+      <span class="material-icons">close</span>
     </button>
+    }
   </div>
 
-</aside>
+  <div class="sb-scroll">
+    @for (g of groups; track g.title) {
+    <div class="sb-group">
+      @if (!rail()) {
+      <div class="sb-title">{{ g.title }}</div>
+      } @else {
+      <div class="sb-sep"></div>
+      }
+      @for (item of g.items; track item.route) {
+      <a class="sb-link" [routerLink]="item.route" [class.active]="isActive(item)"
+        [attr.aria-current]="isActive(item) ? 'page' : null" [attr.title]="rail() ? (item.labelKey | translate) : null">
+        <span class="material-icons">{{ item.icon }}</span>
+        @if (!rail()) { <span class="sb-label">{{ item.labelKey | translate }}</span> }
+      </a>
+      }
+    </div>
+    }
+  </div>
+
+  <div class="sb-foot">
+    <a class="sb-link" [routerLink]="settingsItem.route" [class.active]="isActive(settingsItem)"
+      [attr.title]="rail() ? (settingsItem.labelKey | translate) : null">
+      <span class="material-icons">{{ settingsItem.icon }}</span>
+      @if (!rail()) { <span class="sb-label">{{ settingsItem.labelKey | translate }}</span> }
+    </a>
+
+    <div class="sb-user">
+      <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+      @if (!rail()) {
+      <div class="sb-user-info">
+        <strong>{{ user()?.name }}</strong>
+        <small>{{ company()?.name || roleLabel() }}</small>
+      </div>
+      }
+      <button type="button" class="icon-btn" (click)="logout()" aria-label="Se déconnecter" title="Se déconnecter">
+        <span class="material-icons">logout</span>
+      </button>
+    </div>
+  </div>
+</nav>

@@ -1,1 +1,71 @@
-<p>provider-create works!</p>
+<div class="page u-animate-in">
+    <div class="page-header">
+        <div class="header-left">
+            <a routerLink="/providers" class="back-btn"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>Nouveau provider</h2>
+                <p>Ajoutez un fournisseur de messagerie</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        @if(error()){ <div class="alert-error">{{ error() }}</div> }
+
+        <div class="form-group">
+            <label>Nom *</label>
+            <input type="text" [(ngModel)]="form.name" placeholder="Ex: Orange Mali, Twilio, etc." />
+        </div>
+
+        <div class="form-group">
+            <label>Type de canal *</label>
+            <div class="type-cards">
+                @for(t of [['sms','SMS','sms'],['whatsapp','WhatsApp','chat'],['email','Email','email']]; track t[0]){
+                <label class="type-card" [class.selected]="form.type===t[0]">
+                    <input type="radio" [(ngModel)]="form.type" [value]="t[0]" hidden />
+                    <span class="material-icons">{{ t[2] }}</span>
+                    <span>{{ t[1] }}</span>
+                    @if(form.type===t[0]){ <span class="material-icons check">check_circle</span> }
+                </label>
+                }
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Clé API *</label>
+            <input type="text" [(ngModel)]="form.apiKey" placeholder="Votre clé API publique" />
+        </div>
+
+        <div class="form-group">
+            <label>Secret / Token</label>
+            <div class="input-wrap">
+                <input [type]="showSecret() ? 'text' : 'password'" [(ngModel)]="form.apiSecret"
+                    placeholder="Secret ou token (optionnel)" />
+                <button type="button" class="toggle-btn" (click)="toggleSecret()">
+                    <span class="material-icons">{{ showSecret() ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+            <label>
+                <input type="checkbox" [(ngModel)]="form.isActive" />
+                Activer ce provider immédiatement
+            </label>
+        </div>
+
+        <div class="info-box">
+            <span class="material-icons">info</span>
+            <p>Les providers Orange SMS et Meta WhatsApp sont configurés via les variables d'environnement Railway. Ce
+                provider sera disponible en complément.</p>
+        </div>
+
+        <div class="form-actions">
+            <a routerLink="/providers" class="btn-secondary">Annuler</a>
+            <button class="btn-primary" (click)="save()" [disabled]="saving()">
+                @if(saving()){ <span class="spinner white"></span> Ajout… }
+                @else { <span class="material-icons">add</span> Ajouter le provider }
+            </button>
+        </div>
+    </div>
+</div>

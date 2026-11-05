@@ -15,12 +15,14 @@ const contact_entity_1 = require("../contact/entities/contact.entity");
 const compagn_service_1 = require("./compagn.service");
 const compagn_controller_1 = require("./compagn.controller");
 const group_entity_1 = require("../group/entities/group.entity");
+const communication_module_1 = require("../communication/communication.module");
+const billing_module_1 = require("../billing/billing.module");
 let CompagnModule = class CompagnModule {
 };
 exports.CompagnModule = CompagnModule;
 exports.CompagnModule = CompagnModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([compagn_entity_1.Campagn, message_entity_1.Message, contact_entity_1.Contact, group_entity_1.GroupEntity])],
+        imports: [typeorm_1.TypeOrmModule.forFeature([compagn_entity_1.Campagn, message_entity_1.Message, contact_entity_1.Contact, group_entity_1.GroupEntity]), communication_module_1.CommunicationModule, billing_module_1.BillingModule],
         controllers: [compagn_controller_1.CampagnsController],
         providers: [compagn_service_1.CampagnsService],
         exports: [compagn_service_1.CampagnsService],
