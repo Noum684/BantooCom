@@ -16,6 +16,7 @@ exports.GroupController = void 0;
 const common_1 = require("@nestjs/common");
 const group_service_1 = require("./group.service");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
+const group_dto_1 = require("./dto/group.dto");
 let GroupController = class GroupController {
     constructor(groupService) {
         this.groupService = groupService;
@@ -38,7 +39,7 @@ let GroupController = class GroupController {
     addContact(req, id, body) {
         return this.groupService.addContact(req.user.userId, id, body.contactId);
     }
-    async addContacts(id, body, req) {
+    addContacts(req, id, body) {
         return this.groupService.addContacts(req.user.userId, id, body.contactIds);
     }
     removeContact(req, id, contactId) {
@@ -51,7 +52,7 @@ __decorate([
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:paramtypes", [Object, group_dto_1.CreateGroupDto]),
     __metadata("design:returntype", void 0)
 ], GroupController.prototype, "create", null);
 __decorate([
@@ -64,7 +65,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
@@ -72,16 +73,16 @@ __decorate([
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
     __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String, Object]),
+    __metadata("design:paramtypes", [Object, String, group_dto_1.UpdateGroupDto]),
     __metadata("design:returntype", void 0)
 ], GroupController.prototype, "update", null);
 __decorate([
     (0, common_1.Delete)(':id'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
@@ -89,27 +90,26 @@ __decorate([
 __decorate([
     (0, common_1.Post)(':id/contacts'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
     __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String, Object]),
+    __metadata("design:paramtypes", [Object, String, group_dto_1.AddContactDto]),
     __metadata("design:returntype", void 0)
 ], GroupController.prototype, "addContact", null);
 __decorate([
     (0, common_1.Post)(':id/contacts/bulk'),
-    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
-    __param(0, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
-    __param(1, (0, common_1.Body)()),
-    __param(2, (0, common_1.Req)()),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
+    __param(2, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object, Object]),
-    __metadata("design:returntype", Promise)
+    __metadata("design:paramtypes", [Object, String, group_dto_1.AddContactsDto]),
+    __metadata("design:returntype", void 0)
 ], GroupController.prototype, "addContacts", null);
 __decorate([
     (0, common_1.Delete)(':id/contacts/:contactId'),
     __param(0, (0, common_1.Req)()),
-    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe)),
-    __param(2, (0, common_1.Param)('contactId', new common_1.ParseUUIDPipe)),
+    __param(1, (0, common_1.Param)('id', new common_1.ParseUUIDPipe())),
+    __param(2, (0, common_1.Param)('contactId', new common_1.ParseUUIDPipe())),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object, String, String]),
     __metadata("design:returntype", void 0)

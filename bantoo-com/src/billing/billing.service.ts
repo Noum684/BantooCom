@@ -1,13 +1,12 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ServiceUnavailableException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository, MoreThan } from 'typeorm';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { Subscription, PlanType } from './entities/subscription.entity';
+import { Subscription, PlanType, PaymentMethod } from './entities/subscription.entity';
 import { CreditPack } from './entities/credit-pack.entity';
 import { User } from '../auth/user/entities/user.entity';
-import * as crypto from 'crypto';
 import { AuditService } from '../audit/audit.service';
 
 // ── Définition des plans ─────────────────────────────────────
@@ -31,6 +30,29 @@ export const WA_PACKS = [
   { id: 'wa_5000', credits: 5000, price: 20000 },
 ];
 
+export type Channel = 'sms' | 'whatsapp';
+const FIELD: Record<Channel, 'smsCredits' | 'whatsappCredits'> = { sms: 'smsCredits', whatsapp: 'whatsappCredits' };
+
+type CheckResult = { code: string; data?: { status?: string; amount?: string; payment_method?: string } } | null;
+
+/**
+ * CinetPay exige un transaction_id alphanumérique : les UUID (avec tirets) sont refusés.
+ * On envoie donc l'UUID sans tirets et on le reconstitue à la réception du webhook.
+ */
+export const toCinetpayId = (uuid: string) => uuid.replace(/-/g, '');
+export const fromCinetpayId = (s: unknown): string | null => {
+  if (typeof s !== 'string' || !/^[0-9a-fA-F]{32}$/.test(s)) return null;
+  const h = s.toLowerCase();
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+};
+
+const METHOD_MAP: Record<string, PaymentMethod> = {
+  OM: 'orange_money', ORANGE: 'orange_money', OMCI: 'orange_money', OMML: 'orange_money',
+  MOOV: 'moov_money', FLOOZ: 'moov_money',
+  WAVECI: 'wave', WAVE: 'wave',
+  VISA: 'card', MASTERCARD: 'card', CARD: 'card', CREDIT_CARD: 'card',
+};
+
 @Injectable()
 export class BillingService {
   private readonly logger = new Logger(BillingService.name);
@@ -39,6 +61,7 @@ export class BillingService {
     @InjectRepository(Subscription) private subRepo: Repository<Subscription>,
     @InjectRepository(CreditPack)   private packRepo: Repository<CreditPack>,
     @InjectRepository(User)         private userRepo: Repository<User>,
+    private dataSource: DataSource,
     private httpService: HttpService,
     private config: ConfigService,
     private auditService: AuditService,
@@ -49,11 +72,10 @@ export class BillingService {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) throw new NotFoundException('Utilisateur introuvable');
 
-    const history = await this.subRepo.find({
-      where: { userId },
-      order: { createdAt: 'DESC' },
-      take: 20,
-    });
+    const [history, packs] = await Promise.all([
+      this.subRepo.find({ where: { userId }, order: { createdAt: 'DESC' }, take: 20 }),
+      this.packRepo.find({ where: { userId }, order: { createdAt: 'DESC' }, take: 20 }),
+    ]);
 
     return {
       plan: user.plan,
@@ -66,6 +88,7 @@ export class BillingService {
       smsPacks: SMS_PACKS,
       waPacks: WA_PACKS,
       history,
+      packs, // achats de crédits (avant : jamais renvoyés, donc invisibles pour le client)
     };
   }
 
@@ -78,36 +101,25 @@ export class BillingService {
     if (!planData) throw new BadRequestException('Plan invalide');
     if (planData.price === 0) throw new BadRequestException('Ce plan est gratuit');
 
-    // Créer la transaction en base
-    const sub = this.subRepo.create({
-      userId,
-      plan,
-      amount: planData.price,
-      currency: 'XOF',
-      status: 'pending',
-    });
-    const saved = await this.subRepo.save(sub);
+    const saved = await this.subRepo.save(
+      this.subRepo.create({ userId, plan, amount: planData.price, currency: 'XOF', status: 'pending' }),
+    );
+    const cpId = toCinetpayId(saved.id);
 
-    // Appel CinetPay
-    const paymentData = await this.createCinetpayPayment({
-      transactionId: saved.id,
-      amount: planData.price,
-      description: `Abonnement Bantoo ${planData.name}`,
-      userId,
-      userEmail: user.email,
-      userName: user.name,
-      returnUrl: `${this.config.get('FRONTEND_URL')}/billing?success=true`,
-      notifyUrl: `${this.config.get('API_URL')}/billing/webhook/cinetpay`,
-    });
-
-    // Sauvegarder le token CinetPay
-    await this.subRepo.update(saved.id, { cinetpayPaymentToken: paymentData.paymentToken });
-
-    return {
-      transactionId: saved.id,
-      paymentUrl: paymentData.paymentUrl,
-      paymentToken: paymentData.paymentToken,
-    };
+    try {
+      const payment = await this.createCinetpayPayment({
+        transactionId: cpId,
+        amount: planData.price,
+        description: `Abonnement Bantoo ${planData.name}`,
+        userId, userEmail: user.email, userName: user.name,
+      });
+      await this.subRepo.update(saved.id, { cinetpayPaymentToken: payment.paymentToken, cinetpayTransactionId: cpId });
+      return { transactionId: saved.id, paymentUrl: payment.paymentUrl, paymentToken: payment.paymentToken };
+    } catch (e) {
+      // Sans ça, chaque échec CinetPay laissait une ligne « pending » qui faussait les statistiques.
+      await this.subRepo.update(saved.id, { status: 'failed' });
+      throw e;
+    }
   }
 
   // ── Initier un paiement de pack crédits ─────────────────
@@ -115,197 +127,255 @@ export class BillingService {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) throw new NotFoundException('Utilisateur introuvable');
 
-    const pack = [...SMS_PACKS, ...WA_PACKS].find(p => p.id === packId);
+    const pack = [...SMS_PACKS, ...WA_PACKS].find((p) => p.id === packId);
     if (!pack) throw new BadRequestException('Pack invalide');
 
-    const type = packId.startsWith('sms') ? 'sms' : 'whatsapp';
-    const cp = this.packRepo.create({
-      userId, type,
-      credits: pack.credits,
-      amount: pack.price,
-      status: 'pending',
-    });
-    const saved = await this.packRepo.save(cp);
+    const type: Channel = packId.startsWith('sms') ? 'sms' : 'whatsapp';
+    const saved = await this.packRepo.save(
+      this.packRepo.create({ userId, type, credits: pack.credits, amount: pack.price, status: 'pending' }),
+    );
+    const cpId = toCinetpayId(saved.id);
 
-    const paymentData = await this.createCinetpayPayment({
-      transactionId: saved.id,
-      amount: pack.price,
-      description: `Pack ${type.toUpperCase()} Bantoo — ${pack.credits} crédits`,
-      userId,
-      userEmail: user.email,
-      userName: user.name,
-      returnUrl: `${this.config.get('FRONTEND_URL')}/billing?success=true`,
-      notifyUrl: `${this.config.get('API_URL')}/billing/webhook/cinetpay`,
-    });
-
-    await this.packRepo.update(saved.id, { cinetpayPaymentToken: paymentData.paymentToken });
-
-    return {
-      transactionId: saved.id,
-      paymentUrl: paymentData.paymentUrl,
-      paymentToken: paymentData.paymentToken,
-    };
+    try {
+      const payment = await this.createCinetpayPayment({
+        transactionId: cpId,
+        amount: pack.price,
+        description: `Pack ${type.toUpperCase()} Bantoo - ${pack.credits} credits`,
+        userId, userEmail: user.email, userName: user.name,
+      });
+      await this.packRepo.update(saved.id, { cinetpayPaymentToken: payment.paymentToken, cinetpayTransactionId: cpId });
+      return { transactionId: saved.id, paymentUrl: payment.paymentUrl, paymentToken: payment.paymentToken };
+    } catch (e) {
+      await this.packRepo.update(saved.id, { status: 'failed' });
+      throw e;
+    }
   }
 
   // ── Webhook CinetPay ─────────────────────────────────────
+  /**
+   * Le corps du webhook n'est JAMAIS cru : on lit seulement l'identifiant de transaction,
+   * puis on demande l'état réel du paiement à CinetPay.
+   * (Avant : la vérification envoyait le « payment_token » à la place du transaction_id,
+   *  donc elle échouait systématiquement et aucun crédit n'était ajouté.)
+   */
   async handleWebhook(body: any) {
-    this.logger.log(`CinetPay webhook reçu: ${JSON.stringify(body)}`);
+    const id = fromCinetpayId(body?.cpm_trans_id);
+    if (!id) return { status: 'ignored' };
+    return this.finalizeById(id);
+  }
 
-    const { cpm_trans_id, cpm_payment_token, cpm_result, cpm_trans_status } = body;
-
-    // Vérifier le paiement auprès de CinetPay
-    const verified = await this.verifyCinetpayPayment(cpm_payment_token);
-    if (!verified || verified.code !== '00') {
-      this.logger.warn(`Paiement non vérifié: ${cpm_payment_token}`);
-      return { status: 'failed' };
+  /** Revérifie les paiements en attente de l'utilisateur (webhook manqué, retour de la page de paiement…). */
+  async verifyPending(userId: string) {
+    const since = new Date(Date.now() - 48 * 3600_000);
+    const [subs, packs] = await Promise.all([
+      this.subRepo.find({ where: { userId, status: 'pending', createdAt: MoreThan(since) } }),
+      this.packRepo.find({ where: { userId, status: 'pending', createdAt: MoreThan(since) } }),
+    ]);
+    let confirmed = 0;
+    for (const t of [...subs, ...packs]) {
+      const r = await this.finalizeById(t.id);
+      if (r.status === 'paid') confirmed++;
     }
+    return { checked: subs.length + packs.length, confirmed };
+  }
 
-    // Trouver la transaction (abonnement ou pack)
-    const sub = await this.subRepo.findOne({ where: { id: cpm_trans_id } });
-    if (sub) return this.confirmSubscription(sub);
-
-    const pack = await this.packRepo.findOne({ where: { id: cpm_trans_id } });
-    if (pack) return this.confirmCreditPack(pack);
-
-    this.logger.warn(`Transaction introuvable: ${cpm_trans_id}`);
+  /** Utilisé aussi par l'espace admin pour débloquer un paiement dont le webhook n'est jamais arrivé. */
+  async finalizeById(id: string): Promise<{ status: string }> {
+    const sub = await this.subRepo.findOne({ where: { id } });
+    if (sub) return this.finalizeSubscription(sub);
+    const pack = await this.packRepo.findOne({ where: { id } });
+    if (pack) return this.finalizeCreditPack(pack);
+    this.logger.warn(`Transaction introuvable: ${id}`);
     return { status: 'not_found' };
   }
 
-  private async confirmSubscription(sub: Subscription) {
-    if (sub.status === 'paid') return { status: 'already_paid' };
+  private async finalizeSubscription(sub: Subscription): Promise<{ status: string }> {
+    if (sub.status !== 'pending') return { status: sub.status === 'paid' ? 'already_paid' : sub.status };
+
+    const check = await this.checkCinetpay(toCinetpayId(sub.id));
+    const verdict = this.judge(check, sub.amount, sub.id);
+    if (verdict === 'failed') { await this.markFailed(this.subRepo, sub.id); return { status: 'failed' }; }
+    if (verdict !== 'paid') return { status: 'pending' };
 
     const plan = PLANS[sub.plan];
-    const expiresAt = new Date();
-    expiresAt.setMonth(expiresAt.getMonth() + 1); // +1 mois
+    const won = await this.dataSource.transaction(async (m) => {
+      const r = await m.getRepository(Subscription).update(
+        { id: sub.id, status: 'pending' },
+        { status: 'paid', paidAt: new Date(), paymentMethod: this.methodOf(check) },
+      );
+      if (!r.affected) return false; // un autre appel (webhook + retour client) a déjà confirmé
 
-    // Créditer l'utilisateur
-    await this.userRepo.update(sub.userId, {
-      plan: sub.plan,
-      smsCredits: plan.sms,
-      whatsappCredits: plan.whatsapp,
-      planExpiresAt: expiresAt,
+      const users = m.getRepository(User);
+      const user = await users.findOne({ where: { id: sub.userId } });
+      if (!user) return false;
+      // Renouvellement : la durée s'ajoute à l'abonnement en cours au lieu de le raccourcir.
+      const base = user.planExpiresAt && new Date(user.planExpiresAt) > new Date() && user.plan === sub.plan
+        ? new Date(user.planExpiresAt) : new Date();
+      const expiresAt = new Date(base);
+      expiresAt.setMonth(expiresAt.getMonth() + 1);
+
+      // Les crédits du plan S'AJOUTENT au solde : avant, ils l'écrasaient et faisaient perdre les packs déjà achetés.
+      await users.update(sub.userId, { plan: sub.plan, planExpiresAt: expiresAt });
+      await users.increment({ id: sub.userId }, 'smsCredits', plan.sms);
+      await users.increment({ id: sub.userId }, 'whatsappCredits', plan.whatsapp);
+      await m.getRepository(Subscription).update(sub.id, { expiresAt });
+      return true;
     });
+    if (!won) return { status: 'already_paid' };
 
-    await this.subRepo.update(sub.id, {
-      status: 'paid',
-      paidAt: new Date(),
-      expiresAt,
-    });
-
-    await this.auditService.log(sub.userId,'billing.subscirbe.paid',{
-      plan: sub.plan, amount:sub.amount
-    })
-
+    await this.auditService.log(sub.userId, 'billing.subscription.paid', { plan: sub.plan, amount: sub.amount });
     this.logger.log(`Abonnement ${sub.plan} activé pour user ${sub.userId}`);
     return { status: 'paid' };
   }
 
-  private async confirmCreditPack(pack: CreditPack) {
-    if (pack.status === 'paid') return { status: 'already_paid' };
+  private async finalizeCreditPack(pack: CreditPack): Promise<{ status: string }> {
+    if (pack.status !== 'pending') return { status: pack.status === 'paid' ? 'already_paid' : pack.status };
 
-    // Ajouter les crédits
-    const field = pack.type === 'sms' ? 'smsCredits' : 'whatsappCredits';
-    const user = await this.userRepo.findOne({ where: { id: pack.userId } });
-    if (!user) return { status: 'user_not_found' };
+    const check = await this.checkCinetpay(toCinetpayId(pack.id));
+    const verdict = this.judge(check, pack.amount, pack.id);
+    if (verdict === 'failed') { await this.markFailed(this.packRepo, pack.id); return { status: 'failed' }; }
+    if (verdict !== 'paid') return { status: 'pending' };
 
-    await this.userRepo.update(pack.userId, {
-      [field]: user[field] + pack.credits,
+    const won = await this.dataSource.transaction(async (m) => {
+      const r = await m.getRepository(CreditPack).update({ id: pack.id, status: 'pending' }, { status: 'paid', paidAt: new Date() });
+      if (!r.affected) return false;
+      // Incrément atomique en SQL : plus de « lire puis écrire » qui perdait des crédits en cas d'achats simultanés.
+      await m.getRepository(User).increment({ id: pack.userId }, FIELD[pack.type], pack.credits);
+      return true;
     });
+    if (!won) return { status: 'already_paid' };
 
-    await this.packRepo.update(pack.id, { status: 'paid', paidAt: new Date() });
-
-    await this.auditService.log(pack.userId,'billing.pack.paid',{
-      type:pack.type, crédits:pack.credits
-    }); 
+    await this.auditService.log(pack.userId, 'billing.pack.paid', { type: pack.type, credits: pack.credits, amount: pack.amount });
     this.logger.log(`Pack ${pack.type} +${pack.credits} crédits pour user ${pack.userId}`);
     return { status: 'paid' };
   }
 
-  // ── Vérifier les crédits avant envoi ────────────────────
-  async checkAndDeductCredits(userId: string, channel: 'sms' | 'whatsapp', count = 1): Promise<boolean> {
+  /** paid = ACCEPTED et montant exact · failed = refusé/annulé · pending = on ne sait pas encore. */
+  private judge(check: CheckResult, expectedAmount: number, id: string): 'paid' | 'failed' | 'pending' {
+    if (!check) return 'pending';
+    const status = check.data?.status;
+    if (check.code === '00' && status === 'ACCEPTED') {
+      if (Number(check.data?.amount) !== expectedAmount) {
+        this.logger.error(`Montant incohérent pour ${id}: ${check.data?.amount} ≠ ${expectedAmount}`);
+        return 'pending'; // jamais de crédit si le montant ne correspond pas
+      }
+      return 'paid';
+    }
+    if (['REFUSED', 'CANCELED', 'CANCELLED', 'EXPIRED'].includes(status ?? '')) return 'failed';
+    return 'pending';
+  }
+
+  private methodOf(check: CheckResult): PaymentMethod | undefined {
+    const raw = (check?.data?.payment_method ?? '').toUpperCase();
+    return METHOD_MAP[raw] ?? (Object.entries(METHOD_MAP).find(([k]) => raw.startsWith(k))?.[1]);
+  }
+
+  private async markFailed(repo: Repository<any>, id: string) {
+    await repo.update({ id, status: 'pending' }, { status: 'failed' });
+  }
+
+  // ── Crédits ──────────────────────────────────────────────
+  /**
+   * Retire `count` crédits de façon ATOMIQUE : une seule requête SQL qui échoue si le solde est insuffisant.
+   * Plusieurs envois simultanés ne peuvent donc jamais dépasser le solde.
+   */
+  async checkAndDeductCredits(userId: string, channel: Channel, count = 1): Promise<boolean> {
+    if (!Number.isInteger(count) || count <= 0) return false;
+    const col = FIELD[channel];
+    const r = await this.userRepo
+      .createQueryBuilder()
+      .update(User)
+      .set({ [col]: () => `"${col}" - ${count}` } as any)
+      .where('id = :userId AND "' + col + '" >= :count', { userId, count })
+      .execute();
+    return (r.affected ?? 0) > 0;
+  }
+
+  /** Rend `count` crédits (envoi échoué, campagne partiellement envoyée…). */
+  async refundCredits(userId: string, channel: Channel, count = 1): Promise<void> {
+    if (!Number.isInteger(count) || count <= 0) return;
+    await this.userRepo.increment({ id: userId }, FIELD[channel], count);
+  }
+
+  /** Solde suffisant, sans rien retirer. */
+  async checkCreditsOnly(userId: string, channel: Channel): Promise<boolean> {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) return false;
+    return user[FIELD[channel]] > 0;
+  }
 
-    const field = channel === 'sms' ? 'smsCredits' : 'whatsappCredits';
-    if (user[field] < count) return false;
-
-    await this.userRepo.update(userId, { [field]: user[field] - count });
-    return true;
+  /** Conservé pour compatibilité : retire des crédits sans jamais passer sous zéro. */
+  async deductCredits(userId: string, channel: Channel, count = 1): Promise<void> {
+    if (!Number.isInteger(count) || count <= 0) return;
+    const col = FIELD[channel];
+    await this.userRepo
+      .createQueryBuilder()
+      .update(User)
+      .set({ [col]: () => `GREATEST("${col}" - ${count}, 0)` } as any)
+      .where('id = :userId', { userId })
+      .execute();
   }
 
   // ── CinetPay API ─────────────────────────────────────────
+  private cinetpayConfig() {
+    const apikey = this.config.get<string>('CINETPAY_API_KEY');
+    const site_id = this.config.get<string>('CINETPAY_SITE_ID');
+    const front = this.config.get<string>('FRONTEND_URL');
+    const api = this.config.get<string>('API_URL');
+    if (!apikey || !site_id || !front || !api) {
+      throw new ServiceUnavailableException('Paiement en ligne indisponible : configuration serveur incomplète');
+    }
+    return { apikey, site_id, front, api };
+  }
+
   private async createCinetpayPayment(params: {
     transactionId: string; amount: number; description: string;
     userId: string; userEmail: string; userName: string;
-    returnUrl: string; notifyUrl: string;
   }) {
-    const apiKey  = this.config.get<string>('CINETPAY_API_KEY');
-    const siteId  = this.config.get<string>('CINETPAY_SITE_ID');
+    const { apikey, site_id, front, api } = this.cinetpayConfig();
+    // CinetPay refuse certains caractères spéciaux dans la description.
+    const description = params.description.replace(/[#/$_&<>"]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 
-    const res = await firstValueFrom(
-      this.httpService.post('https://api-checkout.cinetpay.com/v2/payment', {
-        apikey:           apiKey,
-        site_id:          siteId,
-        transaction_id:   params.transactionId,
-        amount:           params.amount,
-        currency:         'XOF',
-        description:      params.description,
-        return_url:       params.returnUrl,
-        notify_url:       params.notifyUrl,
-        customer_id:      params.userId,
-        customer_email:   params.userEmail,
-        customer_name:    params.userName,
-        channels:         'ALL', // Orange Money + Wave + Moov + CB
-        lang:             'fr',
-      }),
-    );
-
-    if (res.data.code !== '201') {
-      throw new BadRequestException(`CinetPay error: ${res.data.message}`);
+    let res: any;
+    try {
+      res = await firstValueFrom(
+        this.httpService.post('https://api-checkout.cinetpay.com/v2/payment', {
+          apikey, site_id,
+          transaction_id: params.transactionId,
+          amount: params.amount,
+          currency: 'XOF',
+          description,
+          return_url: `${front}/billing?success=true`,
+          notify_url: `${api}/billing/webhook/cinetpay`,
+          customer_id: params.userId,
+          customer_email: params.userEmail,
+          customer_name: params.userName,
+          channels: 'ALL', // Orange Money + Wave + Moov + CB
+          lang: 'fr',
+        }, { timeout: 15_000 }),
+      );
+    } catch (e: any) {
+      this.logger.error(`CinetPay injoignable : ${e?.code ?? e?.message}`);
+      throw new ServiceUnavailableException('Service de paiement injoignable, réessayez dans un instant');
     }
 
-    return {
-      paymentUrl:   res.data.data.payment_url,
-      paymentToken: res.data.data.payment_token,
-    };
+    if (res.data?.code !== '201') {
+      throw new BadRequestException(`Paiement refusé : ${res.data?.message ?? 'erreur CinetPay'}`);
+    }
+    return { paymentUrl: res.data.data.payment_url as string, paymentToken: res.data.data.payment_token as string };
   }
 
-  private async verifyCinetpayPayment(paymentToken: string) {
-    const apiKey = this.config.get<string>('CINETPAY_API_KEY');
-    const siteId = this.config.get<string>('CINETPAY_SITE_ID');
-
+  private async checkCinetpay(transactionId: string): Promise<CheckResult> {
     try {
+      const { apikey, site_id } = this.cinetpayConfig();
       const res = await firstValueFrom(
-        this.httpService.post('https://api-checkout.cinetpay.com/v2/payment/check', {
-          apikey:        apiKey,
-          site_id:       siteId,
-          transaction_id: paymentToken,
-        }),
+        this.httpService.post('https://api-checkout.cinetpay.com/v2/payment/check',
+          { apikey, site_id, transaction_id: transactionId }, { timeout: 15_000 }),
       );
-      return res.data;
-    } catch (e) {
-      this.logger.error('Erreur vérification CinetPay', e);
+      return res.data as CheckResult;
+    } catch (e: any) {
+      this.logger.warn(`Vérification CinetPay impossible : ${e?.code ?? e?.message}`);
       return null;
     }
   }
-  // ── MÉTHODES AJOUTÉES pour communication.controller ─────
-  /** Vérifie si l'utilisateur a des crédits (sans déduire) */
-  async checkCreditsOnly(userId: string, channel: 'sms' | 'whatsapp'): Promise<boolean> {
-    const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) return false;
-    return channel === 'sms' ? user.smsCredits > 0 : user.whatsappCredits > 0;
-  }
-
-  /** Déduit N crédits après envoi réussi */
-  async deductCredits(userId: string, channel: 'sms' | 'whatsapp', count = 1): Promise<void> {
-    const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) return;
-    if (channel === 'sms') {
-      await this.userRepo.update(userId, { smsCredits: Math.max(0, user.smsCredits - count) } as any);
-    } else {
-      await this.userRepo.update(userId, { whatsappCredits: Math.max(0, user.whatsappCredits - count) } as any);
-    }
-  }
 }
-
-  

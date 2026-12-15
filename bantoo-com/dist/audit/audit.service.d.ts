@@ -1,9 +1,9 @@
-import { AuditLog } from "./entities/audit.entity";
-import { Repository } from "typeorm";
+import { Repository } from 'typeorm';
+import { AuditLog } from './entities/audit.entity';
 export declare class AuditService {
     private auditRepo;
     constructor(auditRepo: Repository<AuditLog>);
-    log(userId: string, action: string, meta?: Record<string, any>, ip?: string): Promise<void>;
+    log(userId: string | null, action: string, meta?: Record<string, any>, ip?: string, userAgent?: string): Promise<void>;
     getLogs(userId: string, limit?: number): Promise<AuditLog[]>;
     getAllLogs(filters?: {
         action?: string;

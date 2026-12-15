@@ -52,20 +52,21 @@ export declare class BillingController {
             price: number;
         }[];
         history: import("./entities/subscription.entity").Subscription[];
+        packs: import("./entities/credit-pack.entity").CreditPack[];
     }>;
     initiateSubscription(req: AuthReq, body: {
         plan: string;
     }): Promise<{
         transactionId: string;
-        paymentUrl: any;
-        paymentToken: any;
+        paymentUrl: string;
+        paymentToken: string;
     }>;
     buyCreditPack(req: AuthReq, body: {
         packId: string;
     }): Promise<{
         transactionId: string;
-        paymentUrl: any;
-        paymentToken: any;
+        paymentUrl: string;
+        paymentToken: string;
     }>;
     handleWebhook(body: any): Promise<{
         status: string;

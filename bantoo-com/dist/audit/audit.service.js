@@ -15,15 +15,21 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuditService = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
-const audit_entity_1 = require("./entities/audit.entity");
 const typeorm_2 = require("typeorm");
+const audit_entity_1 = require("./entities/audit.entity");
 let AuditService = class AuditService {
     constructor(auditRepo) {
         this.auditRepo = auditRepo;
     }
-    async log(userId, action, meta, ip) {
+    async log(userId, action, meta, ip, userAgent) {
         try {
-            const log = this.auditRepo.create({ userId, action, meta, ip });
+            const log = this.auditRepo.create({
+                userId: userId ?? undefined,
+                action,
+                meta,
+                ip,
+                userAgent: userAgent?.slice(0, 250),
+            });
             await this.auditRepo.save(log);
         }
         catch (e) {
@@ -40,11 +46,11 @@ let AuditService = class AuditService {
     async getAllLogs(filters, limit = 100) {
         const qb = this.auditRepo.createQueryBuilder('a').orderBy('a.created', 'DESC').take(limit);
         if (filters?.action)
-            qb.andWhere('a.action ILike :action', { action: `%${filters.action}%` });
+            qb.andWhere('a.action ILIKE :action', { action: `%${filters.action}%` });
         if (filters?.from)
             qb.andWhere('a.created >= :from', { from: filters.from });
         if (filters?.to)
-            qb.andWhere('a.𝚌𝚛𝚎𝚊𝚝𝚎𝚍𝙰𝚝 <= :to', { to: filters.to });
+            qb.andWhere('a.created <= :to', { to: filters.to });
         return qb.getMany();
     }
 };

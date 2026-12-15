@@ -9,6 +9,7 @@ export declare class User {
     password: string;
     roles: Role[];
     status: string;
+    isPlatformAdmin: boolean;
     avatar: string;
     googleId: string;
     resetToken: string;

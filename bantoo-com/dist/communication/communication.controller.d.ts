@@ -1,3 +1,4 @@
+import { Request } from 'express';
 import { CommunicationService } from './communication.service';
 import { BillingService } from '../billing/billing.service';
 type AuthReq = Request & {
@@ -5,22 +6,21 @@ type AuthReq = Request & {
         userId: string;
     };
 };
+export declare class SendMessageDto {
+    phone: string;
+    message: string;
+}
 export declare class CommunicationController {
     private readonly service;
     private readonly billingService;
     constructor(service: CommunicationService, billingService: BillingService);
-    sendSms(body: {
-        phone: string;
-        message: string;
-    }, req: AuthReq): Promise<{
+    sendSms(body: SendMessageDto, req: AuthReq): Promise<{
         success: boolean;
-        messageId: any;
+        messageId: string | undefined;
         provider: string;
+        senderName: string | undefined;
     }>;
-    sendWhatsApp(body: {
-        phone: string;
-        message: string;
-    }, req: AuthReq): Promise<{
+    sendWhatsApp(body: SendMessageDto, req: AuthReq): Promise<{
         success: boolean;
         messageId: any;
         provider: string;

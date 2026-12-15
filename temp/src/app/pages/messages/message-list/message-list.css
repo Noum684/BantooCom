@@ -55,8 +55,9 @@
 
 .tab-btn.active {
     background: var(--primary);
-    color: #fff;
+    color: #0c2fa5;
 }
+
 
 /* Table */
 .msg-table-wrap {

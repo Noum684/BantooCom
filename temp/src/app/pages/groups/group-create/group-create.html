@@ -6,33 +6,121 @@
             </button>
             <div>
                 <h2>Nouveau groupe</h2>
-                <p>Créez un groupe pour organiser vos contacts</p>
+                <p>Nommez votre groupe et choisissez les contacts qui en feront partie</p>
             </div>
         </div>
     </div>
 
-    <div class="create-card">
-        @if (error()) {
-        <div class="alert-error">{{ error() }}</div>
-        }
+    @if (error()) {
+    <div class="alert-error">{{ error() }}</div>
+    }
 
-        <div class="form-group">
-            <label>Nom du groupe <span class="required">*</span></label>
-            <input type="text" [(ngModel)]="form.name" placeholder="Ex : Clients VIP" autofocus />
+    <div class="create-grid">
+        <!-- Informations -->
+        <div class="create-card">
+            <h3 class="section-title">Informations</h3>
+            <div class="form-group">
+                <label>Nom du groupe <span class="required">*</span></label>
+                <input type="text" [(ngModel)]="form.name" placeholder="Ex : Clients VIP" maxlength="100" autofocus />
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea [(ngModel)]="form.description" placeholder="Description optionnelle…" rows="3"
+                    maxlength="500"></textarea>
+            </div>
         </div>
 
-        <div class="form-group">
-            <label>Description</label>
-            <textarea [(ngModel)]="form.description" placeholder="Description optionnelle…" rows="3"></textarea>
-        </div>
+        <!-- Contacts -->
+        <div class="create-card picker">
+            <div class="picker-head">
+                <h3 class="section-title">Contacts du groupe</h3>
+                <span class="count-chip" [class.on]="count() > 0">{{ count() }} sélectionné{{ count() > 1 ? 's' : ''
+                    }}</span>
+            </div>
 
-        <div class="form-actions">
+            @if (loadingContacts()) {
+            <div class="picker-skeleton"></div>
+            } @else if (contactsError()) {
+            <div class="picker-note">{{ contactsError() }}</div>
+            } @else if (contacts().length === 0) {
+            <div class="picker-empty">
+                <span class="material-icons">contacts</span>
+                <p>Vous n'avez pas encore de contacts.</p>
+                <div>
+                    <a routerLink="/contacts/import" class="btn-secondary">Importer un fichier</a>
+                    <a routerLink="/contacts/create" class="btn-secondary">Ajouter un contact</a>
+                </div>
+                <small>Vous pourrez aussi en ajouter plus tard depuis la page du groupe.</small>
+            </div>
+            } @else {
+            <div class="picker-tools">
+                <div class="picker-search">
+                    <span class="material-icons">search</span>
+                    <input type="text" placeholder="Rechercher (nom, téléphone, e-mail)" [ngModel]="query()"
+                        (ngModelChange)="onQuery($event)" />
+                </div>
+                <div class="chips" role="group" aria-label="Filtrer">
+                    <button type="button" [class.active]="filter() === 'all'" (click)="setFilter('all')">Tous</button>
+                    <button type="button" [class.active]="filter() === 'consent'" (click)="setFilter('consent')">Avec
+                        consentement</button>
+                    <button type="button" [class.active]="filter() === 'selected'"
+                        (click)="setFilter('selected')">Sélectionnés</button>
+                </div>
+            </div>
+
+            <div class="picker-bar">
+                <label class="check-all">
+                    <input type="checkbox" [checked]="allFilteredSelected()"
+                        [disabled]="selectableFiltered().length === 0" (change)="toggleAllFiltered()" />
+                    Tout sélectionner ({{ selectableFiltered().length }})
+                </label>
+                @if (count() > 0) { <button type="button" class="link" (click)="clearSelection()">Tout
+                    désélectionner</button> }
+            </div>
+
+            <ul class="picker-list">
+                @for (c of visible(); track c.id) {
+                <li [class.checked]="selected().has(c.id)" [class.disabled]="!selectable(c)">
+                    <label>
+                        <input type="checkbox" [checked]="selected().has(c.id)" [disabled]="!selectable(c)"
+                            (change)="toggle(c)" />
+                        <span class="avatar">{{ initial(c) }}</span>
+                        <span class="who">
+                            <strong>{{ c.name }}</strong>
+                            <small>{{ c.phone }}{{ c.email ? ' · ' + c.email : '' }}</small>
+                        </span>
+                        @if (c.optedOut) { <span class="tag off">Désinscrit</span> }
+                        @else if (c.hasConsent) { <span class="tag ok">Consentement</span> }
+                        @else { <span class="tag warn">Sans consentement</span> }
+                    </label>
+                </li>
+                } @empty {
+                <li class="none">Aucun contact ne correspond.</li>
+                }
+            </ul>
+
+            @if (filtered().length > visible().length) {
+            <button type="button" class="more" (click)="more()">
+                Afficher plus ({{ visible().length }} sur {{ filtered().length }})
+            </button>
+            }
+            }
+        </div>
+    </div>
+
+    <div class="create-footer">
+        <span class="summary">
+            @if (count() > 0) { <strong>{{ count() }}</strong> contact{{ count() > 1 ? 's' : '' }} seront ajoutés au
+            groupe }
+            @else { Le groupe sera créé vide : vous pourrez y ajouter des contacts ensuite. }
+        </span>
+        <div class="footer-btns">
             <button class="btn-secondary" (click)="cancel()">Annuler</button>
             <button class="btn-primary" (click)="save()" [disabled]="saving()">
                 @if (saving()) {
                 <span class="material-icons rotating">sync</span> Enregistrement…
                 } @else {
-                <span class="material-icons">add</span> Créer le groupe
+                <span class="material-icons">add</span> Créer le groupe{{ count() ? ' (' + count() + ')' : '' }}
                 }
             </button>
         </div>

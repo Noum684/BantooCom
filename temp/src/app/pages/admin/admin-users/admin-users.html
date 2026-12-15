@@ -1,0 +1,88 @@
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h2>Utilisateurs</h2>
+            <p>{{ total() }} compte(s) · cliquez sur un utilisateur pour voir son activité et ses achats</p>
+        </div>
+    </div>
+
+    <app-section-tabs [tabs]="tabs" />
+
+    @if (error()) { <div class="alert-error">{{ error() }}</div> }
+
+    <div class="toolbar">
+        <div class="search">
+            <span class="material-icons">search</span>
+            <input type="text" placeholder="Nom ou email" [(ngModel)]="q" (input)="onSearch()" />
+        </div>
+        <select [(ngModel)]="status" (ngModelChange)="onFilter()">
+            <option value="">Tous les statuts</option>
+            <option value="active">Actifs</option>
+            <option value="inactive">Suspendus</option>
+        </select>
+        <select [(ngModel)]="plan" (ngModelChange)="onFilter()">
+            <option value="">Tous les plans</option>
+            @for (p of PLANS; track p.value) { <option [value]="p.value">{{ p.label }}</option> }
+        </select>
+        <select [(ngModel)]="sort" (ngModelChange)="onFilter()">
+            <option value="recent">Plus récents</option>
+            <option value="spent">Plus gros acheteurs</option>
+            <option value="messages">Plus de messages</option>
+            <option value="login">Dernière connexion</option>
+        </select>
+    </div>
+
+    @if (loading()) {
+    <div class="skeleton" style="height: 260px"></div>
+    } @else if (items().length === 0 && !error()) {
+    <div class="table-card empty-state"><span class="material-icons">group_off</span><p>Aucun utilisateur</p></div>
+    } @else if (items().length) {
+    <div class="table-card">
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Utilisateur</th>
+                        <th>Plan</th>
+                        <th class="num">Crédits SMS</th>
+                        <th class="num">Crédits WhatsApp</th>
+                        <th class="num">Campagnes</th>
+                        <th class="num">Messages</th>
+                        <th class="num">Dépensé</th>
+                        <th>Inscrit le</th>
+                        <th>Dernière connexion</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (u of items(); track u.id) {
+                    <tr>
+                        <td>
+                            <a class="cell-main" [routerLink]="['/admin/users', u.id]">{{ u.name }}</a>
+                            @if (u.isPlatformAdmin) { <span class="badge purple" style="margin-left:6px">Admin</span> }
+                            <div class="cell-sub">{{ u.email }}@if (u.companyName) { · {{ u.companyName }} }</div>
+                        </td>
+                        <td>{{ PLAN[u.plan] ?? u.plan }}</td>
+                        <td class="num">{{ u.smsCredits.toLocaleString('fr-FR') }}</td>
+                        <td class="num">{{ u.whatsappCredits.toLocaleString('fr-FR') }}</td>
+                        <td class="num">{{ u.campaignsCount }}</td>
+                        <td class="num">{{ u.messagesCount.toLocaleString('fr-FR') }}</td>
+                        <td class="num">{{ money(u.totalSpent) }}</td>
+                        <td>{{ u.createdAt | date:'dd/MM/yyyy' }}</td>
+                        <td>{{ u.lastLoginAt ? (u.lastLoginAt | date:'dd/MM/yyyy HH:mm') : 'Jamais' }}</td>
+                        <td><span class="badge" [ngClass]="u.status === 'inactive' ? 'red' : 'green'">{{ u.status === 'inactive' ? 'Suspendu' : 'Actif' }}</span></td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="pager">
+            <span>{{ total() }} utilisateur(s) · page {{ page }} / {{ pages }}</span>
+            <div>
+                <button class="btn-secondary btn-sm" (click)="go(page - 1)" [disabled]="page <= 1">Précédent</button>
+                <button class="btn-secondary btn-sm" (click)="go(page + 1)" [disabled]="page >= pages">Suivant</button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

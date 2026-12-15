@@ -19,30 +19,11 @@ let RoleController = class RoleController {
     constructor(service) {
         this.service = service;
     }
-    create(dto) {
-        return this.service.create(dto);
-    }
-    findAll() {
-        return this.service.findAll();
-    }
     assignPermissions(id, permissions) {
         return this.service.assignPermissions(id, permissions);
     }
 };
 exports.RoleController = RoleController;
-__decorate([
-    (0, common_1.Post)(),
-    __param(0, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", void 0)
-], RoleController.prototype, "create", null);
-__decorate([
-    (0, common_1.Get)(),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", void 0)
-], RoleController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Post)(':id/permissions'),
     __param(0, (0, common_1.Param)('id')),

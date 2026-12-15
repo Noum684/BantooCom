@@ -9,7 +9,7 @@ export class AuditLog {
     @Column({ nullable: true }) 
     userId: string;
     
-    @Column() 
+    @Column()  
     action: string; 
 
     @Column({ type:'jsonb', nullable: true }) 

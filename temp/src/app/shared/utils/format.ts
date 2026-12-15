@@ -75,3 +75,48 @@ export const fromLocalInput = (v: string): string => new Date(v).toISOString();
 
 /** « 2026-10-29 » → « 29/10 » */
 export const shortDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+
+// ── Espace administrateur ──────────────────────────────────────────
+export const PURCHASE_KIND: Record<string, Meta> = {
+  sms: { label: 'Pack SMS', color: 'blue', icon: 'sms' },
+  whatsapp: { label: 'Pack WhatsApp', color: 'green', icon: 'chat' },
+  subscription: { label: 'Abonnement', color: 'purple', icon: 'workspace_premium' },
+};
+
+export const PURCHASE_STATUS: Record<string, Meta> = {
+  pending: { label: 'En attente', color: 'purple' },
+  paid: { label: 'Payé', color: 'green' },
+  failed: { label: 'Échoué', color: 'red' },
+  cancelled: { label: 'Annulé', color: 'gray' },
+};
+
+export const PLAN_LABELS: Record<string, string> = { free: 'Gratuit', starter: 'Starter', business: 'Business', enterprise: 'Enterprise' };
+
+/** Libellés lisibles des actions tracées dans le journal d'audit. */
+export const ACTION_LABELS: Record<string, string> = {
+  'auth.register': 'Inscription',
+  'auth.login': 'Connexion',
+  'auth.login_failed': 'Connexion échouée',
+  'auth.login_blocked': 'Connexion refusée (compte désactivé)',
+  'auth.logout_all': 'Déconnexion de tous les appareils',
+  'auth.password_reset_requested': 'Demande de réinitialisation du mot de passe',
+  'auth.password_reset': 'Mot de passe réinitialisé',
+  'auth.2fa.enabled': 'Double authentification activée',
+  'auth.2fa.disabled': 'Double authentification désactivée',
+  'campaign.create': 'Campagne créée',
+  'campaign.delete': 'Campagne supprimée',
+  'campaign.sent': 'Campagne envoyée',
+  'campaign.schedule_failed': 'Envoi planifié échoué',
+  'communication.sms': 'SMS envoyé',
+  'communication.whatsapp': 'WhatsApp envoyé',
+  'billing.pack.paid': 'Pack de crédits payé',
+  'billing.subscription.paid': 'Abonnement payé',
+  'admin.user.suspend': 'Compte suspendu (admin)',
+  'admin.user.activate': 'Compte réactivé (admin)',
+  'admin.user.plan': 'Plan modifié (admin)',
+  'admin.user.promote': 'Promu administrateur',
+  'admin.user.demote': 'Droit admin retiré',
+  'admin.credits.adjust': 'Crédits ajustés (admin)',
+  'admin.purchase.recheck': 'Paiement revérifié (admin)',
+};
+export const actionLabel = (a: string) => ACTION_LABELS[a] ?? a;

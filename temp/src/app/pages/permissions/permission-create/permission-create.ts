@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router} from '@angular/router';
+import { Router } from '@angular/router';
 import { PermissionService } from '../../../core/services/permission';
 import { ToastService } from '../../../core/services/toast';
 
@@ -20,15 +20,16 @@ export class PermissionCreate {
   modules = MODULES;
   actions = ACTIONS;
 
-  form = { 
-    name: '', 
-    description: '', 
-    module: '', 
-    action: '' };
+  form = {
+    name: '',
+    description: '',
+    module: '',
+    action: ''
+  };
 
   constructor(
-    private permService: PermissionService, 
-    private router: Router, 
+    private permService: PermissionService,
+    private router: Router,
     private toast: ToastService
   ) { }
 
@@ -45,13 +46,13 @@ export class PermissionCreate {
     }
     this.saving.set(true);
     this.permService.create(this.form).subscribe({
-      next: () => { 
-        this.toast.success('Permission créée'); 
-        this.router.navigate(['/permissions']); 
+      next: () => {
+        this.toast.success('Permission créée');
+        this.router.navigate(['/permissions']);
       },
-      error: (err) => { 
-        this.error.set(err.error?.message || 'Erreur'); 
-        this.saving.set(false); 
+      error: (err) => {
+        this.error.set(err.error?.message || 'Erreur');
+        this.saving.set(false);
       },
     });
   }

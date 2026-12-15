@@ -1,74 +1,36 @@
-import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
+import { OrangeSmsService } from './orange/orange-sms.service';
 
 @Injectable()
 export class CommunicationService {
+  private readonly logger = new 
+   
+  Logger('Communication');
+
   constructor(
     private config: ConfigService,
     private httpService: HttpService,
-  ) {}
+    private orangeSms: OrangeSmsService,
+  ) { }
 
   /* ── ORANGE SMS ─────────────────────────────────────────────── */
-  async sendSms(phone: string, message: string) {
-    const clientId     = this.config.get<string>('ORANGE_CLIENT_ID');
-    const clientSecret = this.config.get<string>('ORANGE_CLIENT_SECRET');
-    const senderName   = this.config.get<string>('ORANGE_SENDER_NAME') || 'Bantoo';
+  /** `senderName` : l'ID expéditeur (nom affiché) du client ; à défaut, celui de la plateforme. */
+  async sendSms(phone: string, message: string, senderName?: string) {
+    const r = await this.orangeSms.send(phone, message, { senderName });
+    return { success: true, messageId: r.messageId, provider: 'orange', senderName: r.senderName };
+  }
 
-    if (!clientId || !clientSecret) {
-      throw new HttpException(
-        'Orange SMS non configuré (ORANGE_CLIENT_ID / ORANGE_CLIENT_SECRET manquants)',
-        HttpStatus.SERVICE_UNAVAILABLE,
-      );
-    }
-
-    // 1. Obtenir le token OAuth Orange
-    const tokenRes = await firstValueFrom(
-      this.httpService.post(
-        'https://api.orange.com/oauth/v3/token',
-        'grant_type=client_credentials',
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
-          },
-        },
-      ),
-    );
-
-    const accessToken = tokenRes.data.access_token;
-
-    // 2. Envoyer le SMS
-    const smsRes = await firstValueFrom(
-      this.httpService.post(
-        `https://api.orange.com/smsmessaging/v1/outbound/tel%3A%2B${senderName}/requests`,
-        {
-          outboundSMSMessageRequest: {
-            address:            `tel:${phone}`,
-            senderAddress:      `tel:+${senderName}`,
-            outboundSMSTextMessage: { message },
-          },
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        },
-      ),
-    );
-
-    return {
-      success: true,
-      messageId: smsRes.data?.outboundSMSMessageRequest?.resourceURL,
-      provider: 'orange',
-    };
+  /** SMS envoyé PAR la plateforme (codes de vérification…) : nom d'expéditeur par défaut, aucun crédit client consommé. */
+  sendPlatformSms(phone: string, message: string) {
+    return this.sendSms(phone, message);
   }
 
   /* ── META WHATSAPP CLOUD API ────────────────────────────────── */
   async sendWhatsApp(phone: string, message: string) {
-    const token         = this.config.get<string>('META_WHATSAPP_TOKEN');
+    const token = this.config.get<string>('META_WHATSAPP_TOKEN');
     const phoneNumberId = this.config.get<string>('META_PHONE_NUMBER_ID');
 
     if (!token || !phoneNumberId) {
@@ -81,36 +43,43 @@ export class CommunicationService {
     // Nettoyer le numéro (enlever +, espaces, tirets)
     const cleanPhone = phone.replace(/[^0-9]/g, '');
 
-    const res = await firstValueFrom(
-      this.httpService.post(
-        `https://graph.facebook.com/v19.0/${phoneNumberId}/messages`,
-        {
-          messaging_product: 'whatsapp',
-          to: cleanPhone,
-          type: 'text',
-          text: { preview_url: false, body: message },
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
+    try {
+      const res = await firstValueFrom(
+        this.httpService.post(
+          `https://graph.facebook.com/v19.0/${phoneNumberId}/messages`,
+          {
+            messaging_product: 'whatsapp',
+            to: cleanPhone,
+            type: 'text',
+            text: { preview_url: false, body: message },
           },
-        },
-      ),
-    );
-
-    return {
-      success: true,
-      messageId: res.data?.messages?.[0]?.id,
-      provider: 'meta_whatsapp',
-    };
+          {
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            timeout: 15_000,
+          },
+        ),
+      );
+      return { success: true, messageId: res.data?.messages?.[0]?.id, provider: 'meta_whatsapp' };
+    } catch (e: any) {
+      // Avant : l'objet d'erreur axios complet (URL, en-têtes, jeton…) finissait dans les journaux et un 500 brut.
+      if (!e?.response) {
+        this.logger.error(`WhatsApp injoignable : ${e?.code ?? e?.message}`);
+        throw new HttpException('Service WhatsApp injoignable, réessayez dans un instant', HttpStatus.SERVICE_UNAVAILABLE);
+      }
+      const code = e.response.data?.error?.code;
+      this.logger.error(`WhatsApp : HTTP ${e.response.status} (code ${code ?? '?'}) ${e.response.data?.error?.message ?? ''}`);
+      if (e.response.status === 401 || code === 190) {
+        throw new HttpException('Jeton WhatsApp invalide ou expiré : contactez l\'administrateur', HttpStatus.SERVICE_UNAVAILABLE);
+      }
+      throw new HttpException(e.response.data?.error?.message ?? 'Message refusé par WhatsApp', HttpStatus.BAD_REQUEST);
+    }
   }
 
   /* ── ENVOI DE CAMPAGNE ──────────────────────────────────────── */
-  async sendCampaignMessage(channel: 'sms' | 'whatsapp', phone: string, message: string) {
+  async sendCampaignMessage(channel: 'sms' | 'whatsapp', phone: string, message: string, senderName?: string) {
     try {
       if (channel === 'sms') {
-        return await this.sendSms(phone, message);
+        return await this.sendSms(phone, message, senderName);
       } else {
         return await this.sendWhatsApp(phone, message);
       }

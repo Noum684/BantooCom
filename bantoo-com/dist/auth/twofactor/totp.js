@@ -22,7 +22,7 @@ function base32Encode(buf) {
     return out;
 }
 function base32Decode(input) {
-    const clean = input.replace(/=+$/, '').replace(/\\s/g, '').toUpperCase();
+    const clean = input.replace(/=+$/, '').replace(/\s/g, '').toUpperCase();
     let bits = 0, value = 0;
     const out = [];
     for (const c of clean) {
@@ -51,7 +51,7 @@ function hotp(secret, counter, digits = 6) {
 const totpAt = (secretB32, atMs = Date.now(), digits = 6) => hotp(base32Decode(secretB32), Math.floor(atMs / 30000), digits);
 exports.totpAt = totpAt;
 function matchTotpStep(secretB32, token, atMs = Date.now(), window = 1) {
-    if (!/^\\d{6}$/.test(token))
+    if (!/^\d{6}$/.test(token))
         return null;
     const secret = base32Decode(secretB32);
     const base = Math.floor(atMs / 30000);
@@ -63,6 +63,6 @@ function matchTotpStep(secretB32, token, atMs = Date.now(), window = 1) {
     }
     return found;
 }
-const otpauthUrl = (account, issuer, secret) => `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)} +?secret = ${secret}& issuer=${encodeURIComponent(issuer)}& algorithm=SHA1 & digits=6 & period=30;`;
+const otpauthUrl = (account, issuer, secret) => `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
 exports.otpauthUrl = otpauthUrl;
 //# sourceMappingURL=totp.js.map

@@ -11,6 +11,9 @@ const common_1 = require("@nestjs/common");
 const axios_1 = require("@nestjs/axios");
 const communication_controller_1 = require("./communication.controller");
 const communication_service_1 = require("./communication.service");
+const orange_auth_service_1 = require("./orange/orange-auth.service");
+const orange_sms_service_1 = require("./orange/orange-sms.service");
+const orange_admin_controller_1 = require("./orange/orange-admin.controller");
 const billing_module_1 = require("../billing/billing.module");
 let CommunicationModule = class CommunicationModule {
 };
@@ -18,9 +21,9 @@ exports.CommunicationModule = CommunicationModule;
 exports.CommunicationModule = CommunicationModule = __decorate([
     (0, common_1.Module)({
         imports: [axios_1.HttpModule, billing_module_1.BillingModule],
-        controllers: [communication_controller_1.CommunicationController],
-        providers: [communication_service_1.CommunicationService],
-        exports: [communication_service_1.CommunicationService],
+        controllers: [communication_controller_1.CommunicationController, orange_admin_controller_1.OrangeAdminController],
+        providers: [communication_service_1.CommunicationService, orange_auth_service_1.OrangeAuthService, orange_sms_service_1.OrangeSmsService],
+        exports: [communication_service_1.CommunicationService, orange_auth_service_1.OrangeAuthService, orange_sms_service_1.OrangeSmsService],
     })
 ], CommunicationModule);
 //# sourceMappingURL=communication.module.js.map

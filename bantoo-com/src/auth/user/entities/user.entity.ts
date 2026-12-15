@@ -24,6 +24,14 @@ export class User {
   @Column({ default: 'active' })
   status!: string;
 
+  /**
+   * Administrateur de la PLATEFORME Bantoo (voit tous les clients, achats et activités).
+   * À ne pas confondre avec le rôle ADMIN d'une entreprise (CompanyRole).
+   * Promu au démarrage via la variable ADMIN_EMAILS, ou depuis l'espace admin.
+   */
+  @Column({ type: 'boolean', default: false })
+  isPlatformAdmin!: boolean;
+
   @Column({ nullable: true })
   avatar: string;
 

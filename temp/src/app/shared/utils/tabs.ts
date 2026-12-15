@@ -13,3 +13,10 @@ export const TRANSACTIONS_TABS: SectionTab[] = [
   { label: 'Commissions', icon: 'percent', route: '/transactions/commissions' },
   { label: 'Remboursements', icon: 'undo', route: '/transactions/refunds' },
 ];
+
+export const ADMIN_TABS: SectionTab[] = [
+  { label: "Vue d'ensemble", icon: 'space_dashboard', route: '/admin', exact: true },
+  { label: 'Utilisateurs', icon: 'group', route: '/admin/users' },
+  { label: 'Achats', icon: 'payments', route: '/admin/purchases' },
+  { label: 'Activité', icon: 'history', route: '/admin/activity' },
+];

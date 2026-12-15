@@ -13,6 +13,7 @@ exports.CompanyMember = exports.CompanyRole = void 0;
 const typeorm_1 = require("typeorm");
 const user_entity_1 = require("../../auth/user/entities/user.entity");
 const company_entity_1 = require("./company.entity");
+const roles_entity_1 = require("../../roles/entities/roles.entity");
 var CompanyRole;
 (function (CompanyRole) {
     CompanyRole["ADMIN"] = "ADMIN";
@@ -41,6 +42,15 @@ __decorate([
     }),
     __metadata("design:type", String)
 ], CompanyMember.prototype, "role", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'uuid', nullable: true }),
+    __metadata("design:type", Object)
+], CompanyMember.prototype, "roleId", void 0);
+__decorate([
+    (0, typeorm_1.ManyToOne)(() => roles_entity_1.Role, { onDelete: 'SET NULL', nullable: true }),
+    (0, typeorm_1.JoinColumn)({ name: 'roleId' }),
+    __metadata("design:type", Object)
+], CompanyMember.prototype, "customRole", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => company_entity_1.Company, (company) => company.members, {
         onDelete: 'CASCADE',

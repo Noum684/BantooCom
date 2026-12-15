@@ -1,0 +1,189 @@
+@if (loading()) {
+<div class="page"><div class="skeleton" style="height: 280px"></div></div>
+} @else if (error()) {
+<div class="page">
+    <div class="alert-error">{{ error() }}</div>
+    <a class="btn-secondary" routerLink="/admin/users">Retour aux utilisateurs</a>
+</div>
+} @else if (data(); as d) {
+<div class="page">
+    <div class="page-header">
+        <div class="header-left">
+            <a class="btn-icon" routerLink="/admin/users" title="Retour"><span class="material-icons">arrow_back</span></a>
+            <div>
+                <h2>{{ d.user.name }}</h2>
+                <p>{{ d.user.email }}@if (d.user.companyName) { · {{ d.user.companyName }} }</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <span class="badge" [ngClass]="d.user.status === 'inactive' ? 'red' : 'green'" style="align-self: center">{{ d.user.status === 'inactive' ? 'Suspendu' : 'Actif' }}</span>
+            @if (d.user.isPlatformAdmin) { <span class="badge purple" style="align-self: center">Administrateur</span> }
+            <button class="btn-secondary" (click)="openCredits()"><span class="material-icons">add_card</span> Ajuster les crédits</button>
+            <button class="btn-secondary" (click)="openPlan()"><span class="material-icons">workspace_premium</span> Changer le plan</button>
+            <button class="btn-secondary" (click)="toggleAdmin()" [disabled]="busy()"><span class="material-icons">admin_panel_settings</span> {{ d.user.isPlatformAdmin ? "Retirer l'accès admin" : 'Nommer admin' }}</button>
+            <button [class]="d.user.status === 'inactive' ? 'btn-primary' : 'btn-danger'" (click)="toggleStatus()" [disabled]="busy()">
+                <span class="material-icons">{{ d.user.status === 'inactive' ? 'lock_open' : 'block' }}</span> {{ d.user.status === 'inactive' ? 'Réactiver' : 'Suspendre' }}
+            </button>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="card">
+            <h3 class="card-title">Compte</h3>
+            <div class="info-list">
+                <div><span class="k">Plan</span><b>{{ PLAN[d.user.plan] ?? d.user.plan }}@if (d.user.planExpiresAt) { <span class="cell-sub"> · jusqu'au {{ d.user.planExpiresAt | date:'dd/MM/yyyy' }}</span> }</b></div>
+                <div><span class="k">Crédits SMS</span><b>{{ d.user.smsCredits.toLocaleString('fr-FR') }}</b></div>
+                <div><span class="k">Crédits WhatsApp</span><b>{{ d.user.whatsappCredits.toLocaleString('fr-FR') }}</b></div>
+                <div><span class="k">Total dépensé</span><b>{{ money(d.totalSpent) }}</b></div>
+                <div><span class="k">Inscrit le</span><b>{{ d.user.createdAt | date:'dd/MM/yyyy HH:mm' }}</b></div>
+                <div><span class="k">Dernière connexion</span><b>{{ d.user.lastLoginAt ? (d.user.lastLoginAt | date:'dd/MM/yyyy HH:mm') : 'Jamais' }}</b></div>
+                <div><span class="k">Double authentification</span><b>{{ d.user.twoFactorEnabled ? 'Activée' : 'Non' }}</b></div>
+                @if (d.user.companyPhone) { <div><span class="k">Téléphone entreprise</span><b>{{ d.user.companyPhone }}</b></div> }
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 class="card-title">Utilisation</h3>
+            <div class="info-list">
+                <div><span class="k">Campagnes</span><b>{{ d.stats.campaigns }}</b></div>
+                <div><span class="k">Contacts</span><b>{{ d.stats.contacts.toLocaleString('fr-FR') }}</b></div>
+                <div><span class="k">Messages envoyés</span><b>{{ d.stats.sent.toLocaleString('fr-FR') }}</b></div>
+                <div><span class="k">Messages échoués</span><b>{{ d.stats.failed.toLocaleString('fr-FR') }}</b></div>
+                <div><span class="k">Messages (total)</span><b>{{ d.stats.messages.toLocaleString('fr-FR') }}</b></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="card" style="box-shadow:none;border:0;padding-bottom:0"><h3 class="card-title">Achats ({{ d.purchases.length }})</h3></div>
+        @if (d.purchases.length === 0) {
+        <div class="empty-state"><span class="material-icons">sell</span><p>Aucun achat</p></div>
+        } @else {
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead><tr><th>Date</th><th>Type</th><th>Détail</th><th class="num">Montant</th><th>Mode</th><th>Statut</th></tr></thead>
+                <tbody>
+                    @for (p of d.purchases; track p.id) {
+                    <tr>
+                        <td>{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                        <td><span class="badge" [ngClass]="KIND[p.kind].color">{{ KIND[p.kind].label }}</span></td>
+                        <td>{{ p.kind === 'subscription' ? (PLAN[p.plan ?? ''] ?? p.plan) : (p.credits ?? 0).toLocaleString('fr-FR') + ' crédits' }}</td>
+                        <td class="num">{{ money(p.amount) }}</td>
+                        <td>{{ p.paymentMethod ? (METHOD[p.paymentMethod] ?? p.paymentMethod) : '—' }}</td>
+                        <td><span class="badge" [ngClass]="STATUS[p.status]?.color">{{ STATUS[p.status]?.label ?? p.status }}</span></td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+    </div>
+
+    <div class="grid-2">
+        <div class="table-card">
+            <div class="card" style="box-shadow:none;border:0;padding-bottom:0"><h3 class="card-title">Dernières campagnes</h3></div>
+            @if (d.campaigns.length === 0) {
+            <div class="empty-state"><span class="material-icons">campaign</span><p>Aucune campagne</p></div>
+            } @else {
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead><tr><th>Nom</th><th>Canal</th><th class="num">Messages</th><th>Statut</th></tr></thead>
+                    <tbody>
+                        @for (c of d.campaigns; track c.id) {
+                        <tr>
+                            <td><div class="cell-main">{{ c.name }}</div><div class="cell-sub">{{ c.createdAt | date:'dd/MM/yyyy' }}</div></td>
+                            <td>{{ c.type === 'whatsapp' ? 'WhatsApp' : 'SMS' }}</td>
+                            <td class="num">{{ c.messages }}</td>
+                            <td>{{ c.status }}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </div>
+
+        <div class="table-card">
+            <div class="card" style="box-shadow:none;border:0;padding-bottom:0"><h3 class="card-title">Activité récente</h3></div>
+            @if (d.activity.length === 0) {
+            <div class="empty-state"><span class="material-icons">history</span><p>Aucune activité</p></div>
+            } @else {
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Action</th><th>IP</th></tr></thead>
+                    <tbody>
+                        @for (a of d.activity; track a.id) {
+                        <tr>
+                            <td>{{ a.created | date:'dd/MM HH:mm' }}</td>
+                            <td><div class="cell-main">{{ label(a.action) }}</div>@if (detail(a)) { <div class="cell-sub">{{ detail(a) }}</div> }</td>
+                            <td class="mono">{{ a.ip || '—' }}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </div>
+    </div>
+</div>
+}
+
+@if (modal() === 'credits') {
+<div class="modal-overlay" (click)="modal.set('')">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-head"><h3>Ajuster les crédits</h3></div>
+        <div class="modal-body">
+            @if (formError()) { <div class="alert-error" style="margin-bottom: 12px">{{ formError() }}</div> }
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Canal</label>
+                    <select [(ngModel)]="credits.channel"><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Opération</label>
+                    <select [(ngModel)]="credits.mode"><option value="add">Ajouter</option><option value="remove">Retirer</option></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Nombre de crédits</label>
+                <input type="number" min="1" step="1" [(ngModel)]="credits.amount" />
+            </div>
+            <div class="form-group">
+                <label>Motif <span class="required">*</span></label>
+                <input type="text" maxlength="300" [(ngModel)]="credits.reason" placeholder="Ex : geste commercial, paiement reçu hors ligne" />
+                <small>Le motif est conservé dans le journal d'activité.</small>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-secondary" (click)="modal.set('')">Annuler</button>
+            <button class="btn-primary" (click)="saveCredits()" [disabled]="busy()">Enregistrer</button>
+        </div>
+    </div>
+</div>
+}
+
+@if (modal() === 'plan') {
+<div class="modal-overlay" (click)="modal.set('')">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-head"><h3>Changer le plan</h3></div>
+        <div class="modal-body">
+            @if (formError()) { <div class="alert-error" style="margin-bottom: 12px">{{ formError() }}</div> }
+            <div class="form-group">
+                <label>Plan</label>
+                <select [(ngModel)]="planForm.plan">
+                    @for (p of PLANS; track p.value) { <option [value]="p.value">{{ p.label }}</option> }
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Expire le</label>
+                <input type="date" [(ngModel)]="planForm.expiresAt" />
+                <small>Ne modifie pas les crédits : utilisez « Ajuster les crédits » pour cela.</small>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn-secondary" (click)="modal.set('')">Annuler</button>
+            <button class="btn-primary" (click)="savePlan()" [disabled]="busy()">Enregistrer</button>
+        </div>
+    </div>
+</div>
+}

@@ -1,0 +1,94 @@
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h2>Administration</h2>
+            <p>Utilisateurs, achats de crédits et activité de la plateforme</p>
+        </div>
+        <div class="header-actions">
+            <select [(ngModel)]="days" (ngModelChange)="load()">
+                <option [ngValue]="7">7 derniers jours</option>
+                <option [ngValue]="30">30 derniers jours</option>
+                <option [ngValue]="90">90 derniers jours</option>
+            </select>
+            <button class="btn-secondary" (click)="load()" [disabled]="loading()"><span class="material-icons" [class.rotating]="loading()">refresh</span> Actualiser</button>
+        </div>
+    </div>
+
+    <app-section-tabs [tabs]="tabs" />
+
+    @if (error()) { <div class="alert-error">{{ error() }}</div> }
+
+    <div class="kpis">
+        <app-stats-card label="Utilisateurs" icon="group" color="blue" [value]="data() ? data()!.users.total : null" [hint]="data() ? '+' + data()!.users.new7 + ' cette semaine · +' + data()!.users.new30 + ' sur 30 j' : ''" />
+        <app-stats-card label="Actifs (30 jours)" icon="bolt" color="green" [value]="data() ? data()!.users.active30 : null" [hint]="data() ? data()!.users.suspended + ' compte(s) suspendu(s)' : ''" />
+        <app-stats-card label="Revenus totaux" icon="payments" color="green" [value]="data() ? money(data()!.revenue.total) : null" [hint]="data() ? data()!.revenue.orders + ' achat(s) payé(s)' : ''" />
+        <app-stats-card label="Revenus (30 jours)" icon="trending_up" color="amber" [value]="data() ? money(data()!.revenue.last30) : null" />
+    </div>
+
+    <div class="kpis">
+        <app-stats-card label="Packs SMS vendus" icon="sms" color="blue" [value]="data() ? money(kind('sms')?.total) : null" [hint]="(kind('sms')?.credits ?? 0).toLocaleString('fr-FR') + ' crédits · ' + (kind('sms')?.orders ?? 0) + ' achat(s)'" />
+        <app-stats-card label="Packs WhatsApp vendus" icon="chat" color="green" [value]="data() ? money(kind('whatsapp')?.total) : null" [hint]="(kind('whatsapp')?.credits ?? 0).toLocaleString('fr-FR') + ' crédits · ' + (kind('whatsapp')?.orders ?? 0) + ' achat(s)'" />
+        <app-stats-card label="Abonnements" icon="workspace_premium" color="purple" [value]="data() ? money(kind('subscription')?.total) : null" [hint]="(kind('subscription')?.orders ?? 0) + ' achat(s)'" />
+        <app-stats-card label="Messages envoyés" icon="forum" color="blue" [value]="data() ? data()!.messages.sent.toLocaleString('fr-FR') : null" [hint]="deliveryRate() !== null ? deliveryRate() + ' % de réussite · ' + data()!.messages.failed + ' échec(s)' : ''" />
+    </div>
+
+    <div class="grid-2">
+        <app-charts-card title="Inscriptions" [subtitle]="days + ' derniers jours'" type="bar" [series]="usersSeries()" [categories]="categories()" [height]="230" [loading]="loading()" />
+        <app-charts-card title="Revenus" subtitle="FCFA encaissés par jour" type="area" [series]="revenueSeries()" [categories]="categories()" [height]="230" [loading]="loading()" />
+    </div>
+
+    <div class="grid-2">
+        <app-charts-card title="Revenus par type" type="donut" [series]="kindSeries()" [labels]="kindLabels()" [height]="230" [loading]="loading()" />
+        <app-charts-card title="Utilisateurs par plan" type="donut" [series]="planSeries()" [labels]="planLabels()" [height]="230" [loading]="loading()" />
+    </div>
+
+    <app-charts-card title="Messages envoyés" [subtitle]="days + ' derniers jours'" type="area" [series]="messagesSeries()" [categories]="categories()" [height]="220" [loading]="loading()" />
+
+    <div class="grid-2">
+        <div class="table-card">
+            <div class="card" style="box-shadow:none;border:0;padding-bottom:0"><h3 class="card-title">Meilleurs clients</h3></div>
+            @if (data() && data()!.topBuyers.length === 0) {
+            <div class="empty-state"><span class="material-icons">sell</span><p>Aucun achat pour le moment</p></div>
+            } @else if (data()) {
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead><tr><th>Client</th><th class="num">Achats</th><th class="num">Dépensé</th></tr></thead>
+                    <tbody>
+                        @for (b of data()!.topBuyers; track b.id) {
+                        <tr>
+                            <td><a class="cell-main" [routerLink]="['/admin/users', b.id]">{{ b.name }}</a><div class="cell-sub">{{ b.email }}</div></td>
+                            <td class="num">{{ b.orders }}</td>
+                            <td class="num">{{ money(b.totalSpent) }}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </div>
+
+        <div class="table-card">
+            <div class="card" style="box-shadow:none;border:0;padding-bottom:0"><h3 class="card-title">Derniers achats</h3></div>
+            @if (data() && data()!.recentPurchases.length === 0) {
+            <div class="empty-state"><span class="material-icons">receipt_long</span><p>Aucun achat</p></div>
+            } @else if (data()) {
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead><tr><th>Client</th><th>Achat</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+                    <tbody>
+                        @for (p of data()!.recentPurchases; track p.id) {
+                        <tr>
+                            <td><a class="cell-main" [routerLink]="['/admin/users', p.userId]">{{ p.userName }}</a><div class="cell-sub">{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</div></td>
+                            <td>{{ KIND[p.kind].label }} <span class="cell-sub">{{ p.kind === 'subscription' ? (PLAN[p.plan ?? ''] ?? p.plan) : (p.credits ?? 0).toLocaleString('fr-FR') + ' crédits' }}</span></td>
+                            <td class="num">{{ money(p.amount) }}</td>
+                            <td><span class="badge" [ngClass]="STATUS[p.status]?.color">{{ STATUS[p.status]?.label ?? p.status }}</span></td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="pager"><span></span><a class="btn-secondary btn-sm" routerLink="/admin/purchases">Tous les achats</a></div>
+            }
+        </div>
+    </div>
+</div>

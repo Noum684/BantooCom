@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable} from '@angular/core';
+import { inject, Injectable} from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { PermissionInfo } from './role';
 
 export interface Permission {
   id: string;
@@ -15,9 +16,9 @@ export interface Permission {
 @Injectable({ providedIn: 'root' })
 export class PermissionService {
   private api = `${environment.apiUrl}/permissions`;
-  constructor(private http: HttpClient) { }
-  getAll(): Observable<Permission[]> { 
-    return this.http.get<Permission[]>(this.api); 
+  private http = inject(HttpClient);
+  getAll(): Observable<PermissionInfo[]> {
+    return this.http.get<PermissionInfo[]>(`${environment.apiUrl}/permissions`);
   }
   getOne(id: string): Observable<Permission> { 
     return this.http.get<Permission>(`${this.api}/${id}`); 

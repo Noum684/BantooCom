@@ -14,42 +14,20 @@ const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const axios_1 = require("@nestjs/axios");
 const rxjs_1 = require("rxjs");
+const orange_sms_service_1 = require("./orange/orange-sms.service");
 let CommunicationService = class CommunicationService {
-    constructor(config, httpService) {
+    constructor(config, httpService, orangeSms) {
         this.config = config;
         this.httpService = httpService;
+        this.orangeSms = orangeSms;
+        this.logger = new common_1.Logger('Communication');
     }
-    async sendSms(phone, message) {
-        const clientId = this.config.get('ORANGE_CLIENT_ID');
-        const clientSecret = this.config.get('ORANGE_CLIENT_SECRET');
-        const senderName = this.config.get('ORANGE_SENDER_NAME') || 'Bantoo';
-        if (!clientId || !clientSecret) {
-            throw new common_1.HttpException('Orange SMS non configuré (ORANGE_CLIENT_ID / ORANGE_CLIENT_SECRET manquants)', common_1.HttpStatus.SERVICE_UNAVAILABLE);
-        }
-        const tokenRes = await (0, rxjs_1.firstValueFrom)(this.httpService.post('https://api.orange.com/oauth/v3/token', 'grant_type=client_credentials', {
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
-            },
-        }));
-        const accessToken = tokenRes.data.access_token;
-        const smsRes = await (0, rxjs_1.firstValueFrom)(this.httpService.post(`https://api.orange.com/smsmessaging/v1/outbound/tel%3A%2B${senderName}/requests`, {
-            outboundSMSMessageRequest: {
-                address: `tel:${phone}`,
-                senderAddress: `tel:+${senderName}`,
-                outboundSMSTextMessage: { message },
-            },
-        }, {
-            headers: {
-                Authorization: `Bearer ${accessToken}`,
-                'Content-Type': 'application/json',
-            },
-        }));
-        return {
-            success: true,
-            messageId: smsRes.data?.outboundSMSMessageRequest?.resourceURL,
-            provider: 'orange',
-        };
+    async sendSms(phone, message, senderName) {
+        const r = await this.orangeSms.send(phone, message, { senderName });
+        return { success: true, messageId: r.messageId, provider: 'orange', senderName: r.senderName };
+    }
+    sendPlatformSms(phone, message) {
+        return this.sendSms(phone, message);
     }
     async sendWhatsApp(phone, message) {
         const token = this.config.get('META_WHATSAPP_TOKEN');
@@ -58,27 +36,35 @@ let CommunicationService = class CommunicationService {
             throw new common_1.HttpException('WhatsApp non configuré (META_WHATSAPP_TOKEN / META_PHONE_NUMBER_ID manquants)', common_1.HttpStatus.SERVICE_UNAVAILABLE);
         }
         const cleanPhone = phone.replace(/[^0-9]/g, '');
-        const res = await (0, rxjs_1.firstValueFrom)(this.httpService.post(`https://graph.facebook.com/v19.0/${phoneNumberId}/messages`, {
-            messaging_product: 'whatsapp',
-            to: cleanPhone,
-            type: 'text',
-            text: { preview_url: false, body: message },
-        }, {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-        }));
-        return {
-            success: true,
-            messageId: res.data?.messages?.[0]?.id,
-            provider: 'meta_whatsapp',
-        };
+        try {
+            const res = await (0, rxjs_1.firstValueFrom)(this.httpService.post(`https://graph.facebook.com/v19.0/${phoneNumberId}/messages`, {
+                messaging_product: 'whatsapp',
+                to: cleanPhone,
+                type: 'text',
+                text: { preview_url: false, body: message },
+            }, {
+                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                timeout: 15_000,
+            }));
+            return { success: true, messageId: res.data?.messages?.[0]?.id, provider: 'meta_whatsapp' };
+        }
+        catch (e) {
+            if (!e?.response) {
+                this.logger.error(`WhatsApp injoignable : ${e?.code ?? e?.message}`);
+                throw new common_1.HttpException('Service WhatsApp injoignable, réessayez dans un instant', common_1.HttpStatus.SERVICE_UNAVAILABLE);
+            }
+            const code = e.response.data?.error?.code;
+            this.logger.error(`WhatsApp : HTTP ${e.response.status} (code ${code ?? '?'}) ${e.response.data?.error?.message ?? ''}`);
+            if (e.response.status === 401 || code === 190) {
+                throw new common_1.HttpException('Jeton WhatsApp invalide ou expiré : contactez l\'administrateur', common_1.HttpStatus.SERVICE_UNAVAILABLE);
+            }
+            throw new common_1.HttpException(e.response.data?.error?.message ?? 'Message refusé par WhatsApp', common_1.HttpStatus.BAD_REQUEST);
+        }
     }
-    async sendCampaignMessage(channel, phone, message) {
+    async sendCampaignMessage(channel, phone, message, senderName) {
         try {
             if (channel === 'sms') {
-                return await this.sendSms(phone, message);
+                return await this.sendSms(phone, message, senderName);
             }
             else {
                 return await this.sendWhatsApp(phone, message);
@@ -97,6 +83,7 @@ exports.CommunicationService = CommunicationService;
 exports.CommunicationService = CommunicationService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [config_1.ConfigService,
-        axios_1.HttpService])
+        axios_1.HttpService,
+        orange_sms_service_1.OrangeSmsService])
 ], CommunicationService);
 //# sourceMappingURL=communication.service.js.map

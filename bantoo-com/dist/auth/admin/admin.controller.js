@@ -16,6 +16,7 @@ exports.AdminController = void 0;
 const common_1 = require("@nestjs/common");
 const admin_service_1 = require("./admin.service");
 const jwt_auth_guard_1 = require("../guards/jwt-auth.guard");
+const platform_admin_guard_1 = require("../guards/platform-admin.guard");
 let AdminController = class AdminController {
     constructor(service) {
         this.service = service;
@@ -30,6 +31,7 @@ let AdminController = class AdminController {
 exports.AdminController = AdminController;
 __decorate([
     (0, common_1.Get)('dashboard'),
+    (0, common_1.UseGuards)(platform_admin_guard_1.PlatformAdminGuard),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)

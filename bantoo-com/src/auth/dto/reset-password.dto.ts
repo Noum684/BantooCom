@@ -1,4 +1,5 @@
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsString, MaxLength } from 'class-validator';
+import { IsAppPassword } from '../../common/password';
 
 export class ForgotPasswordDto {
   @IsEmail()
@@ -7,9 +8,9 @@ export class ForgotPasswordDto {
 
 export class ResetPasswordDto {
   @IsString()
+  @MaxLength(200)
   token: string;
 
-  @IsString()
-  @MinLength(6)
+  @IsAppPassword()
   newPassword: string;
 }

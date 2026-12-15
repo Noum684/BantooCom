@@ -14,7 +14,7 @@ export function base32Encode(buf: Buffer): string {
 }
 
 export function base32Decode(input: string): Buffer {
-    const clean = input.replace(/=+$/, '').replace(/\\s/g, '').toUpperCase();
+    const clean = input.replace(/=+$/, '').replace(/\s/g, '').toUpperCase();
     let bits = 0, value = 0;
     const out: number[] = [];
     for (const c of clean) {
@@ -47,7 +47,7 @@ export const totpAt = (secretB32: string, atMs = Date.now(), digits = 6) =>
  * Retourne le numéro de période correspondant, ou null. Comparaison à temps constant.
  */
 export function matchTotpStep(secretB32: string, token: string, atMs = Date.now(), window = 1): number | null {
-    if (!/^\\d{6}$/.test(token)) return null;
+    if (!/^\d{6}$/.test(token)) return null;
     const secret = base32Decode(secretB32);
     const base = Math.floor(atMs / 30000);
     let found: number | null = null;
@@ -59,5 +59,4 @@ export function matchTotpStep(secretB32: string, token: string, atMs = Date.now(
 }
 
 export const otpauthUrl = (account: string, issuer: string, secret: string) =>
-    `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)} +?secret = ${ secret }& issuer=${ encodeURIComponent(issuer) }& algorithm=SHA1 & digits=6 & period=30;`
-//   """.replace('\\\\s','\\s').replace('\\\\d','\\d'))
+    `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;

@@ -1,15 +1,19 @@
 import { IsEmail, IsNotEmpty, IsString, IsUrl, MaxLength, MinLength } from 'class-validator';
 import { IfFilled, NormalizeUrl, Trim } from '../../company/dto/company-transform';
+import { IsAppPassword } from '../../common/password';
 
 
 export class RegisterDto {
   @IsNotEmpty()
+  @IsString()
+  @MaxLength(100)
   name!: string;
 
   @IsEmail()
+  @MaxLength(255)
   email!: string;
 
-  @MinLength(6)
+  @IsAppPassword()
   password!: string;
 
   @Trim()

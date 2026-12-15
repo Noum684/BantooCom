@@ -10,7 +10,11 @@ export interface Role {
   permissions: string[];
   isSystem: boolean;
   createdAt?: string;
+  companyId?: string | null;
+  membersCount?: number;
 }
+
+export interface PermissionInfo { key: string; module: string; moduleLabel: string; action: string; label: string }
 
 @Injectable({ providedIn: 'root' })
 export class RoleService {

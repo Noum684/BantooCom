@@ -1,4 +1,4 @@
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Subscription, PlanType } from './entities/subscription.entity';
@@ -41,15 +41,19 @@ export declare const WA_PACKS: {
     credits: number;
     price: number;
 }[];
+export type Channel = 'sms' | 'whatsapp';
+export declare const toCinetpayId: (uuid: string) => string;
+export declare const fromCinetpayId: (s: unknown) => string | null;
 export declare class BillingService {
     private subRepo;
     private packRepo;
     private userRepo;
+    private dataSource;
     private httpService;
     private config;
     private auditService;
     private readonly logger;
-    constructor(subRepo: Repository<Subscription>, packRepo: Repository<CreditPack>, userRepo: Repository<User>, httpService: HttpService, config: ConfigService, auditService: AuditService);
+    constructor(subRepo: Repository<Subscription>, packRepo: Repository<CreditPack>, userRepo: Repository<User>, dataSource: DataSource, httpService: HttpService, config: ConfigService, auditService: AuditService);
     getBillingInfo(userId: string): Promise<{
         plan: "free" | "starter" | "business" | "enterprise";
         planName: string;
@@ -94,25 +98,38 @@ export declare class BillingService {
             price: number;
         }[];
         history: Subscription[];
+        packs: CreditPack[];
     }>;
     initiateSubscription(userId: string, plan: PlanType): Promise<{
         transactionId: string;
-        paymentUrl: any;
-        paymentToken: any;
+        paymentUrl: string;
+        paymentToken: string;
     }>;
     initiateCreditPack(userId: string, packId: string): Promise<{
         transactionId: string;
-        paymentUrl: any;
-        paymentToken: any;
+        paymentUrl: string;
+        paymentToken: string;
     }>;
     handleWebhook(body: any): Promise<{
         status: string;
     }>;
-    private confirmSubscription;
-    private confirmCreditPack;
-    checkAndDeductCredits(userId: string, channel: 'sms' | 'whatsapp', count?: number): Promise<boolean>;
+    verifyPending(userId: string): Promise<{
+        checked: number;
+        confirmed: number;
+    }>;
+    finalizeById(id: string): Promise<{
+        status: string;
+    }>;
+    private finalizeSubscription;
+    private finalizeCreditPack;
+    private judge;
+    private methodOf;
+    private markFailed;
+    checkAndDeductCredits(userId: string, channel: Channel, count?: number): Promise<boolean>;
+    refundCredits(userId: string, channel: Channel, count?: number): Promise<void>;
+    checkCreditsOnly(userId: string, channel: Channel): Promise<boolean>;
+    deductCredits(userId: string, channel: Channel, count?: number): Promise<void>;
+    private cinetpayConfig;
     private createCinetpayPayment;
-    private verifyCinetpayPayment;
-    checkCreditsOnly(userId: string, channel: 'sms' | 'whatsapp'): Promise<boolean>;
-    deductCredits(userId: string, channel: 'sms' | 'whatsapp', count?: number): Promise<void>;
+    private checkCinetpay;
 }

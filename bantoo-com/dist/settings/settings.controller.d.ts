@@ -37,6 +37,7 @@ export declare class SettingsController {
         email: string;
         roles: import("../auth/roles/entities/role.entity").Role[];
         status: string;
+        isPlatformAdmin: boolean;
         avatar: string;
         googleId: string;
         resetToken: string;
@@ -66,6 +67,7 @@ export declare class SettingsController {
         email: string;
         roles: import("../auth/roles/entities/role.entity").Role[];
         status: string;
+        isPlatformAdmin: boolean;
         avatar: string;
         googleId: string;
         resetToken: string;

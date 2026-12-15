@@ -18,6 +18,7 @@ export declare class AuthService {
         email: string;
         roles: import("./roles/entities/role.entity").Role[];
         status: string;
+        isPlatformAdmin: boolean;
         avatar: string;
         googleId: string;
         resetToken: string;
@@ -49,6 +50,7 @@ export declare class AuthService {
             email: string;
             roles: import("./roles/entities/role.entity").Role[];
             status: string;
+            isPlatformAdmin: boolean;
             avatar: string;
             googleId: string;
             resetToken: string;
@@ -79,6 +81,7 @@ export declare class AuthService {
         email: string;
         roles: import("./roles/entities/role.entity").Role[];
         status: string;
+        isPlatformAdmin: boolean;
         avatar: string;
         googleId: string;
         resetToken: string;

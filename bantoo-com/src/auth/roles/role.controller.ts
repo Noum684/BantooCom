@@ -6,15 +6,15 @@ import { RoleService } from '../services/role.service';
 export class RoleController {
   constructor(private service: RoleService) {}
 
-  @Post()
-  create(@Body() dto: { name: string; permissions: string[] }) {
-    return this.service.create(dto);
-  }
+  // @Post()
+  // create(@Body() dto: { name: string; permissions: string[] }) {
+  //   return this.service.create(dto);
+  // }
 
-  @Get()
-  findAll() {
-    return this.service.findAll();
-  }
+  // @Get()
+  // findAll() {
+  //   return this.service.findAll();
+  // }
 
   @Post(':id/permissions')
   assignPermissions(@Param('id') id: string, @Body() permissions: string[]) {

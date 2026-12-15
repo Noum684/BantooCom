@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { User } from '../../auth/user/entities/user.entity';
 import { Company } from './company.entity';
+import { Role } from '../../roles/entities/roles.entity';
 
 export enum CompanyRole {
   ADMIN = 'ADMIN',
@@ -34,6 +35,17 @@ export class CompanyMember {
     default: CompanyRole.MEMBER,
   })
   role!: CompanyRole;
+
+  /**
+   * Rôle personnalisé du membre (jeu de permissions). Vide = comportement historique.
+   * Les ADMIN d'entreprise ont toujours toutes les permissions, quel que soit ce champ.
+   */
+  @Column({ type: 'uuid', nullable: true })
+  roleId!: string | null;
+
+  @ManyToOne(() => Role, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'roleId' })
+  customRole!: Role | null;
 
   @ManyToOne(() => Company, (company) => company.members, {
     onDelete: 'CASCADE',

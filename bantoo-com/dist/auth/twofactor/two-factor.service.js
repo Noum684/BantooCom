@@ -58,13 +58,13 @@ const totp_1 = require("./totp");
 const ISSUER = 'Bantoo';
 const BACKUP_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const sha = (s) => (0, crypto_1.createHash)('sha256').update(s).digest('hex');
-const normalize = (code) => code.replace(/[\\s-]/g, '').toUpperCase();
+const normalize = (code) => code.replace(/[\s-]/g, '').toUpperCase();
 function newBackupCodes(count = 10) {
     return Array.from({ length: count }, () => {
         let s = '';
         for (const b of (0, crypto_1.randomBytes)(10))
             s += BACKUP_ALPHABET[b % 32];
-        return `${s.slice(0, 5)}-${s.slice(5)};`;
+        return `${s.slice(0, 5)}-${s.slice(5)}`;
     });
 }
 let TwoFactorService = class TwoFactorService {
@@ -110,7 +110,7 @@ let TwoFactorService = class TwoFactorService {
             throw new common_1.BadRequestException('La double authentification est déjà activée');
         const step = (0, totp_1.matchTotpStep)((0, secret_crypto_1.decryptSecret)(u.twoFactorSecret), normalize(code));
         if (step === null)
-            throw new common_1.BadRequestException("Code incorrect. Vérifiez l\\'heure de votre téléphone.");
+            throw new common_1.BadRequestException("Code incorrect. Vérifiez l'heure de votre téléphone.");
         const backupCodes = newBackupCodes();
         await this.users.update(userId, {
             twoFactorEnabled: true,
@@ -148,7 +148,7 @@ let TwoFactorService = class TwoFactorService {
     }
     async verifyCode(user, rawCode) {
         const code = normalize(rawCode);
-        if (/^\\d{6}$/.test(code)) {
+        if (/^\d{6}$/.test(code)) {
             if (!user.twoFactorSecret)
                 return false;
             const step = (0, totp_1.matchTotpStep)((0, secret_crypto_1.decryptSecret)(user.twoFactorSecret), code);

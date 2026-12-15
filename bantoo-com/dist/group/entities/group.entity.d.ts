@@ -4,6 +4,7 @@ export declare class GroupEntity {
     id: string;
     user: User;
     name: string;
+    description: string | null;
     createdAt: Date;
     groupContactEntities: GroupContactEntity[];
 }
