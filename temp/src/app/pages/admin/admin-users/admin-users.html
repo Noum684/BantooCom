@@ -62,7 +62,7 @@
                             @if (u.isPlatformAdmin) { <span class="badge purple" style="margin-left:6px">Admin</span> }
                             <div class="cell-sub">{{ u.email }}@if (u.companyName) { · {{ u.companyName }} }</div>
                         </td>
-                        <td>{{ PLAN[u.plan] ?? u.plan }}</td>
+                        <td>{{ PLAN[u.plan] || u.plan }}</td>
                         <td class="num">{{ u.smsCredits.toLocaleString('fr-FR') }}</td>
                         <td class="num">{{ u.whatsappCredits.toLocaleString('fr-FR') }}</td>
                         <td class="num">{{ u.campaignsCount }}</td>

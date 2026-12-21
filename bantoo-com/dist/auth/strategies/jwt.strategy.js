@@ -8,31 +8,45 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.JwtStrategy = void 0;
 const common_1 = require("@nestjs/common");
+const config_1 = require("@nestjs/config");
 const passport_1 = require("@nestjs/passport");
+const typeorm_1 = require("@nestjs/typeorm");
 const passport_jwt_1 = require("passport-jwt");
+const typeorm_2 = require("typeorm");
+const user_entity_1 = require("../user/entities/user.entity");
 let JwtStrategy = class JwtStrategy extends (0, passport_1.PassportStrategy)(passport_jwt_1.Strategy) {
-    constructor() {
+    constructor(config, users) {
         super({
             jwtFromRequest: passport_jwt_1.ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
-            secretOrKey: process.env.JWT_SECRET || 'fallback_secret',
+            secretOrKey: config.getOrThrow('JWT_SECRET'),
         });
+        this.users = users;
     }
-    validate(payload) {
-        return {
-            userId: payload.sub,
-            email: payload.email,
-            role: payload.role,
-            permissions: payload.permission ?? [],
-        };
+    async validate(payload) {
+        if (payload.purpose)
+            throw new common_1.UnauthorizedException();
+        const user = await this.users.findOne({
+            where: { id: payload.sub },
+            select: { id: true, email: true, status: true, tokenVersion: true },
+        });
+        if (!user || user.status === 'inactive' || user.tokenVersion !== (payload.tv ?? 0)) {
+            throw new common_1.UnauthorizedException('Session expirée');
+        }
+        return { userId: user.id, email: user.email };
     }
 };
 exports.JwtStrategy = JwtStrategy;
 exports.JwtStrategy = JwtStrategy = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [])
+    __param(1, (0, typeorm_1.InjectRepository)(user_entity_1.User)),
+    __metadata("design:paramtypes", [config_1.ConfigService,
+        typeorm_2.Repository])
 ], JwtStrategy);
 //# sourceMappingURL=jwt.strategy.js.map

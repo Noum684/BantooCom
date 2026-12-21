@@ -8,14 +8,16 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthModule = void 0;
 const common_1 = require("@nestjs/common");
-const auth_service_1 = require("./auth.service");
-const auth_controller_1 = require("./auth.controller");
 const jwt_1 = require("@nestjs/jwt");
 const typeorm_1 = require("@nestjs/typeorm");
+const config_1 = require("@nestjs/config");
+const auth_service_1 = require("./auth.service");
+const auth_controller_1 = require("./auth.controller");
 const user_entity_1 = require("./user/entities/user.entity");
 const jwt_strategy_1 = require("./strategies/jwt.strategy");
-const config_module_1 = require("@nestjs/config/dist/config.module");
-const config_service_1 = require("@nestjs/config/dist/config.service");
+const google_strategy_1 = require("./strategies/google.strategy");
+const two_factor_service_1 = require("./twofactor/two-factor.service");
+const two_factor_controller_1 = require("./twofactor/two-factor.controller");
 const mail_module_1 = require("../mail/mail.module");
 const company_module_1 = require("../company/company.module");
 let AuthModule = class AuthModule {
@@ -26,19 +28,19 @@ exports.AuthModule = AuthModule = __decorate([
         imports: [
             typeorm_1.TypeOrmModule.forFeature([user_entity_1.User]),
             jwt_1.JwtModule.registerAsync({
-                imports: [config_module_1.ConfigModule],
-                inject: [config_service_1.ConfigService],
-                useFactory: async (config) => ({
-                    secret: config.get('JWT_SECRET'),
+                imports: [config_1.ConfigModule],
+                inject: [config_1.ConfigService],
+                useFactory: (config) => ({
+                    secret: config.getOrThrow('JWT_SECRET'),
                     signOptions: { expiresIn: '7d' },
                 }),
             }),
             mail_module_1.MailModule,
-            company_module_1.CompanyModule
+            company_module_1.CompanyModule,
         ],
-        controllers: [auth_controller_1.AuthController],
-        providers: [auth_service_1.AuthService, jwt_strategy_1.JwtStrategy],
-        exports: [auth_service_1.AuthService, jwt_1.JwtModule],
+        controllers: [auth_controller_1.AuthController, two_factor_controller_1.TwoFactorController],
+        providers: [auth_service_1.AuthService, jwt_strategy_1.JwtStrategy, google_strategy_1.GoogleStrategy, two_factor_service_1.TwoFactorService],
+        exports: [auth_service_1.AuthService, jwt_1.JwtModule, two_factor_service_1.TwoFactorService],
     })
 ], AuthModule);
 //# sourceMappingURL=auth.module.js.map

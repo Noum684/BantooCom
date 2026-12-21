@@ -60,6 +60,7 @@ export const routes: Routes = [
 
       // Messages & Communication
       { path: 'messages', loadComponent: () => import('./pages/messages/message-list/message-list').then(m => m.MessageList) },
+      { path: 'messages/:id', loadComponent: () => import('./pages/messages/message-detail/message-detail').then(m =>m.MessageDetail)},
       { path: 'communication', loadComponent: () => import('./pages/communication/communication').then(m => m.Communication) },
 
       // Analytics
@@ -76,7 +77,6 @@ export const routes: Routes = [
       { path: 'roles', loadComponent: () => import('./pages/roles/role-list/role-list').then(m => m.RoleList) },
       { path: 'roles/:id', loadComponent: () => import('./pages/roles/role-detail/role-detail').then(m => m.RoleDetail) },
       { path: 'permissions', loadComponent: () => import('./pages/permissions/permission-list/permission-list').then(m => m.PermissionList) },
-      { path: 'permissions/create', loadComponent: () => import('./pages/permissions/permission-create/permission-create').then(m => m.PermissionCreate) },
 
       // Utilisateurs
       { path: 'users', loadComponent: () => import('./pages/users/user-list/user-list').then(m => m.UserList) },

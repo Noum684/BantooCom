@@ -79,7 +79,7 @@
                         @for (p of data()!.recentPurchases; track p.id) {
                         <tr>
                             <td><a class="cell-main" [routerLink]="['/admin/users', p.userId]">{{ p.userName }}</a><div class="cell-sub">{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</div></td>
-                            <td>{{ KIND[p.kind].label }} <span class="cell-sub">{{ p.kind === 'subscription' ? (PLAN[p.plan ?? ''] ?? p.plan) : (p.credits ?? 0).toLocaleString('fr-FR') + ' crédits' }}</span></td>
+                            <td>{{ KIND[p.kind].label }} <span class="cell-sub">{{ p.kind === 'subscription' ? (PLAN[p.plan ?? ''] || p.plan) : (p.credits ?? 0).toLocaleString('fr-FR') + ' crédits' }}</span></td>
                             <td class="num">{{ money(p.amount) }}</td>
                             <td><span class="badge" [ngClass]="STATUS[p.status]?.color">{{ STATUS[p.status]?.label ?? p.status }}</span></td>
                         </tr>

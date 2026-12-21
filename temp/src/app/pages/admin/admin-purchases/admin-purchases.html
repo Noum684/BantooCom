@@ -5,7 +5,8 @@
             <p>Qui a acheté des crédits SMS ou WhatsApp, ou un abonnement, et pour combien</p>
         </div>
         <div class="header-actions">
-            <button class="btn-secondary" (click)="exportCsv()" [disabled]="exporting()"><span class="material-icons">download</span> Exporter CSV</button>
+            <button class="btn-secondary" (click)="exportCsv()" [disabled]="exporting()"><span
+                    class="material-icons">download</span> Exporter CSV</button>
         </div>
     </div>
 
@@ -14,10 +15,15 @@
     @if (error()) { <div class="alert-error">{{ error() }}</div> }
 
     <div class="kpis">
-        <app-stats-card label="Encaissé (filtre actuel)" icon="payments" color="green" [value]="summary() ? money(summary()!.paidAmount) : null" [hint]="(summary()?.paidCount ?? 0) + ' achat(s) payé(s)'" />
-        <app-stats-card label="Crédits SMS vendus" icon="sms" color="blue" [value]="summary() ? summary()!.smsCredits.toLocaleString('fr-FR') : null" />
-        <app-stats-card label="Crédits WhatsApp vendus" icon="chat" color="green" [value]="summary() ? summary()!.waCredits.toLocaleString('fr-FR') : null" />
-        <app-stats-card label="En attente" icon="hourglass_top" color="amber" [value]="summary() ? summary()!.pendingCount : null" hint="Paiements non confirmés" />
+        <app-stats-card label="Encaissé (filtre actuel)" icon="payments" color="green"
+            [value]="summary() ? money(summary()!.paidAmount) : null"
+            [hint]="(summary()?.paidCount ?? 0) + ' achat(s) payé(s)'" />
+        <app-stats-card label="Crédits SMS vendus" icon="sms" color="blue"
+            [value]="summary() ? summary()!.smsCredits.toLocaleString('fr-FR') : null" />
+        <app-stats-card label="Crédits WhatsApp vendus" icon="chat" color="green"
+            [value]="summary() ? summary()!.waCredits.toLocaleString('fr-FR') : null" />
+        <app-stats-card label="En attente" icon="hourglass_top" color="amber"
+            [value]="summary() ? summary()!.pendingCount : null" hint="Paiements non confirmés" />
     </div>
 
     <div class="toolbar">
@@ -44,28 +50,46 @@
     @if (loading()) {
     <div class="skeleton" style="height: 260px"></div>
     } @else if (items().length === 0 && !error()) {
-    <div class="table-card empty-state"><span class="material-icons">receipt_long</span><p>Aucun achat</p></div>
+    <div class="table-card empty-state"><span class="material-icons">receipt_long</span>
+        <p>Aucun achat</p>
+    </div>
     } @else if (items().length) {
     <div class="table-card">
         <div class="table-scroll">
             <table class="data-table">
-                <thead><tr><th>Date</th><th>Client</th><th>Type</th><th>Détail</th><th class="num">Montant</th><th>Mode</th><th>Statut</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>Type</th>
+                        <th>Détail</th>
+                        <th class="num">Montant</th>
+                        <th>Mode</th>
+                        <th>Statut</th>
+                        <th></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @for (p of items(); track p.id) {
                     <tr>
                         <td>{{ p.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
-                        <td><a class="cell-main" [routerLink]="['/admin/users', p.userId]">{{ p.userName }}</a><div class="cell-sub">{{ p.userEmail }}</div></td>
+                        <td><a class="cell-main" [routerLink]="['/admin/users', p.userId]">{{ p.userName }}</a>
+                            <div class="cell-sub">{{ p.userEmail }}</div>
+                        </td>
                         <td><span class="badge" [ngClass]="KIND[p.kind].color">{{ KIND[p.kind].label }}</span></td>
-                        <td>{{ p.kind === 'subscription' ? (PLAN[p.plan ?? ''] ?? p.plan) : (p.credits ?? 0).toLocaleString('fr-FR') + ' crédits' }}</td>
+                        <td>{{ p.kind === 'subscription' ? (PLAN[p.plan ?? ''] || p.plan) : (p.credits ??
+                            0).toLocaleString('fr-FR') + ' crédits' }}</td>
                         <td class="num">{{ money(p.amount) }}</td>
-                        <td>{{ p.paymentMethod ? (METHOD[p.paymentMethod] ?? p.paymentMethod) : '—' }}</td>
+                        <td>{{ p.paymentMethod ? (METHOD[p.paymentMethod] || p.paymentMethod) : '—' }}</td>
                         <td>
-                            <span class="badge" [ngClass]="STATUS[p.status]?.color">{{ STATUS[p.status]?.label ?? p.status }}</span>
+                            <span class="badge" [ngClass]="STATUS[p.status]?.color">{{ STATUS[p.status]?.label ??
+                                p.status }}</span>
                             @if (p.paidAt) { <div class="cell-sub">{{ p.paidAt | date:'dd/MM HH:mm' }}</div> }
                         </td>
                         <td>
                             @if (p.status === 'pending') {
-                            <button class="btn-secondary btn-sm" (click)="recheck(p)" [disabled]="rechecking() === p.id" title="Redemander l'état du paiement à CinetPay">Revérifier</button>
+                            <button class="btn-secondary btn-sm" (click)="recheck(p)" [disabled]="rechecking() === p.id"
+                                title="Redemander l'état du paiement à CinetPay">Revérifier</button>
                             }
                         </td>
                     </tr>

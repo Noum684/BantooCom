@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Permission } from './permission';
+import { PermissionService } from './permission';
 
-describe('Permission', () => {
-  let service: Permission;
+describe('PermissionService', () => {
+  let service: PermissionService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Permission);
+    service = TestBed.inject(PermissionService);
   });
 
   it('should be created', () => {

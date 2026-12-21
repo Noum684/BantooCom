@@ -15,7 +15,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: HttpErrorResponse) => {
       // Jeton refusé par le serveur (révoqué, compte désactivé…) : on ferme la session.
       // Les erreurs 401 de la connexion elle-même (mauvais mot de passe) sont laissées à la page.
-      if (err.status === 401 && !req.url.includes('/auth/login')) auth.logout();
+      if (err.status === 401 && !req.url.includes('/auth/login') && !req.url.includes('/auth/2fa/login')) auth.logout();
       return throwError(() => err);
     }),
   );

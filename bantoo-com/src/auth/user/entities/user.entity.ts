@@ -2,7 +2,6 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, OneToMany } f
 import { Contact } from '../../../contact/entities/contact.entity';
 import { Campagn } from '../../../compagn/entities/compagn.entity';
 import { Template } from '../../../templates/entities/templates.entity';
-import { Role } from '../../roles/entities/role.entity';
 
 @Entity()
 export class User {
@@ -17,9 +16,6 @@ export class User {
 
   @Column()
   password!: string;
-
-  @OneToMany(() => Role, (role) => role.users)
-  roles: Role[];
 
   @Column({ default: 'active' })
   status!: string;
@@ -38,11 +34,11 @@ export class User {
   @Column({ nullable: true })
   googleId: string;
 
-  @Column({ nullable: true })
-  resetToken: string;
+  @Column({ type: 'varchar', nullable: true })
+  resetToken!: string | null;
 
   @Column({ nullable: true, type: 'timestamp' })
-  resetTokenExpiry: Date;
+  resetTokenExpiry!: Date | null;
 
   @OneToMany(() => Contact, (contact) => contact.user)
   contacts: Contact[];
@@ -52,7 +48,6 @@ export class User {
 
   @OneToMany(() => Template, (template) => template.user)
   templates: Template[];
-  permission: any;
 
   @Column({ type: 'varchar', default: 'free' })
   plan: 'free' | 'starter' | 'business' | 'enterprise';

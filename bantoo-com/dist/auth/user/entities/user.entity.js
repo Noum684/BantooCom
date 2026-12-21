@@ -14,7 +14,6 @@ const typeorm_1 = require("typeorm");
 const contact_entity_1 = require("../../../contact/entities/contact.entity");
 const compagn_entity_1 = require("../../../compagn/entities/compagn.entity");
 const templates_entity_1 = require("../../../templates/entities/templates.entity");
-const role_entity_1 = require("../../roles/entities/role.entity");
 let User = class User {
 };
 exports.User = User;
@@ -35,10 +34,6 @@ __decorate([
     __metadata("design:type", String)
 ], User.prototype, "password", void 0);
 __decorate([
-    (0, typeorm_1.OneToMany)(() => role_entity_1.Role, (role) => role.users),
-    __metadata("design:type", Array)
-], User.prototype, "roles", void 0);
-__decorate([
     (0, typeorm_1.Column)({ default: 'active' }),
     __metadata("design:type", String)
 ], User.prototype, "status", void 0);
@@ -55,12 +50,12 @@ __decorate([
     __metadata("design:type", String)
 ], User.prototype, "googleId", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ nullable: true }),
-    __metadata("design:type", String)
+    (0, typeorm_1.Column)({ type: 'varchar', nullable: true }),
+    __metadata("design:type", Object)
 ], User.prototype, "resetToken", void 0);
 __decorate([
     (0, typeorm_1.Column)({ nullable: true, type: 'timestamp' }),
-    __metadata("design:type", Date)
+    __metadata("design:type", Object)
 ], User.prototype, "resetTokenExpiry", void 0);
 __decorate([
     (0, typeorm_1.OneToMany)(() => contact_entity_1.Contact, (contact) => contact.user),

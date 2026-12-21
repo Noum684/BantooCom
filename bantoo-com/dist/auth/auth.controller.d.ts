@@ -1,8 +1,11 @@
-import { Request } from 'express';
+import { ConfigService } from '@nestjs/config';
+import { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto, ResetPasswordDto } from './dto/reset-password.dto';
+import { TwoFactorLoginDto } from './twofactor/dto/two-factor.dto';
+import { GoogleIdentity } from './strategies/google.strategy';
 type AuthReq = Request & {
     user: {
         userId: string;
@@ -10,104 +13,32 @@ type AuthReq = Request & {
 };
 export declare class AuthController {
     private authService;
-    constructor(authService: AuthService);
-    register(dto: RegisterDto): Promise<{
-        id: string;
-        name: string;
-        email: string;
-        roles: import("./roles/entities/role.entity").Role[];
-        status: string;
-        isPlatformAdmin: boolean;
-        avatar: string;
-        googleId: string;
-        resetToken: string;
-        resetTokenExpiry: Date;
-        contacts: import("../contact/entities/contact.entity").Contact[];
-        campagns: import("../compagn/entities/compagn.entity").Campagn[];
-        templates: import("../templates/entities/templates.entity").Template[];
-        permission: any;
-        plan: "free" | "starter" | "business" | "enterprise";
-        smsCredits: number;
-        whatsappCredits: number;
-        planExpiresAt: Date;
-        autoRenew: boolean;
-        tokenVersion: number;
-        failedLogins: number;
-        lockedUntil: Date | null;
-        lastLoginAt: Date | null;
-        twoFactorEnabled: boolean;
-        twoFactorSecret: string | null;
-        twoFactorBackupCodes: string | null;
-        twoFactorLastStep: number;
-        createdAt: Date;
-    }>;
-    login(dto: LoginDto): Promise<{
+    private config;
+    constructor(authService: AuthService, config: ConfigService);
+    register(dto: RegisterDto, req: Request): Promise<Record<string, unknown>>;
+    login(dto: LoginDto, req: Request): Promise<{
         access_token: string;
-        user: {
-            id: string;
-            name: string;
-            email: string;
-            roles: import("./roles/entities/role.entity").Role[];
-            status: string;
-            isPlatformAdmin: boolean;
-            avatar: string;
-            googleId: string;
-            resetToken: string;
-            resetTokenExpiry: Date;
-            contacts: import("../contact/entities/contact.entity").Contact[];
-            campagns: import("../compagn/entities/compagn.entity").Campagn[];
-            templates: import("../templates/entities/templates.entity").Template[];
-            permission: any;
-            plan: "free" | "starter" | "business" | "enterprise";
-            smsCredits: number;
-            whatsappCredits: number;
-            planExpiresAt: Date;
-            autoRenew: boolean;
-            tokenVersion: number;
-            failedLogins: number;
-            lockedUntil: Date | null;
-            lastLoginAt: Date | null;
-            twoFactorEnabled: boolean;
-            twoFactorSecret: string | null;
-            twoFactorBackupCodes: string | null;
-            twoFactorLastStep: number;
-            createdAt: Date;
-        };
+        user: Record<string, unknown>;
+    } | {
+        twoFactorRequired: true;
+        twoFactorToken: string;
     }>;
-    me(req: AuthReq): Promise<{
-        id: string;
-        name: string;
-        email: string;
-        roles: import("./roles/entities/role.entity").Role[];
-        status: string;
-        isPlatformAdmin: boolean;
-        avatar: string;
-        googleId: string;
-        resetToken: string;
-        resetTokenExpiry: Date;
-        contacts: import("../contact/entities/contact.entity").Contact[];
-        campagns: import("../compagn/entities/compagn.entity").Campagn[];
-        templates: import("../templates/entities/templates.entity").Template[];
-        permission: any;
-        plan: "free" | "starter" | "business" | "enterprise";
-        smsCredits: number;
-        whatsappCredits: number;
-        planExpiresAt: Date;
-        autoRenew: boolean;
-        tokenVersion: number;
-        failedLogins: number;
-        lockedUntil: Date | null;
-        lastLoginAt: Date | null;
-        twoFactorEnabled: boolean;
-        twoFactorSecret: string | null;
-        twoFactorBackupCodes: string | null;
-        twoFactorLastStep: number;
-        createdAt: Date;
-    } | null>;
-    forgotPassword(dto: ForgotPasswordDto): Promise<{
+    loginTwoFactor(dto: TwoFactorLoginDto, req: Request): Promise<{
+        access_token: string;
+        user: Record<string, unknown>;
+    }>;
+    googleLogin(): void;
+    googleCallback(req: Request & {
+        user?: GoogleIdentity | null;
+    }, res: Response): Promise<void>;
+    me(req: AuthReq): Promise<Record<string, unknown>>;
+    logoutAll(req: AuthReq): Promise<{
         message: string;
     }>;
-    resetPassword(dto: ResetPasswordDto): Promise<{
+    forgotPassword(dto: ForgotPasswordDto, req: Request): Promise<{
+        message: string;
+    }>;
+    resetPassword(dto: ResetPasswordDto, req: Request): Promise<{
         message: string;
     }>;
 }

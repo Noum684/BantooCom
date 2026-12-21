@@ -14,8 +14,6 @@ import { TemplatesModule } from './templates/templates.module';
 import { ProvidersModule } from './providers/providers.module';
 import { GroupModule } from './group/group.module';
 import { GroupContactModule } from './group-contact/group-contact.module';
-import { RoleModule } from './auth/roles/role.module';
-import { PermissionModule } from './auth/permissions/permission.module';
 import { AdminModule } from './auth/admin/admin.module';
 import { SettingsModule } from './settings/settings.module';
 import { RolesModule } from './roles/roles.module';
@@ -79,8 +77,6 @@ import { TransactionsModule } from './transactions/transactions.module';
     // Auth
     AuthModule,
     UserModule,
-    RoleModule,
-    PermissionModule,
     AdminModule,
     MailModule,
 

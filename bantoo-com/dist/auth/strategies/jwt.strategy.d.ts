@@ -1,14 +1,22 @@
+import { ConfigService } from '@nestjs/config';
 import { Strategy } from 'passport-jwt';
+import { Repository } from 'typeorm';
+import { User } from '../user/entities/user.entity';
+interface JwtPayload {
+    sub: string;
+    email: string;
+    tv?: number;
+    purpose?: string;
+}
 declare const JwtStrategy_base: new (...args: [opt: import("passport-jwt").StrategyOptionsWithRequest] | [opt: import("passport-jwt").StrategyOptionsWithoutRequest]) => Strategy & {
     validate(...args: any[]): unknown;
 };
 export declare class JwtStrategy extends JwtStrategy_base {
-    constructor();
-    validate(payload: any): {
-        userId: any;
-        email: any;
-        role: any;
-        permissions: any;
-    };
+    private readonly users;
+    constructor(config: ConfigService, users: Repository<User>);
+    validate(payload: JwtPayload): Promise<{
+        userId: string;
+        email: string;
+    }>;
 }
 export {};

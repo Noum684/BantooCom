@@ -1,12 +1,14 @@
 import { Module } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { AuthService } from './auth.service';
+import { AuthController } from './auth.controller';
 import { User } from './user/entities/user.entity';
 import { JwtStrategy } from './strategies/jwt.strategy';
-import { ConfigModule } from '@nestjs/config/dist/config.module';
-import { ConfigService } from '@nestjs/config/dist/config.service';
+import { GoogleStrategy } from './strategies/google.strategy';
+import { TwoFactorService } from './twofactor/two-factor.service';
+import { TwoFactorController } from './twofactor/two-factor.controller';
 import { MailModule } from '../mail/mail.module';
 import { CompanyModule } from '../company/company.module';
 
@@ -16,16 +18,16 @@ import { CompanyModule } from '../company/company.module';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: async (config: ConfigService): Promise<JwtModuleOptions> => ({
-        secret: config.get<string>('JWT_SECRET'),
+      useFactory: (config: ConfigService): JwtModuleOptions => ({
+        secret: config.getOrThrow<string>('JWT_SECRET'),
         signOptions: { expiresIn: '7d' },
       }),
     }),
     MailModule,
-    CompanyModule
+    CompanyModule,
   ],
-  controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
-  exports: [AuthService, JwtModule],
+  controllers: [AuthController, TwoFactorController],
+  providers: [AuthService, JwtStrategy, GoogleStrategy, TwoFactorService],
+  exports: [AuthService, JwtModule, TwoFactorService],
 })
-export class AuthModule { }
+export class AuthModule {}
