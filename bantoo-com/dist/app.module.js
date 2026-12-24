@@ -23,8 +23,6 @@ const templates_module_1 = require("./templates/templates.module");
 const providers_module_1 = require("./providers/providers.module");
 const group_module_1 = require("./group/group.module");
 const group_contact_module_1 = require("./group-contact/group-contact.module");
-const role_module_1 = require("./auth/roles/role.module");
-const permission_module_1 = require("./auth/permissions/permission.module");
 const admin_module_1 = require("./auth/admin/admin.module");
 const settings_module_1 = require("./settings/settings.module");
 const roles_module_1 = require("./roles/roles.module");
@@ -83,8 +81,6 @@ exports.AppModule = AppModule = __decorate([
             transactions_module_1.TransactionsModule,
             auth_module_1.AuthModule,
             user_module_1.UserModule,
-            role_module_1.RoleModule,
-            permission_module_1.PermissionModule,
             admin_module_1.AdminModule,
             mail_module_1.MailModule,
             contact_module_1.ContactModule, compagn_module_1.CompagnModule, message_module_1.MessageModule, templates_module_1.TemplatesModule,
